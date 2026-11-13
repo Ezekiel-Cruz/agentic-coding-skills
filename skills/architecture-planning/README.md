@@ -1,0 +1,40 @@
+# Architecture, Context & Planning Skill Set (`architecture-planning/` — `/architect`)
+
+Token-efficient skills for reading & auditing existing codebase structures, anchoring how the AI understands and retains the architecture & plan across turns, grilling ambiguous requirements, and generating proportional implementation plans with unbiased subagent checkpoints.
+
+Distilled from top-rated GitHub repositories: **`obra/superpowers`** (~131k+ stars: `executing-plans`, `subagent-driven-development`, `brainstorming`, `writing-plans`), **`addyosmani/agent-skills`** (~16k+ stars: `planning-and-task-breakdown`), **`mattpocock/skills`** (~14.7k+ stars: `improve-codebase-architecture`, `grill-with-docs`, `to-spec`), **`matklad`'s `ARCHITECTURE.md` standard**, **`muratcankoylan/Agent-Skills-for-Context-Engineering`**, and **`ailandingpage/codebase-cartographer`**.
+
+---
+
+## 1. Included Skills & Execution Order (`/architect`)
+
+```mermaid
+flowchart LR
+    A["1. codebase-audit-architecture<br/>(Map & Audit Current Structure)"] --> B["2. workflow-architecture-context<br/>(AI Mental Model & Subagent Workflow)"]
+    B --> C["3. grill-and-spec<br/>(Interview & Seam-First Spec)"]
+    C --> D["4. task-breakdown-plan<br/>(3-Tier Proportional Plan)"]
+```
+
+| Skill Folder | Command / Name | Upstream Sources | Token Footprint | When It Activates |
+| :--- | :--- | :--- | :--- | :--- |
+| **[`SKILL.md`](./SKILL.md)** *(Master Workflow)* | **`/architect`** | Orchestrates all 4 architecture & planning skills | **38 lines** (~360 tokens) | Starting any architecture review, feature design, workflow design, or implementation plan |
+| **[`codebase-audit-architecture/`](./codebase-audit-architecture/SKILL.md)** | `/codebase-audit-architecture` | `mattpocock/skills` (`improve-codebase-architecture`), `ailandingpage/codebase-cartographer` | **30 lines** (~320 tokens) | Reading, mapping, auditing, or refactoring an existing repository's structure |
+| **[`workflow-architecture-context/`](./workflow-architecture-context/SKILL.md)** *(New)* | `/workflow-architecture-context` | `matklad` (`ARCHITECTURE.md`), `muratcankoylan/Agent-Skills-for-Context-Engineering`, `obra/superpowers` (`executing-plans`, `subagent-driven-development`) | **36 lines** (~370 tokens) | Anchoring how the AI understands the architecture & plan it created, routing workflows, and spawning unbiased QA/review subagents |
+| **[`grill-and-spec/`](./grill-and-spec/SKILL.md)** | `/grill-and-spec` | `mattpocock/skills` (`grill-with-docs`, `to-spec`), `addyosmani/agent-skills` (`interview-me`) | **31 lines** (~340 tokens) | Clarifying ambiguous requirements, aligning domain glossary (`GLOSSARY.md`), and writing specs + ADRs |
+| **[`task-breakdown-plan/`](./task-breakdown-plan/SKILL.md)** | `/task-breakdown-plan` | `obra/superpowers` (`brainstorming`, `writing-plans`), `addyosmani/agent-skills` (`planning-and-task-breakdown`) | **25 lines** (~290 tokens) | Breaking a feature or spec into a proportional implementation plan (Tier 1, Tier 2, or Tier 3) |
+
+---
+
+## 2. How the AI Understands Architecture & Where Subagents Prevent Bias
+
+### A. How the AI Understands & Retains the Architecture and Plan (`workflow-architecture-context`)
+Long conversations suffer from "lost-in-the-middle" context drift. [`workflow-architecture-context`](./workflow-architecture-context/SKILL.md) forces the agent to anchor a compact `<60-line` mental model (`ARCHITECTURE.md` or inline Architecture Anchor) with 3 blocks:
+1. **Bird's-Eye Data Flow:** Exact request trace (`Client UI -> API Router/Schema -> Service -> Repository/Model -> DB`).
+2. **Codemap & Negative Boundaries:** What lives in each directory and **what must NEVER cross boundaries** (e.g., *"No SQL in routers; no `AsyncSession` in synchronous SQLAlchemy repos"*).
+3. **Plan-to-Execution Traceability Ledger (`executing-plans`):** Binds every task slice to `[Spec Seam] -> [Target Files] -> [Verification Gate]`. Before editing each file, the agent re-checks the active slice and invariants so it never drifts from the plan it made.
+
+### B. Where to Add Subagents so QA & Reviews Are Unbiased (`subagent-driven-development`)
+Main agents suffer from **author confirmation bias** (rationalizing shortcuts they just wrote). We place subagents (`invoke_subagent`) at **3 high-ROI checkpoints** (and block them on Tier 1 `<3-file` edits to save tokens):
+1. **Checkpoint A — Read-Heavy Discovery (`research` Subagent in `/architect`):** Used when scanning $10+$ unfamiliar files so raw grep/file noise stays out of the main coding context.
+2. **Checkpoint B — Unbiased Spec & QA Verifier (`research` or `self` Subagent in `/qa` & `/quality`):** After completing any Tier 2 ($3–7$ files) or Tier 3 ($8+$ files) feature, the main agent spawns a fresh subagent passing **ONLY** the original spec + `git diff` (without the author's chain-of-thought excuses) to run a **Two-Stage Check**: (1) **Spec Compliance** and (2) **QA/SonarQube/Security Gate**.
+3. **Checkpoint C — Live UI Verification (`browser` Subagent in `/design` & `/qa`):** Verifies live DOM accessibility trees, responsive layouts, and interactive flows (`Model: "flash"`).
