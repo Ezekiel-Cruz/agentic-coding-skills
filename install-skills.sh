@@ -190,29 +190,30 @@ cat << 'EOF' > "$SKILLS_ROOT/ui-ux-design/apple-ui/SKILL.md"
 ---
 name: apple-ui
 description: >-
-  Apply Cupertino HIG & Liquid Glass defaults: tonal Light/Dark scales,
-  whitespace/hairlines over card clutter, concentric radii, clamp() typography, Bento grids.
+  Default Cupertino HIG & Liquid Glass design system (when no brand system
+  overrides): Light/Dark scales, blur fallbacks, bundled fonts, concentric radii, Bento grids.
 ---
 
-# Apple UI: Cupertino HIG & Liquid Glass Design System
+# Apple UI: Cupertino HIG & Cross-Platform Liquid Glass
 
-*Calm, tactile, content-first interfaces with optical precision and surgical restraint.*
+*Calm, tactile, content-first interfaces with optical precision and crisp fallbacks across macOS, iOS, Windows, and Android.*
 
-## 1. Surface & Color Hierarchy (Light & Dark)
-1. **Surfaces Over Card Clutter:** Group content via whitespace, `1px` hairlines (`rgba(0,0,0,0.06)` light / `rgba(255,255,255,0.08)` dark), or iOS inset grouped lists (`#FFFFFF` on `#F5F5F7`)—never wrap every item in heavy bordered cards.
+## 1. Surface & Color Hierarchy (Light & Dark Default)
+Apply as the baseline aesthetic whenever the brief does not specify another brand or OS-native system:
+1. **Surfaces Over Card Clutter:** Group content via whitespace, `1px` hairlines (`rgba(0,0,0,0.06)` light / `rgba(255,255,255,0.08)` dark), or inset grouped lists (`#FFFFFF` on `#F5F5F7`)—never wrap every item in heavy bordered cards.
 2. **4-Level Tonal Neutral Scale:**
    - **Light:** Canvas `#F5F5F7`, Grouped `#FFFFFF`, Inset `#EFEFF4`, Text `#1D1D1F` / `#6E6E73`.
    - **Dark:** Canvas `#000000`, Elevated `#1C1C1E` / `#2C2C2E` / `#3A3A3C`, Text `#F5F5F7` / `#86868B`.
 3. **Single Semantic Accent:** One primary accent (`#0071E3` or brand accent); reserve `#FF3B30`, `#FF9500`, and `#34C759` strictly for semantic status.
 
-## 2. Liquid Glass Restraint
+## 2. Liquid Glass Restraint & Opacity Fallbacks
 1. **Floating Overlap Only:** Apply `backdrop-filter: blur(20px) saturate(180%)` (`-webkit-` prefixed) **strictly** on chrome scrolling over content (navbars, tab bars, toolbars, sheets, popovers)—never on static body cards.
-2. **Specular Hairline Rim:** Pair glass with `border: 1px solid rgba(255,255,255,0.22)` (light) / `rgba(255,255,255,0.12)` (dark) and ambient shadow `0 8px 30px rgba(0,0,0,0.08)`.
+2. **Specular Rim & Cross-Platform Fallback:** Pair glass with `border: 1px solid rgba(255,255,255,0.22)` (light) / `rgba(255,255,255,0.12)` (dark) and shadow `0 8px 30px rgba(0,0,0,0.08)`. Provide a high-opacity fallback (`>= 0.92` alpha) under `@supports not (backdrop-filter: blur(1px))` and `@media (prefers-reduced-transparency: reduce)` so Windows (*Transparency off*) and low-tier Android stay legible and 60fps.
 
-## 3. Optical Geometry, Typography & Layout
+## 3. Optical Geometry, Cross-Platform Fonts & Layout
 1. **Concentric Radii:** `R_outer = R_inner + padding` (e.g., `20px` outer + `8px` pad -> `12px` inner).
-2. **Fluid Typography:** Use `-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", sans-serif`; `clamp(1.5rem, 2.5vw + 1rem, 2.5rem)` display headings (`-0.025em`), `1.45–1.6` body (`<= 65ch`), and `tabular-nums` on metrics/tables.
-3. **Bento Grid & Hit Targets:** `12` cols desktop -> `2` tablet -> `1` mobile (`< 640px`), `16–24px` gap; `>= 44x44px` hit areas.
+2. **Consistent Typography Across OSes:** Self-host/bundle `Inter` (`font-display: swap`) before system fallbacks (`-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`) so Windows and Android match macOS/iOS metrics; scale display headings via `clamp(1.5rem, 2.5vw + 1rem, 2.5rem)` (`-0.025em`), `1.45–1.6` body (`<= 65ch`), and `tabular-nums` on metrics/tables.
+3. **Bento Grid & Hit Targets:** `12` cols desktop -> `2` tablet -> `1` mobile (`< 640px`), `16–24px` gap; enforce `>= 44x44px` (`48x48px` touch targets on mobile for Android parity).
 EOF
 
 # 3B. UI/UX Design (Mobile & Responsive): apple-mobile-responsive
@@ -220,28 +221,28 @@ cat << 'EOF' > "$SKILLS_ROOT/ui-ux-design/apple-mobile-responsive/SKILL.md"
 ---
 name: apple-mobile-responsive
 description: >-
-  Build 375px-first iOS/iPadOS UIs: 100dvh, env(safe-area-inset-*), >=16px
-  inputs, bottom tab bars/sheets, inset cards, and >=44x44px touch targets.
+  Build 375px-first iOS & Android responsive UIs: 100dvh, safe areas, >=16px
+  inputs, keyboard-safe CTAs, bottom tabs/sheets with Back/Esc close, and Windows scrollbars.
 ---
 
-# Apple Mobile-Responsive & iOS Safe-Area Ergonomics Skill
+# Cross-Platform Mobile-Responsive & Safe-Area Ergonomics
 
-*Design for a 375px iPhone thumb first, respect notch/Home Indicator safe areas, and morph desktop overlays into bottom sheets.*
+*Design for a 375px thumb first across iOS and Android, keep desktop Windows scrollbars overflow-free, and adapt overlays cleanly.*
 
-## 1. iOS Viewport, Safe Areas & Input Ergonomics
-1. **Dynamic Height (`100dvh` / `100svh`):** Never use `100vh` on mobile shells (clips behind Safari's collapsible bar); use `min-height: 100dvh` (`100svh` for fixed-chrome layouts).
-2. **Safe-Area Insets:** Set `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">`; pad sticky headers, bottom bars, and full-screen drawers with `env(safe-area-inset-top)` and `padding-bottom: max(16px, env(safe-area-inset-bottom))` (backgrounds bleed edge-to-edge; controls stay clear).
-3. **Prevent iOS Auto-Zoom:** Keep `<input>`, `<select>`, and `<textarea>` at `font-size >= 16px` (`1rem`) on mobile with semantic `inputmode` and `enterkeyhint`.
+## 1. Viewport, Safe Areas & Virtual Keyboard Parity
+1. **Dynamic Height & Scrollbar Gutters:** Never use `100vh` (clips behind iOS/Android address bars) or `100vw` (causes horizontal bleed on Windows `15–17px` classic scrollbars); use `min-height: 100dvh` (`100svh` for fixed-chrome shells), `width: 100%`, and `scrollbar-gutter: stable` where centered modals open.
+2. **Notch & Cutout Safe Areas:** Set `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">`; pad sticky headers, bottom bars, and drawers with `env(safe-area-inset-top)` and `padding-bottom: max(16px, env(safe-area-inset-bottom))` (backgrounds bleed edge-to-edge; controls stay clear).
+3. **Zero iOS Auto-Zoom & Android Keyboard Overlap:** Keep `<input>`, `<select>`, `<textarea>` at `font-size >= 16px` (`1rem`) with `inputmode` and `enterkeyhint`. Never pin `position: fixed; bottom: 0` bars inside text-entry forms without hiding/reflowing on virtual keyboard resize (`interactive-widget=resizes-content`), preventing Android Chrome from pushing fixed CTAs over inputs.
 
 ## 2. Adaptive Navigation & Component Morphing
-1. **Sidebar -> Bottom Tab Bar:** Keep sidebar/segmented toolbar at `>= 1024px`; on `< 768px`, use a sticky translucent Bottom Tab Bar (`3–5` items max, icon + `10–11px` label, Liquid Glass surface per [`apple-ui`](../apple-ui/SKILL.md), above bottom safe area)—no hamburger menu when `<= 5` top destinations exist.
-2. **Dialog/Dropdown -> Bottom Sheet (`< 640px`):** Morph center modals and multi-option menus into a bottom-anchored sheet (`border-radius: 20px 20px 0 0`), `36x5px` top drag grabber (`rgba(120,120,128,0.36)`), and sticky bottom CTA.
-3. **Wide Tables -> Inset Grouped Cards (`< 640px`):** Convert wide tables into stacked inset grouped lists (`12px` radius, `16px` margin, `1px` dividers) or isolate horizontal scroll inside `-webkit-overflow-scrolling: touch`.
+1. **Sidebar -> Bottom Tab Bar:** Keep sidebar/segmented toolbar at `>= 1024px`; on `< 768px`, use a sticky translucent Bottom Tab Bar (`3–5` items max, icon + `10–11px` label, Liquid Glass + fallback per [`apple-ui`](../apple-ui/SKILL.md), above bottom safe area)—no hamburger menu when `<= 5` top destinations exist.
+2. **Dialog/Dropdown -> Bottom Sheet (`< 640px`):** Morph modals/menus into a bottom sheet (`border-radius: 20px 20px 0 0`), `36x5px` drag pill, sticky CTA, **plus** visible close control, `Escape`, and `popstate`/history support so **Android's Back gesture** closes the sheet instead of leaving the page.
+3. **Wide Tables -> Inset Grouped Cards (`< 640px`):** Convert wide tables into stacked inset grouped lists (`12px` radius, `16px` margin, `1px` dividers) or isolate horizontal scroll inside a contained `overflow-x: auto` wrapper.
 
 ## 3. Touch Physics, Thumb Zone & Breakpoint Matrix
-1. **Hit Area & Thumb Zone:** Enforce `>= 44x44px` targets with `>= 8px` gap between adjacent controls; keep primary CTAs in the bottom thumb zone.
-2. **Touch vs. Hover Parity:** Gate hover styles behind `@media (hover: hover) and (pointer: fine)`; apply `touch-action: manipulation`, `-webkit-tap-highlight-color: transparent`, and trigger-isolated `:active` scale per [`apple-motion-polish`](../apple-motion-polish/SKILL.md).
-3. **4-Breakpoint Check:** Zero root horizontal overflow (never mask layout bugs with `overflow-x: hidden`) across `375px` (iPhone Mini/SE), `393–430px` (Pro/Pro Max), `768–834px` (iPad Portrait), and `1280px+` (Desktop).
+1. **Hit Area & Thumb Zone:** Enforce `>= 44x44px` (`48x48px` mobile for Android Material parity) with `>= 8px` gap; keep primary CTAs in the bottom thumb zone.
+2. **Touch vs. Mouse Parity:** Gate hover styles behind `@media (hover: hover) and (pointer: fine)`; apply `touch-action: manipulation`, `-webkit-tap-highlight-color: transparent`, and trigger-isolated `:active` scale per [`apple-motion-polish`](../apple-motion-polish/SKILL.md).
+3. **4-Breakpoint Check:** Zero root horizontal overflow (never mask layout bugs with `overflow-x: hidden`) across `375px`, `393–430px`, `768–834px`, and `1280px+` (including non-overlay Windows scrollbars).
 EOF
 
 # 3C. UI/UX Design (Motion): apple-motion-polish
@@ -250,25 +251,25 @@ cat << 'EOF' > "$SKILLS_ROOT/ui-ux-design/apple-motion-polish/SKILL.md"
 name: apple-motion-polish
 description: >-
   Add Apple spring curves, sub-220ms compositor micro-interactions,
-  trigger-anchored popovers, isolated :active scale(0.98), scroll-snap, and reduced motion.
+  trigger-anchored popovers, isolated :active scale(0.98), accessible scroll-snap, and reduced motion.
 ---
 
 # Apple Motion & Design Engineering Polish
 
-*Motion should feel physical, interruptible, and fast—never sluggish or decorative.*
+*Motion should feel physical, interruptible, and fast—never sluggish, mobile-locked on desktop, or decorative.*
 
 ## 1. Easing Curves & Duration Laws (`emilkowalski/skills`)
 1. **Apple Sheet & Spring Curves:**
-   - **Sheets, Drawers & Modals:** Use Apple's iOS sheet curve `cubic-bezier(0.32, 0.72, 0, 1)` (`350ms–450ms`). On mobile bottom sheets, scale the background layer subtly (`scale(0.97)`, `border-radius: 12px`) when a deep modal sheet is presented.
+   - **Sheets, Drawers & Modals:** Use `cubic-bezier(0.32, 0.72, 0, 1)` (`350ms–450ms`). Only scale the background layer (`scale(0.97)`, `border-radius: 12px`) on mobile (`< 640px`) deep bottom sheets—never scale desktop browser viewports.
    - **Enter / Exit UI Elements:** Use `cubic-bezier(0.22, 1, 0.36, 1)` (`150ms–220ms`).
    - **Never Use `ease-in` on UI:** `ease-in` starts slow and feels unresponsive to user input.
 2. **Sub-220ms Micro-Interactions:** Hover, focus, toggle, and button feedback must complete within `120ms–200ms`.
 
 ## 2. Spatial Origin, Touch Physics & Compositor Discipline
 1. **Trigger-Anchored `transform-origin`:** Dropdowns, popovers, and context menus must scale from the trigger element's direction (e.g., `transform-origin: top right`) starting at `scale(0.96)` + `opacity: 0`—never scale from `0` or center-screen unless it is a dialog.
-2. **Tactile Press & Mobile Momentum:** Interactive buttons, list rows, and cards must respond to `:active` with an immediate physical depression (`transform: scale(0.98)`) applied only to the trigger visual (keep anchored popovers/menus outside the scaled wrapper). Scrollable mobile carousels and sheets must use CSS `scroll-snap-type: x mandatory` and `overscroll-behavior: contain` to prevent rubber-band bleed into the background page.
-3. **Compositor-Only Properties:** Animate only `transform` and `opacity` (or `filter` sparingly). Never animate `width`, `height`, `top`, `left`, or `margin` (causes layout thrashing on mobile GPUs).
-4. **Reduced Motion Respect:** Always wrap non-essential spatial motion in `@media (prefers-reduced-motion: no-preference)` and fall back to simple opacity crossfades.
+2. **Tactile Press & Carousel Controls:** Interactive buttons, rows, and cards respond to `:active` with `transform: scale(0.98)` applied only to the trigger visual (keep anchored popovers/menus outside the scaled wrapper). Scrollable carousels/sheets use `scroll-snap-type: x mandatory` + `overscroll-behavior: contain`, plus Prev/Next controls when `@media (pointer: fine)` (Windows/macOS mouse & keyboard) matches.
+3. **Compositor-Only Properties:** Animate only `transform` and `opacity` (or `filter` sparingly). Never animate `width`, `height`, `top`, `left`, or `margin`.
+4. **Reduced Motion Respect:** Wrap non-essential spatial motion in `@media (prefers-reduced-motion: no-preference)` and fall back to simple opacity crossfades.
 EOF
 
 # 3D. UI/UX Design (Tokens & Audit): ui-ux-audit-tokens
@@ -323,7 +324,7 @@ Before styling screens or apps, lock one `MASTER` direction (+ optional page ove
 - **Icons:** Zero emojis as UI icons; one uniform-stroke SVG icon set (`>= 3:1` contrast), `aria-hidden="true"` next to labels, explicit `aria-label`/state on icon controls.
 - **Anti-Slop Bans & Browser Surfaces:** Ban decorative kickers/eyebrows, filler `01/02/03` numbers, `>1px` colored card side-accents, gradient text, decorative tag-badges (reserve badges for counts/status; render dense data as table/list rows), and nested cards unless earned. Theme `::selection`, `caret-color`, scrollbars, `text-underline-offset`, and `:focus-visible`.
 - **Measure, Wrapping, RTL & Locale (`Intl`):** Keep prose `60–75ch` desktop (`35–60ch` mobile); wrap long IDs/URLs via `overflow-wrap: anywhere` inside `min-width: 0` flex/grid items (never `word-break: break-all` on prose); use CSS logical properties (`margin-inline`, `inset-inline`) when RTL applies; format dates, numbers, and currency via `Intl.DateTimeFormat`/`Intl.NumberFormat` with explicit timezone handling (never raw string slices or implicit host TZ).
-- **Forms & IME Safety:** Pair inputs with visible `<label>` and `autocomplete`; validate on blur (`aria-describedby` + concrete fix); focus linked top summary on multi-error submit; call `preventDefault()` before checking `e.isComposing || e.keyCode === 229` on `Enter`; confirm unsaved modal/sheet discard.
+- **Forms, IME & OS Shortcuts:** Pair inputs with visible `<label>` and `autocomplete`; validate on blur (`aria-describedby` + concrete fix); focus linked top summary on multi-error submit; call `preventDefault()` before checking `e.isComposing || e.keyCode === 229` on `Enter`; normalize `e.metaKey || e.ctrlKey` (labeling `⌘` on Apple vs `Ctrl` on Windows/Linux); confirm unsaved modal/sheet discard.
 - **Perf, Nav & Charts:** Profile Synthetic (DevTools/Lighthouse) + RUM (`web-vitals`) before tuning; hit `LCP <= 2.5s`, `INP <= 200ms`, `CLS <= 0.1` via explicit aspect boxes, `WebP/AVIF`, virtualized `50+` lists, `1` primary CTA (`<= 5` bottom tabs), non-color chart encodings, keyboard tooltips, and accessible data tables.
 
 ## 3. State Priority & Evidence-First Live QA
@@ -826,21 +827,21 @@ cat << 'EOF' > "$SKILLS_ROOT/ui-ux-design/SKILL.md"
 name: design
 description: >-
   Master UI/UX workflow (/design): visual direction & Pro Max craft, 2-layer CSS
-  tokens, React state/RSC/auth & 4 states, Cupertino HIG, iOS ergonomics, and motion.
+  tokens, React state/RSC/auth & 4 states, Cupertino HIG defaults with cross-platform Windows/Android parity, and motion.
 ---
 
-# Workflow: Apple UI/UX, Pro Max Craft, Mobile & Motion (`/design`)
+# Workflow: Cross-Platform Apple UI/UX, Pro Max Craft, Mobile & Motion (`/design`)
 
-*Product direction & craft first, tokens & client state second, Cupertino HIG third, iOS ergonomics fourth, spring motion & live QA fifth.*
+*Product direction & craft first, tokens & client state second, Cupertino HIG + fallbacks third, iOS/Android/Windows ergonomics fourth, spring motion & live QA fifth.*
 
 ## Workflow Execution Steps
 Load each sub-skill when designing, engineering, styling, or auditing UI:
 
-1. **Direction, Craft, Locale & Live QA ([`ui-ux-pro-max`](./ui-ux-pro-max/SKILL.md)):** Lock surface mode (`Persuade` vs `Operate`), palette, typography, and density; enforce SVG icon, wrapping/RTL/`Intl`, blur/IME form safety, anti-slop bans, Core Web Vitals, state priority, and live browser QA across desktop/tablet/mobile.
+1. **Direction, Craft, Shortcuts & Live QA ([`ui-ux-pro-max`](./ui-ux-pro-max/SKILL.md)):** Lock surface mode (`Persuade` vs `Operate`), palette, typography, and density; enforce SVG icon, wrapping/RTL/`Intl`, blur/IME/Cmd-Ctrl shortcuts, anti-slop bans, Core Web Vitals, state priority, and live browser QA across desktop/tablet/mobile.
 2. **Tokens, State Architecture & 4 States ([`ui-ux-audit-tokens`](./ui-ux-audit-tokens/SKILL.md)):** Bind components to 2-layer semantic CSS variables across Light/Dark themes; enforce compound components, URL/server-first state, RSC leaf push-down, `AbortController`/double-submit guards, cookie auth hygiene, `Loading | Empty | Error | Populated`, and WCAG + dynamic A11y (`aria-live`, focus-trap) + mobile checks.
-3. **Apple HIG & Liquid Glass ([`apple-ui`](./apple-ui/SKILL.md)):** Default to Apple tonal Light/Dark surfaces, whitespace/hairlines over card clutter, Liquid Glass strictly on overlapping floating chrome, concentric radii, `clamp()` typography, and Bento grids.
-4. **iOS Mobile Ergonomics ([`apple-mobile-responsive`](./apple-mobile-responsive/SKILL.md)):** Design `375px` thumb-first with dynamic viewport height, `safe-area-inset-*` padding, zoom-safe inputs, mobile bottom tabs/sheets, inset table cards, `44x44px` targets, and zero overflow across breakpoints.
-5. **Spring Physics & Motion ([`apple-motion-polish`](./apple-motion-polish/SKILL.md)):** Apply Apple sheet/enter-exit curves (zero `ease-in`), trigger-anchored popovers, isolated `:active` press scale, compositor-only transitions, scroll-snap containment, and `prefers-reduced-motion`.
+3. **Apple HIG Default & Fallbacks ([`apple-ui`](./apple-ui/SKILL.md)):** Default to Apple tonal Light/Dark surfaces when no brand system overrides, whitespace/hairlines over card clutter, Liquid Glass on overlapping floating chrome with `@supports`/reduced-transparency fallbacks, concentric radii, bundled cross-OS fonts, `clamp()` typography, and Bento grids.
+4. **iOS, Android & Windows Ergonomics ([`apple-mobile-responsive`](./apple-mobile-responsive/SKILL.md)):** Design `375px` thumb-first with `100dvh`, `100%`/`scrollbar-gutter: stable` (zero `100vw` Windows overflow), `safe-area-inset-*`, zoom-safe inputs, Android keyboard-safe CTAs, mobile bottom tabs/sheets (`popstate` Back + Esc/close button), inset table cards, `44–48px` targets, and zero overflow across breakpoints.
+5. **Spring Physics & Motion ([`apple-motion-polish`](./apple-motion-polish/SKILL.md)):** Apply Apple sheet/enter-exit curves (zero `ease-in`, mobile-only `< 640px` background scale), trigger-anchored popovers, isolated `:active` press scale, `scroll-snap` + mouse/keyboard prev/next controls, compositor-only transitions, and `prefers-reduced-motion`.
 EOF
 
 cat << 'EOF' > "$SKILLS_ROOT/backend-cloud/SKILL.md"
