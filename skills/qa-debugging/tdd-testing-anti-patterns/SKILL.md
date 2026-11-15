@@ -22,6 +22,7 @@ description: >-
 4. **Never Write Tautological Assertions:** Never recompute expected values using the same formula as the code (`expect(sum(a)).toBe(a.reduce(...))`)—assert independent worked literals or spec invariants.
 5. **Never Use Schema-Drifted Mocks:** Validate boundary mock payloads against the real Pydantic/Zod schema or OpenAPI contract.
 
-## 3. Flaky-Test Elimination & Diff Coverage Audit (`condition-based-waiting`)
+## 3. Flaky-Test Elimination, Test-ROI & Diff Audit (`condition-based-waiting` + `test-value`)
 1. **Condition-Based Waiting Over `sleep`:** Never use `setTimeout`, `time.sleep()`, or `page.waitForTimeout()`. Poll explicit predicates (`waitFor`, `expect.poll`) or use `vi.useFakeTimers()`.
-2. **Diff Branch Audit:** Inspect `git diff` to ensure every new branch (`Happy`, `Auth/Validation Error`, `Boundary/Idempotency`) is verified.
+2. **Test-ROI & Shared-Assumption Guard (`test-value`):** When AI writes both implementation and tests, verify they do not share the same wrong assumption by checking against the independent spec/contract. Before keeping a test, confirm: *(a)* what real bug fails it, *(b)* equivalent refactors stay green, and *(c)* existing type/integration checks don't already cover it (remember: mocks verify dispatch, not real path behavior).
+3. **Diff Branch Audit:** Inspect `git diff` to ensure every new branch (`Happy`, `Auth/Validation Error`, `Boundary/Idempotency`) is verified.

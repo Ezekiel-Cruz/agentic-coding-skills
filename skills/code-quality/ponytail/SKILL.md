@@ -25,5 +25,6 @@ Evaluate in strict order before adding code: `1. YAGNI (Need it?) -> 2. Existing
 - Mark scoped deferrals inline: `shortcut: <ceiling>, <upgrade trigger>` (valid until load crosses `<ceiling>`).
 - **Debt Audit:** Run `git grep --no-index --exclude-standard -nE '(#|//|/[*]) ?(shortcut|ponytail):'` (ignoring prose/keyboard-shortcut hits), output `<file>:<line>, <summary>. ceiling: <limit>. upgrade: <trigger>`, and tag missing triggers `no-trigger`.
 
-## 4. Whole-Repo Lean Audit (`ponytail-audit`)
-Audit targeted scope (`git diff --stat` / hotspots): verify callers + dynamic refs before flagging "unused"; flag single-use wrappers, stdlib reinventions, heavy deps for `<50` lines, and `Scale` issues; report compact **`Must Fix | Should Fix | Lean (-N lines)`** + footer: `Skipped | Unchecked | Risk`.
+## 4. Whole-Repo Lean Audit (`ponytail-audit` + `simplify-codebase`)
+Audit targeted scope (`git diff --stat` / hotspots) using explicit **9 burden lenses**: `Dormant contract`, `Split truth`, `Ownerless flexibility`, `Relay layer`, `Parallel state machine`, `Boundary theater`, `Local infrastructure`, `Support drag`, and `Feature fossil`.
+- **Evidence Ladder (`Smell -> Static lead -> Consumer map -> Contract proof -> Behavior proof`):** Verify callers + dynamic/persisted/fixture refs before flagging "unused" (never equate visual similarity with duplication); flag single-use wrappers, stdlib reinventions, heavy deps for `<50` lines, and `Scale` issues. Report compact **`Must Fix | Should Fix | Lean (-N lines)`** + footer: `Skipped | Unchecked | Risk`.

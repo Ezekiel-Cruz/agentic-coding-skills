@@ -26,6 +26,8 @@ mkdir -p \
   "$SKILLS_ROOT/qa-debugging/tdd-testing-anti-patterns" \
   "$SKILLS_ROOT/qa-debugging/systematic-debugging" \
   "$SKILLS_ROOT/qa-debugging/webapp-qa-testing" \
+  "$SKILLS_ROOT/qa-debugging/dependency-audit" \
+  "$SKILLS_ROOT/qa-debugging/security-audit" \
   "$SKILLS_ROOT/code-quality/ponytail" \
   "$SKILLS_ROOT/code-quality/code-review-standards" \
   "$SKILLS_ROOT/code-quality/code-simplify" \
@@ -88,7 +90,7 @@ description: >-
 
 ## 1. Map-First Discovery Protocol (98% Token Savings)
 When reading or auditing an existing codebase structure, follow this strict order:
-0. **Graph-First When Indexed (`Graphify-Labs/graphify`):** If `graphify-out/graph.json` exists, run `graphify query "<question>" --budget 1500` (or `graphify path` / `explain`) *before* `grep` sweeps, reading raw files only at returned lines and distinguishing `EXTRACTED` vs `INFERRED` edges (run `graphify update .` after edits). Skip building graphs on small/single-lookup tasks; suggest AST-only `--no-viz` (gitignored `graphify-out/`) only for large unfamiliar repos.
+0. **Graph-First When Indexed (`Graphify-Labs/graphify`):** If `graphify-out/graph.json` exists, first verify freshness vs. working tree (`git status -s` / `git diff --name-only` since graph build; run `graphify update .` when stale or after edits), then run `graphify query "<question>" --budget 1500` (or `graphify path` / `explain`) *before* `grep` sweeps, reading raw files only at returned lines and distinguishing `EXTRACTED` vs `INFERRED` edges. Skip building graphs on small/single-lookup tasks; suggest AST-only `--no-viz` (gitignored `graphify-out/`) only for large unfamiliar repos.
 1. **Tree & Manifests First:** List top 2–3 directory levels (excluding `node_modules`, `.git`, `dist`, build caches) and read root manifests (`package.json`, `pyproject.toml`, `go.mod`, `tsconfig.json`).
 2. **Hotspot & Churn Check:** Run `git log --stat -n 10 --oneline` (if a git repo) to see where active changes and friction cluster.
 3. **Interfaces Before Bodies:** Use targeted `grep` / symbol search to inspect exported types, routes, and entry points (`index.*`, `main.*`, `app.*`, `schema.*`) before reading full implementation files.
@@ -200,7 +202,7 @@ Prevent mid-task context drift with a `<60-line` mental model (`ARCHITECTURE.md`
 - **Throwaway Spikes (`prototype`):** When uncertain about state transitions or UI layout, build a clearly labeled disposable spike (in-memory only, zero tests/abstractions; pure logic core or `2–3` structural `?variant=` UI layouts), capture the validated decision into real code/spec, then delete the prototype shell before shipping.
 
 ## 3. Where to Add Subagents for Zero Bias & High ROI (`subagent-driven-development`)
-Pipeline: `1. /architect -> 2. /backend or /design -> 3. /qa -> 4. /quality`. Spawn `invoke_subagent` **only** at 3 high-ROI checkpoints (skip for Tier 1 `<3` files), instructing every subagent: *zero narration between routine tool calls, zero prose filler, and terse `path:line — symbol/issue — note` output*:
+Pipeline: `1. /architect -> 2. /backend or /design -> 3. /qa -> 4. /quality`. Spawn `invoke_subagent` **only** at 3 high-ROI checkpoints (skip for Tier 1 `<3` files), instructing every subagent: *zero narration between routine tool calls, zero prose filler, and terse `path:line — symbol/issue — note` output (preserving signal words like `if/unless/never/must/defaults to` and exact symbol names)*:
 1. **Checkpoint A — Discovery (`research` in `/architect`):** Read $10+$ unfamiliar files out-of-band (instructing it to query `graphify-out/graph.json` first if present before grepping); return `<30-line` `path:line — symbol — note` Codemap + seams.
 2. **Checkpoint B — Unbiased Spec, Doubt & QA Verifier (`research`/`self` in `/qa`, `/quality` & in-flight):** For Tier 2/Tier 3 post-build checks, pass **ONLY** spec, `git diff`, and checklist; for risky in-flight decisions (`doubt-driven-development`: concurrency, auth, irreversible migrations), extract `ARTIFACT + CONTRACT` stripped of reasoning/`CLAIM`, ask a fresh subagent *"Find issues; do NOT validate"*, reconcile (`Contract misread > Actionable > Trade-off > Noise`, `<= 3` cycles), and stop/escalate on *doubt theater* (`2+` cycles with `0` fixes).
 3. **Checkpoint C — Live UI Verification (`browser` in `/design` & `/qa`):** Verify DOM, responsive viewports, and interactive states (`Model: "flash"`).
@@ -299,7 +301,7 @@ description: >-
 
 ## 2. Spatial Origin, Touch Physics & Compositor Discipline
 1. **Trigger-Anchored `transform-origin`:** Dropdowns, popovers, and context menus must scale from the trigger element's direction (e.g., `transform-origin: top right`) starting at `scale(0.96)` + `opacity: 0`—never scale from `0` or center-screen unless it is a dialog.
-2. **Tactile Press & Mobile Momentum:** Interactive buttons, list rows, and cards must respond to `:active` with an immediate physical depression (`transform: scale(0.98)`). Scrollable mobile carousels and sheets must use CSS `scroll-snap-type: x mandatory` and `overscroll-behavior: contain` to prevent rubber-band bleed into the background page.
+2. **Tactile Press & Mobile Momentum:** Interactive buttons, list rows, and cards must respond to `:active` with an immediate physical depression (`transform: scale(0.98)`) applied only to the trigger visual (keep anchored popovers/menus outside the scaled wrapper). Scrollable mobile carousels and sheets must use CSS `scroll-snap-type: x mandatory` and `overscroll-behavior: contain` to prevent rubber-band bleed into the background page.
 3. **Compositor-Only Properties:** Animate only `transform` and `opacity` (or `filter` sparingly). Never animate `width`, `height`, `top`, `left`, or `margin` (causes layout thrashing on mobile GPUs).
 4. **Reduced Motion Respect:** Always wrap non-essential spatial motion in `@media (prefers-reduced-motion: no-preference)` and fall back to simple opacity crossfades.
 EOF
@@ -351,12 +353,14 @@ description: >-
 
 *Pick one coherent visual direction first, enforce craft across icons/forms/layout/charts, and verify live in a browser.*
 
-## 1. Product Visual Plan & Design Dials (`design-plan`)
+## 1. Product Visual Plan, Surface Modes & Design Dials (`design-plan`)
 Before writing components for a new screen or app, lock one concise direction (`MASTER` + optional page overrides):
+- **Surface Mode (`impeccable`):** Match ambition to the surface's job—`Persuade`/`Experience` (landing, showcase: bold art direction) vs. `Operate`/`Read` (dashboards, settings, docs: precision & scanability first). **Refinements** preserve incumbent identity/layout in scope; **redesigns** replace the visual world cleanly instead of half-polishing the old look.
 - **Aesthetic & Density Dials:** Select product-appropriate tone, one contrast-verified Light/Dark palette (+ modal scrims), one heading/body font pair (`font-display: swap`), spacing density (`spacious 24-96px | standard 16-64px | dense 8-32px`), and one signature visual motif—reject generic unbranded defaults.
 
-## 2. Pro Max 10-Category Craft Rules (`quick-reference` + `pro-rules`)
+## 2. Pro Max Craft & Anti-Slop Floor (`quick-reference` + `craft-floor`)
 - **Icons & Visuals:** Never use emojis as UI icons; pick one uniform-stroke SVG icon family (`>= 3:1` icon contrast), hide decorative icons beside labels (`aria-hidden="true"`), and name/expose state on icon controls.
+- **Anti-Slop Bans & Browser Surfaces (`impeccable` + `astryx`):** Never use decorative kickers/eyebrows above headings, filler `01/02/03` numbering, `>1px` colored left/right card accent borders, gradient text, decorative tag-badges (reserve badges for counts/status; show dense data as table/list rows), or nested cards unless the brief earns them. Explicitly theme forgotten browser surfaces (`::selection`, `caret-color`, custom scrollbars, `text-underline-offset`, `:focus-visible`).
 - **Measure, Wrapping & RTL:** Limit prose to `60–75ch` desktop (`35–60ch` mobile); wrap long IDs/URLs with `overflow-wrap: anywhere` inside `min-width: 0` flex/grid items (never `word-break: break-all` on prose); apply CSS logical properties (`margin-inline`, `inset-inline`) when `dir="rtl"` is needed.
 - **Forms & IME Safety:** Always pair inputs with visible `<label>` and `autocomplete`; validate on blur (`aria-describedby` + concrete fix); on multi-error submit, focus a linked top error summary; for custom `Enter` shortcuts, prevent default before guarding `e.isComposing || e.keyCode === 229`; confirm unsaved modal/sheet discard.
 - **Performance, Nav & Charts:** Profile Synthetic (DevTools/Lighthouse) + RUM (`web-vitals`) before optimizing; keep `LCP <= 2.5s`, `INP <= 200ms`, `CLS <= 0.1` via explicit aspect boxes, serve `WebP/AVIF`, virtualize `50+` item lists, limit views to `1` primary CTA (`<= 5` bottom nav tabs), and back charts with non-color encodings, keyboard tooltips, and accessible data tables.
@@ -487,6 +491,7 @@ description: >-
 1. **Cryptographic Webhook Verification:** Always verify raw request body HMAC signatures (`stripe.webhooks.constructEvent` / constant-time `timingSafeEqual`) *before* parsing or acting on webhook payloads. Record processed `event.id` values to guarantee idempotency.
 2. **SSRF & Path Traversal Prevention:** Never pass user-controlled URLs to server-side `fetch` without hostname allowlisting and private-IP (`127.0.0.1`, `169.254.169.254`, `10.0.0.0/8`) blocking. Resolve and validate file paths against an allowed base directory.
 3. **Rate Limiting & Cost Guards:** Apply per-IP / per-user rate limits and payload size caps on login, password reset, file upload, and LLM/AI generation endpoints.
+4. **Mass Assignment, Sessions & LLM Sinks:** Bind requests through explicit schema allowlists, pin JWT algorithms (`alg`/`aud`/`exp`), revoke tokens/sessions immediately on role/account deletion, and treat LLM/MCP outputs as untrusted data.
 EOF
 
 # 4E. Backend & Cloud: release-deploy (Callable via /ship)
@@ -588,9 +593,10 @@ description: >-
 4. **Never Write Tautological Assertions:** Never recompute expected values using the same formula as the code (`expect(sum(a)).toBe(a.reduce(...))`)—assert independent worked literals or spec invariants.
 5. **Never Use Schema-Drifted Mocks:** Validate boundary mock payloads against the real Pydantic/Zod schema or OpenAPI contract.
 
-## 3. Flaky-Test Elimination & Diff Coverage Audit (`condition-based-waiting`)
+## 3. Flaky-Test Elimination, Test-ROI & Diff Audit (`condition-based-waiting` + `test-value`)
 1. **Condition-Based Waiting Over `sleep`:** Never use `setTimeout`, `time.sleep()`, or `page.waitForTimeout()`. Poll explicit predicates (`waitFor`, `expect.poll`) or use `vi.useFakeTimers()`.
-2. **Diff Branch Audit:** Inspect `git diff` to ensure every new branch (`Happy`, `Auth/Validation Error`, `Boundary/Idempotency`) is verified.
+2. **Test-ROI & Shared-Assumption Guard (`test-value`):** When AI writes both implementation and tests, verify they do not share the same wrong assumption by checking against the independent spec/contract. Before keeping a test, confirm: *(a)* what real bug fails it, *(b)* equivalent refactors stay green, and *(c)* existing type/integration checks don't already cover it (remember: mocks verify dispatch, not real path behavior).
+3. **Diff Branch Audit:** Inspect `git diff` to ensure every new branch (`Happy`, `Auth/Validation Error`, `Boundary/Idempotency`) is verified.
 EOF
 
 # 5C. QA & Debugging: systematic-debugging
@@ -661,6 +667,68 @@ description: >-
 Extract only the failing job and error tail (`gh run view <id> --log-failed | tail -n 80`)—never dump thousands of passing CI log lines into context. Reproduce the exact failing CI command locally before editing code.
 EOF
 
+# 5E. QA & Debugging: dependency-audit
+cat << 'EOF' > "$SKILLS_ROOT/qa-debugging/dependency-audit/SKILL.md"
+---
+name: dependency-audit
+description: >-
+  Dependency health, CVE security, maintenance/deprecation checks, lockfile
+  integrity, and safe batched upgrade verification. Activate via
+  /dependency-audit when checking if dependencies still work, are maintained,
+  safe, or secure before upgrading or shipping.
+---
+
+# Dependency Health, Supply-Chain Security & Safe Upgrade Skill (`/dependency-audit`)
+
+*Verify dependencies are maintained, CVE-free, lockfile-pinned, and still green after batched upgrades.*
+
+## 1. Security & Supply-Chain Audit (Safe & Secure)
+1. **Ecosystem CVE + Secret Scan:** Run the repo's native audit (`npm audit --audit-level=high`, `pip-audit`, or `govulncheck`) paired with `trivy fs . --severity HIGH,CRITICAL --scanners vuln,secret --exit-code 1`. Distinguish reachable runtime risk from dev-only noise.
+2. **Lockfile & Pinning Hygiene:** Reject floating specs (`"*"`, `"latest"`, unpinned git URLs) and inspect lockfile diffs (`package-lock.json`, `uv.lock`, `pnpm-lock.yaml`) before committing so unauthorized registry/transitive swaps or suspicious `postinstall` scripts never slip in.
+
+## 2. Maintenance, Compatibility & Bloat Audit (Still Working?)
+1. **Staleness & Deprecation Check:** Run `npm outdated` / `uv pip list --outdated` (never mutate manifests just to inspect) and flag deprecated, archived/abandoned, or peer/engine-incompatible packages (`engines`, `requires-python`).
+2. **Ponytail Trim Test:** Before upgrading a troubled dependency, confirm it is still used (`grep` + build) and not `<50` lines replaceable by stdlib or native platform APIs—remove dead weight before patching.
+
+## 3. Safe Batched Upgrade & Smoke Verification
+Upgrade in isolated risk tiers: **patch/security fixes $\rightarrow$ minor versions $\rightarrow$ breaking majors (one at a time, reading changelogs/migration notes)**. After each batch, regenerate the clean lockfile (`npm ci` / `uv sync --frozen`) and run `lint + typecheck + build + tests`.
+- **Report Format:** Compact `Package | Issue (CVE / Deprecated / Stale / Peer / Unused) | Fix` table + footer `Skipped | Unchecked | Risk`.
+EOF
+
+# 5F. QA & Debugging: security-audit (Callable via /security)
+cat << 'EOF' > "$SKILLS_ROOT/qa-debugging/security-audit/SKILL.md"
+---
+name: security
+description: >-
+  Source-first security audit, OWASP Top 10:2025 + ASVS 5.0 + LLM/Agentic 2026
+  checks, refutation-first false-positive triage, and CI agentic-action auditing
+  (distilled from cloudflare/security-audit-skill, agamm/claude-code-owasp,
+  trailofbits/skills, and BehiSecc/VibeSec-Skill). Invoke via /security or
+  /security-audit when auditing diffs/codebases or hardening auth, LLM, and CI flows.
+---
+
+# Security Audit, OWASP 2025 & Refutation Triage Skill (`/security`)
+
+*Map entry points & middleware first, refute false positives at the sink, and report only reachable trust-boundary breaks.*
+
+## 1. Scope & Execution Safety (`cloudflare/security-audit-skill`)
+1. **Guidance/Diff Mode Default:** Audit changed files or named surfaces directly—only run full-repo audits when explicitly asked (never create unrequested ledger files).
+2. **Safe Repro Boundary:** Source inspection is read-only; run repro checks locally with dummy principals inside isolated sandboxes only—never probe live/prod endpoints or leak host env/secrets.
+
+## 2. Entry-Point Map & 4-Gate Refutation Triage (`owasp-security` + `cloudflare`)
+List untrusted entry points (HTTP inputs, cookies, uploads, webhooks, queues, CLI, external APIs, LLM/MCP outputs) and inspect **centralized auth middleware/decorators** first. Confirm all 4 gates before reporting (**drop unconfirmed pattern noise**):
+1. **Attacker-Controlled Source:** Input comes from untrusted data (not constants, enums, or trusted config).
+2. **Reachable Sink:** No ORM binding, allowlist, sanitization, or middleware blocks the path.
+3. **Cross-Boundary Blast Radius:** Concrete compromised principal, privilege escalation, or data/secret exposure (`Confirmed` vs. `Needs Validation` when external config decides).
+4. **Complete Chain:** Every step from entry to impact holds under real runtime assumptions.
+
+## 3. High-Signal Checklist (`2025/2026` Gaps) & Report Format
+- **Auth, Access & Crypto:** Enforce object/tenant ownership (`id + org_id`), mass-assignment field allowlists, non-guessable IDs, server-pinned JWT `alg`/`exp`/`aud`/`iss` (ban `alg: none`), CSRF protection + strict CORS (never `*` with credentials), and immediate token/session revocation on role change or account deletion.
+- **Injection, SSRF & Files:** Parameterized SQL, argv arrays (never shell strings), DNS-rebinding-safe SSRF allowlists checking private/metadata IPs per redirect hop, canonical root path/zip-slip checks, and zero unsanitized `dangerouslySetInnerHTML`/`innerHTML`.
+- **LLM, MCP & CI/CD (`2026`):** Treat LLM/MCP/DOM outputs as untrusted data (never pipe to shell/SQL/HTML sinks); audit GitHub Actions for `pull_request_target`, `env:` intermediary prompt injection, and unsafe `--yolo`/wildcard tool sandboxes.
+- **Terse Report:** Output `- **[CRITICAL|HIGH|MEDIUM] Confirmed | Needs-Validation** path:line — Entry -> Sink (concrete impact) -> Minimal fix`.
+EOF
+
 # 6A. Code Quality: ponytail
 cat << 'EOF' > "$SKILLS_ROOT/code-quality/ponytail/SKILL.md"
 ---
@@ -690,8 +758,9 @@ Evaluate in strict order before adding code: `1. YAGNI (Need it?) -> 2. Existing
 - Mark scoped deferrals inline: `shortcut: <ceiling>, <upgrade trigger>` (valid until load crosses `<ceiling>`).
 - **Debt Audit:** Run `git grep --no-index --exclude-standard -nE '(#|//|/[*]) ?(shortcut|ponytail):'` (ignoring prose/keyboard-shortcut hits), output `<file>:<line>, <summary>. ceiling: <limit>. upgrade: <trigger>`, and tag missing triggers `no-trigger`.
 
-## 4. Whole-Repo Lean Audit (`ponytail-audit`)
-Audit targeted scope (`git diff --stat` / hotspots): verify callers + dynamic refs before flagging "unused"; flag single-use wrappers, stdlib reinventions, heavy deps for `<50` lines, and `Scale` issues; report compact **`Must Fix | Should Fix | Lean (-N lines)`** + footer: `Skipped | Unchecked | Risk`.
+## 4. Whole-Repo Lean Audit (`ponytail-audit` + `simplify-codebase`)
+Audit targeted scope (`git diff --stat` / hotspots) using explicit **9 burden lenses**: `Dormant contract`, `Split truth`, `Ownerless flexibility`, `Relay layer`, `Parallel state machine`, `Boundary theater`, `Local infrastructure`, `Support drag`, and `Feature fossil`.
+- **Evidence Ladder (`Smell -> Static lead -> Consumer map -> Contract proof -> Behavior proof`):** Verify callers + dynamic/persisted/fixture refs before flagging "unused" (never equate visual similarity with duplication); flag single-use wrappers, stdlib reinventions, heavy deps for `<50` lines, and `Scale` issues. Report compact **`Must Fix | Should Fix | Lean (-N lines)`** + footer: `Skipped | Unchecked | Risk`.
 EOF
 
 # 6B. Code Quality: code-review-standards
@@ -934,15 +1003,17 @@ description: >-
   Master QA, Debugging, TDD, Unbiased Subagent Verification & SonarQube workflow
   orchestrating 4-phase cross-layer root-cause debugging (systematic-debugging),
   seam-first TDD & anti-mocking-theater rules (tdd-testing-anti-patterns),
-  Vitest/Pytest/Property & Playwright E2E testing (webapp-qa-testing), and
+  Vitest/Pytest/Property & Playwright E2E testing (webapp-qa-testing),
   pre-commit/pre-push + SonarQube Quality Gate verification
-  (precommit-sonarqube-gate). Invoke via /qa or when fixing bugs, writing tests,
-  or running unbiased QA/pre-commit/Sonar checks.
+  (precommit-sonarqube-gate), dependency CVE/maintenance/upgrade audits
+  (dependency-audit), and refutation-first OWASP/LLM/CI security audits
+  (security-audit / /security). Invoke via /qa or when fixing bugs, writing tests,
+  auditing security/dependencies, or running unbiased QA/pre-commit/Sonar checks.
 ---
 
-# Workflow: QA, Debugging, Seam TDD, Unbiased Subagent Gate & SonarQube (`/qa`)
+# Workflow: QA, Debugging, Seam TDD, Security Audit & SonarQube (`/qa`)
 
-*Trace root causes across layers, test real behavior at public seams (zero mocking theater), verify with an unbiased fresh-context subagent, and pass every pre-commit & SonarQube gate.*
+*Trace root causes across layers, test real behavior at public seams (zero mocking theater), refute unreachable security noise, verify with an unbiased fresh-context subagent, and pass every pre-commit & SonarQube gate.*
 
 ## Workflow Execution Steps
 Execute in order when diagnosing bugs, writing tests, or preparing code for commit/PR:
@@ -950,8 +1021,9 @@ Execute in order when diagnosing bugs, writing tests, or preparing code for comm
 1. **Root-Cause Debugging & Defense-in-Depth (`systematic-debugging`):** Build a `<5s` red-capable loop first (`<REDACTED>` secrets), minimise repro, test 3–5 ranked falsifiable hypotheses across `UI -> Router -> Service -> Repo -> Tests`, enforce **Defense-in-Depth** + **Rule of 3 Hard Stop**, and verify clean un-minimised re-run. See [`./systematic-debugging/SKILL.md`](./systematic-debugging/SKILL.md).
 2. **Vertical-Slice Seam TDD & Anti-Patterns (`tdd-testing-anti-patterns`):** Pre-agree seams and slice 1-test-at-a-time; ban mocking theater, side-channel DB reads, tautological assertions, and schema-drifted mocks; use SDK boundary interfaces + condition-based waiting. See [`./tdd-testing-anti-patterns/SKILL.md`](./tdd-testing-anti-patterns/SKILL.md).
 3. **Unit, Property & Playwright E2E Testing (`webapp-qa-testing`):** Pair `pytest`/`vitest` seam tests with property generators (`hypothesis`/`fast-check`); run single Vitest files with `NODE_OPTIONS=--no-experimental-webstorage`; use Playwright semantic locators (`getByRole`) and **zero `waitForTimeout()`**. See [`./webapp-qa-testing/SKILL.md`](./webapp-qa-testing/SKILL.md).
-4. **Pre-Commit, Pre-Push & SonarQube Gate (`precommit-sonarqube-gate`):** Run exact Python Backend (`ruff`, `uv export` diff, `pytest --cov --cov-fail-under=80`, `gitleaks`, `trivy`) and Next.js/TS Client (`npm run lint`, `prettier --check`, `tsc --noEmit`, `vitest --coverage`, `npm run build`, `gitleaks`, `trivy`) gates + SonarQube Clean-As-You-Code idioms (`Readonly<Props>`, `globalThis`, Cognitive Complexity <= 15, linear O(n) validators). See [`./precommit-sonarqube-gate/SKILL.md`](./precommit-sonarqube-gate/SKILL.md).
-5. **Unbiased Fresh-Context Subagent Verification (`subagent-driven-development` + `cloudflare/security-audit-skill`):** For Tier 2/Tier 3 changes, spawn a fresh `research` or `self` subagent via `invoke_subagent` (or `browser` subagent for live UI flows) passing **ONLY** the original spec + `git diff` (no author rationalizations) to independently verify **Stage 1: Spec & Contract Compliance** and **Stage 2: QA, Anti-Mocking & SonarQube Gate**.
+4. **Dependency Health & Security Audit (`dependency-audit` & `security-audit` / `/security`):** Run ecosystem CVE (`npm audit`/`pip-audit`/`govulncheck`) + `trivy` scans and prune unused `<50`-line deps; before pushing auth/API/LLM/CI changes, map untrusted entries & centralized auth middleware and run 4-gate refutation triage (`Confirmed` vs `Needs Validation`). See [`./dependency-audit/SKILL.md`](./dependency-audit/SKILL.md) & [`./security-audit/SKILL.md`](./security-audit/SKILL.md).
+5. **Pre-Commit, Pre-Push & SonarQube Gate (`precommit-sonarqube-gate`):** Run exact Python Backend (`ruff`, `uv export` diff, `pytest --cov --cov-fail-under=80`, `gitleaks`, `trivy`) and Next.js/TS Client (`npm run lint`, `prettier --check`, `tsc --noEmit`, `vitest --coverage`, `npm run build`, `gitleaks`, `trivy`) gates + SonarQube Clean-As-You-Code idioms (`Readonly<Props>`, `globalThis`, Cognitive Complexity <= 15, linear O(n) validators). See [`./precommit-sonarqube-gate/SKILL.md`](./precommit-sonarqube-gate/SKILL.md).
+6. **Unbiased Fresh-Context Subagent Verification (`subagent-driven-development` + `cloudflare/security-audit-skill`):** For Tier 2/Tier 3 changes, spawn a fresh `research` or `self` subagent via `invoke_subagent` (or `browser` subagent for live UI flows) passing **ONLY** the original spec + `git diff` (no author rationalizations) to independently verify **Stage 1: Spec & Contract Compliance** and **Stage 2: QA, Security & SonarQube Gate**.
 EOF
 
 cat << 'EOF' > "$SKILLS_ROOT/code-quality/SKILL.md"
@@ -1027,6 +1099,7 @@ ln -sfn "$SKILLS_ROOT/architecture-planning" "$CONFIG_ROOT/skills/architect"
 ln -sfn "$SKILLS_ROOT/ui-ux-design" "$CONFIG_ROOT/skills/design"
 ln -sfn "$SKILLS_ROOT/backend-cloud" "$CONFIG_ROOT/skills/backend"
 ln -sfn "$SKILLS_ROOT/qa-debugging" "$CONFIG_ROOT/skills/qa"
+ln -sfn "$SKILLS_ROOT/qa-debugging/security-audit" "$CONFIG_ROOT/skills/security"
 ln -sfn "$SKILLS_ROOT/code-quality" "$CONFIG_ROOT/skills/quality"
 ln -sfn "$SKILLS_ROOT/code-quality/git-sync-conflicts" "$CONFIG_ROOT/skills/git"
 ln -sfn "$SKILLS_ROOT/backend-cloud/release-deploy" "$CONFIG_ROOT/skills/ship"
@@ -1050,6 +1123,8 @@ SUB_SKILL_PATHS="
   qa-debugging/tdd-testing-anti-patterns
   qa-debugging/systematic-debugging
   qa-debugging/webapp-qa-testing
+  qa-debugging/dependency-audit
+  qa-debugging/security-audit
   code-quality/ponytail
   code-quality/code-review-standards
   code-quality/code-simplify
@@ -1062,7 +1137,7 @@ for rel_path in $SUB_SKILL_PATHS; do
   ln -sfn "$SKILLS_ROOT/$rel_path" "$CONFIG_ROOT/skills/$skill_name"
 done
 
-# Optional: If a target project workspace path is passed ($1), also link all 28 workflows into <project>/.agents/skills/
+# Optional: If a target project workspace path is passed ($1), also link all 31 workflows into <project>/.agents/skills/
 if [ -n "${1:-}" ] && [ -d "$1" ]; then
   TARGET_WS="$(cd "$1" && pwd)"
   mkdir -p "$TARGET_WS/.agents/skills"
@@ -1076,6 +1151,7 @@ if [ -n "${1:-}" ] && [ -d "$1" ]; then
   ln -sfn "$SKILLS_ROOT/ui-ux-design" "$TARGET_WS/.agents/skills/design"
   ln -sfn "$SKILLS_ROOT/backend-cloud" "$TARGET_WS/.agents/skills/backend"
   ln -sfn "$SKILLS_ROOT/qa-debugging" "$TARGET_WS/.agents/skills/qa"
+  ln -sfn "$SKILLS_ROOT/qa-debugging/security-audit" "$TARGET_WS/.agents/skills/security"
   ln -sfn "$SKILLS_ROOT/code-quality" "$TARGET_WS/.agents/skills/quality"
   ln -sfn "$SKILLS_ROOT/code-quality/git-sync-conflicts" "$TARGET_WS/.agents/skills/git"
   ln -sfn "$SKILLS_ROOT/backend-cloud/release-deploy" "$TARGET_WS/.agents/skills/ship"
@@ -1083,11 +1159,11 @@ if [ -n "${1:-}" ] && [ -d "$1" ]; then
     skill_name="$(basename "$rel_path")"
     ln -sfn "$SKILLS_ROOT/$rel_path" "$TARGET_WS/.agents/skills/$skill_name"
   done
-  echo "==> Linked all 28 workflows into workspace: $TARGET_WS/.agents/skills/"
+  echo "==> Linked all 31 workflows into workspace: $TARGET_WS/.agents/skills/"
 fi
 
-echo "==> Done! Installed 7 One-Word Master Workflows + 21 Sub-Skills (28 callable /slash workflows) to:"
+echo "==> Done! Installed 8 One-Word Master Workflows + 23 Sub-Skills (31 callable /slash workflows) to:"
 echo "    Skills Root : $SKILLS_ROOT"
 echo "    Global Rules: $CONFIG_ROOT/GEMINI.md"
 echo "    Global Map  : $CONFIG_ROOT/skills.json"
-echo "    1-Word Master Slash Workflows: /architect, /design, /backend, /qa, /quality, /git, /ship"
+echo "    1-Word Master Slash Workflows: /architect, /design, /backend, /qa, /security, /quality, /git, /ship"

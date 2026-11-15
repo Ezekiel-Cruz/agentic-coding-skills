@@ -21,3 +21,4 @@ description: >-
 1. **Cryptographic Webhook Verification:** Always verify raw request body HMAC signatures (`stripe.webhooks.constructEvent` / constant-time `timingSafeEqual`) *before* parsing or acting on webhook payloads. Record processed `event.id` values to guarantee idempotency.
 2. **SSRF & Path Traversal Prevention:** Never pass user-controlled URLs to server-side `fetch` without hostname allowlisting and private-IP (`127.0.0.1`, `169.254.169.254`, `10.0.0.0/8`) blocking. Resolve and validate file paths against an allowed base directory.
 3. **Rate Limiting & Cost Guards:** Apply per-IP / per-user rate limits and payload size caps on login, password reset, file upload, and LLM/AI generation endpoints.
+4. **Mass Assignment, Sessions & LLM Sinks:** Bind requests through explicit schema allowlists, pin JWT algorithms (`alg`/`aud`/`exp`), revoke tokens/sessions immediately on role/account deletion, and treat LLM/MCP outputs as untrusted data.
