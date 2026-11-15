@@ -33,5 +33,7 @@ Enforce while authoring code so SonarQube PR Quality Gates pass on first scan:
 - **Security Hotspots & Candidate Verification (`cloudflare/security-audit-skill`):** Never use unbounded backtracking regexes on user/API input (`S5852` ReDoS)—use linear O(n) string checks or cap input length (`maxLength <= 255`); never hardcode secrets (`S2068`). Verify every security/bug finding against actual reachability and data flow (reject speculative false positives).
 - **Sonar CLI / MCP Verification:** When SonarQube CLI (`sonar`) or MCP is configured, query active issues/hotspots (`api/qualitygates/project_status`, `api/measures/component`) before closing an audit.
 
-## 3. Iron Law of Verification (`verification-before-completion`)
-Never say "should pass" or rely on earlier runs. Execute the verification commands in the current turn, preserve unrelated worktree edits, and report exact commands run, pass/fail counts, and any unverified boundaries.
+## 3. Anti-Gaming Floor Guard & Iron Law (`constraint-driven-development` + `verification-before-completion`)
+- **Diff Floor Guard (`merge-base`..working tree + untracked):** Fail loudly on any bar-lowering move: **(1)** threshold/config edited down in the same PR, **(2)** `.skip` added, test deleted, or assertions stripped, **(3)** new suppression (`@ts-ignore`, `eslint-disable`, `nosemgrep`, `# noqa`, coverage ignore), **(4)** `TODO`/throw stub or empty `catch`, **(5)** undiscussed exception.
+- **Coverage Ratchet & Trust Hierarchy:** Hold `>= 80%` on new code; for legacy suites `< 80%`, record today’s baseline and block any drop (`<= 0.5%` tolerance). Require at least one external oracle (`Sonar`/`Trivy`/`ruff`/`tsc`), not agent-written tests alone.
+- **Iron Law of Verification:** Never say "should pass" or rely on earlier runs. Execute verification commands in the current turn, preserve unrelated worktree edits, and report exact commands run, pass/fail counts, and any unverified boundaries.

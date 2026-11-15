@@ -21,7 +21,7 @@ description: >-
 ## 2. API Contracts, Resilience & Observability (`addyosmani/agent-skills`)
 1. **Consistent Envelopes & Status Codes:** Return structured errors (`{ error: { code, message, requestId } }`) with accurate HTTP codes (`400` validation, `401` unauthenticated, `403` forbidden, `404` missing, `409` conflict, `422` domain rule, `429` rate-limited).
 2. **Timeouts & Idempotency:** Every outbound `fetch`/`httpx`/RPC call must enforce an explicit timeout (`timeout=10.0` / `AbortSignal.timeout`). State-mutating `POST`/`PATCH` routes must enforce idempotency keys.
-3. **Structured Observability & PII Redaction:** Log structured JSON with correlation IDs (`requestId`, `actorId`, `durationMs`); redact tokens, passwords, and PII before logging or persisting audit trails.
+3. **Questions-First Observability & PII Redaction (`observability-and-instrumentation`):** Name `2–4` on-call questions before instrumenting (**metrics** = *that* something failed, **traces** = *where*, structured JSON **logs** = *why*); propagate `requestId`/`actorId`/`durationMs` correlation IDs and redact tokens, passwords, and PII.
 
 ## 3. Cloud Run, Edge & Gemini API Standards (`google/skills` & `cloudflare/skills`)
 1. **Unified Gemini SDK:** Always use `google-genai` (Python) or `@google/genai` (TS/JS)—never deprecated legacy packages. Use `responseSchema` for deterministic structured JSON outputs.

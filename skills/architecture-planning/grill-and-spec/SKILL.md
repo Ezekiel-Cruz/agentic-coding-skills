@@ -14,8 +14,9 @@ description: >-
 
 ## Phase 0: Structure, Glossary & Fact Check (Token-Efficient)
 Before asking the user questions on an existing repo:
-1. **Lookup Facts Yourself:** Check directory tree, manifests, code paths, `GLOSSARY.md` (or `GLOSSARY-MAP.md` for multi-context repos), `SPEC.md`, and `docs/adr/` first—never ask questions the codebase answers, only escalate **decisions**.
-2. **Active Domain Modeling (`domain-modeling`):** Challenge fuzzy or conflicting terminology immediately (*"Customer vs. User?"*) and cross-reference prose against code. Keep `GLOSSARY.md` strictly domain definitions + `_Avoid_` synonyms (zero implementation details), creating files lazily only when resolved.
+1. **Lookup Facts & Exact Versions Yourself:** Check directory tree, manifests (`package.json`/`pyproject.toml`/lockfiles), code paths, `GLOSSARY.md` (or `GLOSSARY-MAP.md`), `SPEC.md`, and `docs/adr/` first—never ask questions the codebase answers, only escalate **decisions**.
+2. **Source-Driven Verification (`source-driven-development`):** For framework/library patterns (auth, routing, state, migrations), verify detected versions against official docs/changelogs/MDN and cite sources—never build from stale memory, blogs, or Stack Overflow.
+3. **Active Domain Modeling (`domain-modeling`) & Multi-Domain Map:** Challenge fuzzy terminology (*"Customer vs. User?"*) and keep `GLOSSARY.md` strictly domain definitions + `_Avoid_` synonyms (created lazily). If one request spans multiple independent capabilities, agree a compact acyclic Capability Map (`Module id | Responsibility | Depends on`) before writing module specs.
 
 ## Phase 1: Design-Tree Grilling (One Round at a Time)
 1. **Map the Frontier:** Ask **1–3 prerequisite questions max** whose answers unlock downstream branches (word recommendations so `"yes"` accepts the default; use `ask_question` when options fit).

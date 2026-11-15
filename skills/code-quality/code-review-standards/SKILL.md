@@ -17,7 +17,7 @@ Confirm non-empty `git diff <base>...HEAD`, trace callers of changed signatures 
 - **Axis A — Spec Compliance:** Report missing/partial requirements, unrequested YAGNI scope creep, and semantic spec mismatches.
 - **Axis B — Standards, Load Risk & Smells (Strict Priority):**
   1. **Correctness & Edge Cases:** Broken callers, empty/zero/last-item/tz bugs, missing branch tests on risky logic.
-  2. **Security & Data Loss:** Missing validation/BOLA checks, secrets, swallowed errors, out-of-order writes/missing txns, `S5852` ReDoS.
+  2. **Security, Floor & Data Loss:** Missing validation/BOLA checks, secrets, swallowed errors, out-of-order writes/missing txns, `S5852` ReDoS, and **bar-lowering diff cheats** (lowered thresholds, `.skip`/deleted tests/stripped assertions, new `@ts-ignore`/`eslint-disable`/`nosemgrep`, `TODO`/empty `catch` stubs).
   3. **Scale & $O(n)$ Efficiency:** Check-then-write races, $O(n^2)$ loops, N+1/per-item queries, unbounded memory, shared per-process state.
   4. **Fowler Smell Baseline *(Repo Standards Override; Skip Tooling-Enforced)*:** *Mysterious Name, Duplicated Code, Feature Envy, Data Clumps, Primitive Obsession, Repeated Switches, Shotgun Surgery, Divergent Change, Speculative Generality, Message Chains, Middle Man, Refused Bequest*.
 - **Evidence & Intent Filter:** No vague *"consider"* worries—every finding needs a concrete failing input + impact (`if skipped`). Ignore `shortcut: <limit>, <trigger>` comments below expected load; grep dynamic refs before calling code unused; convert mechanical bugs into linter/CI rules (`retro`).
