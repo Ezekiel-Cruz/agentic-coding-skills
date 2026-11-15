@@ -1,36 +1,29 @@
 ---
 name: workflow-architecture-context
 description: >-
-  How the AI understands, retains, and executes architecture and plans
-  (matklad ARCHITECTURE.md + muratcankoylan Context Engineering + obra/superpowers
-  executing-plans & subagent-driven-development), plus unbiased subagent
+  How the AI understands, retains, and executes architecture and plans (matklad
+  ARCHITECTURE.md + muratcankoylan Context Engineering + obra/superpowers +
+  mattpocock/skills phase-boundaries & prototype), plus unbiased subagent
   orchestration. Activate when designing workflows, anchoring architectural
-  context, executing multi-step plans, or delegating unbiased QA/review subagents.
+  context, running throwaway spikes, or delegating unbiased QA/review subagents.
 ---
 
-# AI Architecture Mental Model, Plan Execution & Unbiased Subagent Workflow
+# AI Architecture Mental Model, Phase Context & Unbiased Subagents
 
-*Anchor invariants first, trace every task slice to the spec, and verify with a fresh-context subagent.*
+*Anchor invariants first, respect phase boundaries, test risky ideas with throwaway spikes, and verify via fresh-context subagents.*
 
-## 1. How the AI Understands & Retains the Architecture (`matklad` `ARCHITECTURE.md` + Context Engineering)
-To prevent "lost-in-the-middle" context drift across long tasks, build and reference a compact `<60-line` mental model (`ARCHITECTURE.md` or inline Architecture Anchor) containing 3 mandatory blocks:
-1. **Bird's-Eye Data Flow:** 1-line pipeline tracing how a request/action moves through layers (`Client UI -> API Router/Schema -> Service -> Repository/Model -> DB`).
-2. **Codemap & Negative Boundaries:** Map top-level directories and state explicitly **what must NEVER cross boundaries** (e.g., *"No SQL/ORM in routers; no `AsyncSession` in synchronous SQLAlchemy repos; no raw hex colors outside CSS tokens"*).
-3. **Plan-to-Execution Traceability Ledger (`executing-plans`):** When executing a plan the AI created, bind each slice to `[Spec Requirement] -> [Target Files] -> [Verification Command]`. Re-read the active slice and architectural invariants before editing each file so implementation never drifts from the plan.
+## 1. Compact Architecture Mental Model (`ARCHITECTURE.md` + Context Engineering)
+Prevent mid-task context drift with a `<60-line` mental model (`ARCHITECTURE.md` or inline anchor) containing 3 blocks:
+1. **Bird's-Eye Data Flow:** 1-line pipeline (`Client UI -> API Router/Schema -> Service -> Repository/Model -> DB`).
+2. **Codemap & Negative Boundaries:** Top-level map + explicit forbidden crossings (*no SQL in routers; no `AsyncSession` in sync repos; no raw hex colors outside CSS tokens*).
+3. **Plan-to-Execution Traceability Ledger:** Bind each active slice to `[Spec Seam] -> [Target Files] -> [Verification Gate]`.
 
-## 2. End-to-End Task Workflow Pipeline
-Route multi-phase engineering work through the 5 Master Workflows in strict order:
-`1. /architect (Map, Spec & Plan)` $\rightarrow$ `2. /backend or /design (Build)` $\rightarrow$ `3. /qa (Test, Pre-Commit & SonarQube)` $\rightarrow$ `4. /quality (Diff Review & Simplify)`
+## 2. Phase Boundaries & Throwaway Spikes (`mattpocock/skills`)
+- **Phase-Boundary Context Hygiene (`PHASE-BOUNDARIES.md`):** Never `/compact` mid-phase. At phase transitions (`Grill -> Build -> QA`), pick top-down: (1) **Continue** if primary reasoning & budget remain, (2) `/clear` if old context is disposable, (3) **Subagent** (pass **context pointers**—paths, spec, commits—never pasted prose dumps), (4) `/compact <next-focus>` only as a last resort.
+- **Throwaway Spikes (`prototype`):** When uncertain about state transitions or UI layout, build a clearly labeled disposable spike (in-memory only, zero tests/abstractions; pure logic core or `2–3` structural `?variant=` UI layouts), capture the validated decision into real code/spec, then delete the prototype shell before shipping.
 
 ## 3. Where to Add Subagents for Zero Bias & High ROI (`subagent-driven-development`)
-Main agents suffer from **author confirmation bias** (rationalizing shortcuts they just wrote) and **context pollution** (filling memory with raw search logs). Spawn subagents (`invoke_subagent`) **only** at these 3 high-ROI checkpoints:
-1. **Checkpoint A — Read-Heavy Discovery (`research` Subagent in `/architect`):**
-   - *When:* Auditing unfamiliar subsystems or grepping across $10+$ files.
-   - *Why:* Keeps file-search noise out of the main coding context; the subagent returns only the `<30-line` Codemap & seam summary.
-2. **Checkpoint B — Unbiased Spec & QA Verifier (`research` or `self` Subagent in `/qa` & `/quality`):**
-   - *When:* After completing any **Tier 2 ($3–7$ files)** or **Tier 3 ($8+$ files)** implementation.
-   - *Zero-Bias Prompt Rule:* Pass the subagent **ONLY**: (1) the original user requirement/spec, (2) the `git diff` / modified file paths, and (3) the test/SonarQube checklist—**never pass the main agent's chain-of-thought excuses**.
-   - *Two-Stage Check:* The subagent independently grades **Stage 1: Spec Compliance** (missing requirements or YAGNI bloat) and **Stage 2: QA/Code Quality** (cross-layer bugs, BOLA security, $O(n^2)$ loops, SonarQube rules).
-3. **Checkpoint C — Live UI & E2E Verification (`browser` Subagent in `/design` & `/qa`):**
-   - *When:* Verifying rendered DOM states, responsive layout, and interactive flows in a live browser (`Model: "flash"`).
-- **Anti-Bloat Guardrail (When NOT to Spawn a Subagent):** Never spawn subagents for **Tier 1 (`<3` files)** trivial fixes or tightly coupled sequential edits where handoff overhead exceeds the task size.
+Pipeline: `1. /architect -> 2. /backend or /design -> 3. /qa -> 4. /quality`. Spawn `invoke_subagent` **only** at 3 high-ROI checkpoints (skip for Tier 1 `<3` files):
+1. **Checkpoint A — Discovery (`research` in `/architect`):** Read $10+$ unfamiliar files out-of-band; return `<30-line` Codemap + seams.
+2. **Checkpoint B — Unbiased Spec & QA Verifier (`research`/`self` in `/qa` & `/quality`):** For Tier 2/Tier 3 work, pass **ONLY** the spec, `git diff`, and checklist (never author rationalizations) to verify **Spec Compliance** and **QA/SonarQube Standards** independently.
+3. **Checkpoint C — Live UI Verification (`browser` in `/design` & `/qa`):** Verify DOM, responsive viewports, and interactive states (`Model: "flash"`).

@@ -25,12 +25,12 @@ Execute the matching step(s) when writing, simplifying, reviewing, or syncing co
 - **Chesterton's Fence & Cognitive Complexity $\le 15$:** Check `git log -S` and callers before removing unusual guards; flatten nested conditionals with early returns; use typed options objects for $>4$ parameters.
 - *Reference:* [`./code-simplify/SKILL.md`](./code-simplify/SKILL.md)
 
-### Step 3: 5-Axis Diff Review & Anti-Sycophancy (`code-review-standards`)
-- **Priority Review Order:** `1. Correctness & Edge Cases -> 2. Security & Trust Boundaries -> 3. O(n) Efficiency -> 4. Architecture & Module Depth -> 5. Readability`.
-- **Terse Severity Output:** Group findings under `[CRITICAL]`, `[REQUIRED]`, `[OPTIONAL]` (`path:line — Issue + 1–3 line fix`), skipping empty categories. When receiving review feedback, verify against the codebase before agreeing.
+### Step 3: Two-Axis Diff Review & Anti-Sycophancy (`code-review-standards`)
+- **Separate Spec vs. Standards Axes:** Verify `## Spec` compliance independently of `## Standards` (Correctness $\rightarrow$ Security $\rightarrow$ Efficiency $\rightarrow$ Fowler Smell Baseline, where repo standards win). Convert mechanical bugs to linter/CI checks (`retro`).
+- **Terse Severity Output:** Tag `[CRITICAL]`, `[REQUIRED]`, `[OPTIONAL]` (`path:line — Issue + 1–3 line fix`); verify review comments against the codebase before agreeing.
 - *Reference:* [`./code-review-standards/SKILL.md`](./code-review-standards/SKILL.md)
 
-### Step 4: Safe Git Pull, Conflict Resolution & Push (`git` / `/git`)
+### Step 4: Safe Git Pull, Conflicts, Push & PRs (`git` / `/git`)
 - **Pull & Conflict Synthesis:** Check `git status --short` first; trace both sides with `git log --merge -p -- <file>` before resolving conflicts; verify `git diff --check` + targeted tests.
-- **Surgical Stage & Push:** Stage explicit files only, use Conventional Commits, run pre-push gates, and never force-push `main`/`dev`.
+- **Surgical Stage, Push & PR Format:** Stage explicit files, run pre-push gates, never force-push `main`/`dev`, and format PR bodies with `Summary`, `Before/After Evidence`, and `Merge Danger (Door + Blast Radius)`.
 - *Reference:* [`./git-sync-conflicts/SKILL.md`](./git-sync-conflicts/SKILL.md)

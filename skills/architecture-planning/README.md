@@ -2,7 +2,7 @@
 
 Token-efficient skills for reading & auditing existing codebase structures, anchoring how the AI understands and retains the architecture & plan across turns, grilling ambiguous requirements, and generating proportional implementation plans with unbiased subagent checkpoints.
 
-Distilled from top-rated GitHub repositories: **`obra/superpowers`** (~131k+ stars: `executing-plans`, `subagent-driven-development`, `brainstorming`, `writing-plans`), **`addyosmani/agent-skills`** (~16k+ stars: `planning-and-task-breakdown`), **`mattpocock/skills`** (~14.7k+ stars: `improve-codebase-architecture`, `grill-with-docs`, `to-spec`), **`matklad`'s `ARCHITECTURE.md` standard**, **`muratcankoylan/Agent-Skills-for-Context-Engineering`**, and **`ailandingpage/codebase-cartographer`**.
+Distilled from top-rated GitHub repositories: **`obra/superpowers`** (~131k+ stars: `executing-plans`, `subagent-driven-development`, `brainstorming`, `writing-plans`), **`addyosmani/agent-skills`** (~16k+ stars: `planning-and-task-breakdown`), **`mattpocock/skills`** (~14.7k+ stars: `improve-codebase-architecture`, `codebase-design`, `domain-modeling`, `grill-with-docs`, `grilling`, `to-spec`, `to-tickets`, `prototype`, `setup-ts-deep-modules`, `ask-matt`), **`matklad`'s `ARCHITECTURE.md` standard**, **`muratcankoylan/Agent-Skills-for-Context-Engineering`**, and **`ailandingpage/codebase-cartographer`**.
 
 ---
 
@@ -18,10 +18,10 @@ flowchart LR
 | Skill Folder | Command / Name | Upstream Sources | Token Footprint | When It Activates |
 | :--- | :--- | :--- | :--- | :--- |
 | **[`SKILL.md`](./SKILL.md)** *(Master Workflow)* | **`/architect`** | Orchestrates all 4 architecture & planning skills | **38 lines** (~360 tokens) | Starting any architecture review, feature design, workflow design, or implementation plan |
-| **[`codebase-audit-architecture/`](./codebase-audit-architecture/SKILL.md)** | `/codebase-audit-architecture` | `mattpocock/skills` (`improve-codebase-architecture`), `ailandingpage/codebase-cartographer` | **30 lines** (~320 tokens) | Reading, mapping, auditing, or refactoring an existing repository's structure |
-| **[`workflow-architecture-context/`](./workflow-architecture-context/SKILL.md)** *(New)* | `/workflow-architecture-context` | `matklad` (`ARCHITECTURE.md`), `muratcankoylan/Agent-Skills-for-Context-Engineering`, `obra/superpowers` (`executing-plans`, `subagent-driven-development`) | **36 lines** (~370 tokens) | Anchoring how the AI understands the architecture & plan it created, routing workflows, and spawning unbiased QA/review subagents |
-| **[`grill-and-spec/`](./grill-and-spec/SKILL.md)** | `/grill-and-spec` | `mattpocock/skills` (`grill-with-docs`, `to-spec`), `addyosmani/agent-skills` (`interview-me`) | **31 lines** (~340 tokens) | Clarifying ambiguous requirements, aligning domain glossary (`GLOSSARY.md`), and writing specs + ADRs |
-| **[`task-breakdown-plan/`](./task-breakdown-plan/SKILL.md)** | `/task-breakdown-plan` | `obra/superpowers` (`brainstorming`, `writing-plans`), `addyosmani/agent-skills` (`planning-and-task-breakdown`) | **25 lines** (~290 tokens) | Breaking a feature or spec into a proportional implementation plan (Tier 1, Tier 2, or Tier 3) |
+| **[`codebase-audit-architecture/`](./codebase-audit-architecture/SKILL.md)** | `/codebase-audit-architecture` | `mattpocock/skills` (`improve-codebase-architecture`, `codebase-design`, `setup-ts-deep-modules`), `ailandingpage/codebase-cartographer` | **32 lines** (~340 tokens) | Reading, mapping, deepening modules, comparing interfaces (*Design It Twice*), or auditing repo structure |
+| **[`workflow-architecture-context/`](./workflow-architecture-context/SKILL.md)** *(New)* | `/workflow-architecture-context` | `matklad` (`ARCHITECTURE.md`), `muratcankoylan`, `obra/superpowers`, `mattpocock/skills` (`ask-matt`, `prototype`) | **30 lines** (~320 tokens) | Anchoring how the AI understands the architecture & plan, phase-boundary hygiene, throwaway spikes, and unbiased subagents |
+| **[`grill-and-spec/`](./grill-and-spec/SKILL.md)** | `/grill-and-spec` | `mattpocock/skills` (`grill-with-docs`, `grilling`, `domain-modeling`, `to-spec`), `addyosmani/agent-skills` (`interview-me`) | **31 lines** (~340 tokens) | Fact lookup, active domain modeling (`GLOSSARY.md`/ADRs), design-tree grilling, and seam-first specs |
+| **[`task-breakdown-plan/`](./task-breakdown-plan/SKILL.md)** | `/task-breakdown-plan` | `obra/superpowers` (`brainstorming`, `writing-plans`), `mattpocock/skills` (`to-tickets`), `addyosmani/agent-skills` | **25 lines** (~290 tokens) | Breaking specs into proportional plans, vertical tracer-bullet slices, or *Expand–Contract* refactors |
 
 ---
 

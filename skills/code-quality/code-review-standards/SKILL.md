@@ -1,33 +1,31 @@
 ---
 name: code-review-standards
 description: >-
-  Multi-axis PR/diff code review, severity triage, and anti-sycophancy review
-  handling (distilled from addyosmani/agent-skills code-review-and-quality,
-  obra/superpowers receiving-code-review, and getsentry/skills code-review).
-  Activate when reviewing code, auditing PR diffs, or responding to review feedback.
+  Two-axis PR/diff code review (Standards vs Spec), Fowler code smell baseline,
+  severity triage, and anti-sycophancy handling (distilled from
+  addyosmani/agent-skills, obra/superpowers, getsentry/skills, and
+  mattpocock/skills code-review & retro). Activate when reviewing code, auditing
+  PR diffs, or responding to review feedback.
 ---
 
-# Code Review & Engineering Standards Skill
+# Two-Axis Code Review, Fowler Smells & Engineering Standards Skill
 
-*Review behavior, security, and complexity before style. Verify review feedback before agreeing.*
+*Audit Spec compliance and Coding Standards separately—clean code implementing the wrong spec still fails.*
 
-## 1. Multi-Axis Diff Review Protocol (`code-review-and-quality` + `getsentry/skills`)
-Inspect `git diff --stat` and changed hunks first, then trace affected callers/types. Evaluate in strict priority order:
-1. **Correctness & Edge Cases:** Null/empty inputs, off-by-one boundaries, race conditions, partial failures, broken cross-layer contracts, and missing test coverage.
-2. **Security & Trust Boundaries:** Unvalidated input, BOLA/missing ownership checks, hardcoded secrets, injection/XSS, and unbounded regexes (`S5852` ReDoS).
-3. **Algorithmic & Runtime Efficiency:** $O(n^2)$ nested loops (`Array.find`/`includes` inside `.map`/`.filter`), N+1 queries, unpaginated reads, and memory/listener leaks.
-4. **Architecture & Module Depth:** Shallow pass-through wrappers, leaky abstractions, business logic inside HTTP handlers/UI views, or drive-by unrelated edits.
-5. **Readability & Maintainability:** Misleading names (`get*` mutating state), deep nesting (Cognitive Complexity $> 15$), and magic numbers/strings.
+## 1. Two-Axis Diff Review (`mattpocock/skills/code-review` + `getsentry/skills`)
+Confirm non-empty `git diff <base>...HEAD`, then evaluate both axes **separately** (in parallel subagents for Tier 2/3 changes so neither masks the other):
+- **Axis A — Spec Compliance:** Report (1) missing/partial requirements, (2) scope creep / YAGNI bloat not requested, and (3) semantic implementation mismatches against the spec/issue.
+- **Axis B — Standards, Security & Smells (Strict Priority):**
+  1. **Correctness & Edge Cases:** Null/empty bounds, races, partial failures, broken contracts, missing branch tests.
+  2. **Security & Trust Boundaries:** Missing validation/BOLA ownership checks, secrets, XSS/injection, `S5852` ReDoS.
+  3. **Algorithmic Efficiency & Depth:** $O(n^2)$ nested loops, N+1 queries, shallow wrappers, or drive-by unrelated edits.
+  4. **Fowler Smell Baseline *(Judgment Calls — Documented Repo Rules Override; Skip Tooling-Enforced)*:** *Mysterious Name, Duplicated Code, Feature Envy, Data Clumps, Primitive Obsession, Repeated Switches, Shotgun Surgery, Divergent Change, Speculative Generality, Message Chains, Middle Man, Refused Bequest*.
+- **Mechanical vs. Judgment Discipline (`retro`):** Turn repeatable mechanical violations (import boundaries, banned APIs) into linter/pre-commit/CI checks—reserve `CODING_STANDARDS.md` for genuine judgment calls.
 
 ## 2. Token-Efficient Review Output Format
-Group findings by severity—skip empty categories and praise fluff:
-- **`[CRITICAL]` (Blocks Merge):** Bugs, data loss, security vulnerabilities, or broken contracts.
-- **`[REQUIRED]` (Must Fix):** Missing tests, $O(n^2)$ bottlenecks, unhandled errors, or YAGNI bloat.
-- **`[OPTIONAL]` / `[NIT]`:** Minor readability or naming improvements.
-Format each finding as: `- **[SEVERITY]** path/to/file:L10-L20 — Issue + concrete 1–3 line fix.`
+Group per axis under `## Standards` and `## Spec` using `- **[CRITICAL | REQUIRED | OPTIONAL]** path:line — Issue + 1–3 line fix` (skip empty sections and praise fluff).
 
 ## 3. Receiving Code Review (`obra/superpowers/receiving-code-review`)
-When acting on human or automated review comments:
-1. **Verify Before Agreeing (Zero Sycophancy):** Never reply *"You're absolutely right!"* blindly. Check the actual codebase and tests first.
-2. **Push Back With Evidence When Wrong:** If a reviewer's suggestion breaks an invariant, degrades performance, or violates YAGNI, explain why with file:line evidence.
-3. **Batch & Verify Fixes:** Apply valid fixes surgically and re-run targeted tests before closing the review loop.
+1. **Verify Before Agreeing (Zero Sycophancy):** Check code/tests first—never agree blindly.
+2. **Push Back With Evidence:** Cite `file:line` invariants if a review comment breaks correctness, perf, or YAGNI.
+3. **Batch & Verify Fixes:** Apply valid fixes surgically and re-run targeted tests before closing.

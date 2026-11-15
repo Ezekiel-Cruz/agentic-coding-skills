@@ -1,33 +1,30 @@
 ---
 name: systematic-debugging
 description: >-
-  Disciplined 4-phase root-cause debugging, cross-layer contract tracing,
-  defense-in-depth validation, and seam-first TDD (distilled from
-  obra/superpowers systematic-debugging & defense-in-depth and
-  mattpocock/skills). Activate whenever diagnosing a bug, fixing a failing
-  test/build, or investigating cross-layer regressions.
+  Disciplined root-cause debugging, tight red-capable feedback loops,
+  repro minimization, 3-5 falsifiable hypotheses, defense-in-depth, and seam TDD
+  (distilled from obra/superpowers systematic-debugging & defense-in-depth and
+  mattpocock/skills diagnosing-bugs). Activate whenever diagnosing a bug,
+  performance regression, or cross-layer failure.
 ---
 
-# Systematic Debugging, Defense-in-Depth & Root Cause Skill
+# Systematic Debugging, Tight Loops & Defense-in-Depth Skill
 
-*No fix without root-cause proof. Trace across the full contract and validate at every layer.*
+*Build a fast red-capable loop first, minimise the repro, rank hypotheses, and fix with defense-in-depth.*
 
-## 1. The 4-Phase Root-Cause Loop (`obra/superpowers` + `mattpocock/skills`)
-Never guess or apply "shotgun" patches. Execute in strict order:
-1. **Reproduce & Read Bottom-Up:** Run the single failing test or reproduction command first (`pytest path/to/test.py -k name -q` or `npx vitest run path/to/file.test.tsx`). Read stack traces bottom-up from the innermost frame.
-2. **Trace Cross-Layer Contracts:** Never infer behavior from filenames alone. Trace data flow end-to-end: **Client UI state & API caller -> Backend Router/Schema -> Service (transactions/idempotency) -> Repository/Model/Alembic migration -> Tests**. Check `git diff` for recent regressions.
-3. **Falsifiable Hypothesis & Seam Test:** State a 1-sentence root-cause hypothesis. Write a focused regression test at the public module seam that fails *before* the fix and passes *after*.
-4. **The Rule of 3 (Hard Stop):**
-   - Track failed fix attempts on the same issue.
-   - If **< 3 fixes** fail, revert the failed guess, re-read the evidence, and test a new hypothesis.
-   - If **3 fixes fail**, **STOP coding immediately.** Report what was tried, explain why the assumption or architecture is mismatched, and align with the user before trying a 4th fix.
+## 1. Tight Red-Capable Feedback Loop & Minimization (`diagnosing-bugs` + `obra/superpowers`)
+Never guess or jump to fixes before proving the exact failure signal:
+1. **Tight Feedback Loop First:** Build one fast (`<5s`), deterministic, unattended command proving the exact user symptom (seam test $\rightarrow$ `curl` $\rightarrow$ CLI fixture diff $\rightarrow$ headless browser $\rightarrow$ trace replay $\rightarrow$ differential/`git bisect run`). For flaky bugs, **amplify failure rate** (100× loop, seed RNG, timing stress). If no loop is possible, stop and ask for env/logs—do not guess. **Redact all secrets/auth tokens as `<REDACTED>`.**
+2. **Read Bottom-Up & Minimise:** Run the repro, read stack traces from innermost frame, trace contracts (**UI $\rightarrow$ Router/Schema $\rightarrow$ Service $\rightarrow$ Repo/Migration**), and strip non-load-bearing inputs/config until every remaining element is essential. For perf regressions, take a timing/profiler baseline before fixing.
+3. **3–5 Ranked Falsifiable Hypotheses:** State *"If X, changing Y removes symptom"* before probing one variable at a time via debugger or tagged logs (`[DEBUG-<id>]`); write a failing seam regression test before fixing.
+4. **The Rule of 3 & Cleanup Gate:** If **<3** fixes fail, revert and re-read evidence; if **3 fixes fail, STOP coding** and realign with the user. Before done: delete all `[DEBUG-...]` tags, delete temporary harnesses, verify regression test passes, and re-run the **un-minimised** Phase 1 loop.
 
 ## 2. Defense-in-Depth Fix Verification (`obra/superpowers/defense-in-depth`)
-When a bug is caused by invalid data, missing state, or unauthorized access crossing layers, enforce **Defense-in-Depth** (do not patch only the crash site):
-1. **Entry Boundary:** Validate/reject malformed input at the UI form or API schema (`Pydantic`/`Zod`).
-2. **Domain Service Guard:** Enforce business/ownership invariants inside the service layer.
-3. **Storage Invariant:** Enforce DB constraints (`NOT NULL`, `UNIQUE`, `CHECK`, FK) so bad state can never be persisted.
+When bad state or unauthorized input crosses layers, fix across all 3 boundaries:
+1. **Entry Boundary:** Validate/reject at UI form + API schema (`Pydantic`/`Zod`).
+2. **Domain Service Guard:** Enforce business/ownership invariants inside services.
+3. **Storage Invariant:** Enforce DB constraints (`NOT NULL`, `UNIQUE`, `CHECK`, FK).
 
-## 3. Safe Database & Runtime Debugging Guardrails
-- **Disposable Test DB Only:** Confirm DB-backed tests target an isolated disposable test database—never production or shared dev data.
-- **Runtime Fidelity:** In Python backends, keep synchronous SQLAlchemy `Session` fixtures consistent (`-p no:anyio`; never mix `AsyncSession` into sync repositories). In Next.js/React clients, preserve unrelated worktree edits and run single test files first to avoid jsdom heap spikes.
+## 3. Safe Database & Runtime Guardrails
+- **Disposable Test DB Only:** Confirm DB tests hit an isolated test DB—never production or shared dev data.
+- **Runtime Fidelity:** Keep sync SQLAlchemy `Session` fixtures consistent (`-p no:anyio`); isolate single Vitest files (`NODE_OPTIONS=--no-experimental-webstorage`).

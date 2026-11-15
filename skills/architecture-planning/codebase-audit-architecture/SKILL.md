@@ -2,9 +2,10 @@
 name: codebase-audit-architecture
 description: >-
   Token-efficient codebase structure mapping, Deep vs. Shallow module auditing,
-  and C4 architecture analysis (distilled from Matt Pocock's
-  improve-codebase-architecture and Codebase Cartographer). Activate when asked
-  to read, map, audit, or improve a repository's current structure or architecture.
+  Design-It-Twice interface comparison, and C4 architecture analysis (distilled
+  from Matt Pocock's improve-codebase-architecture, codebase-design,
+  setup-ts-deep-modules, and Codebase Cartographer). Activate when asked to
+  read, map, audit, or improve a repository's current structure or architecture.
 ---
 
 # Codebase Cartographer & Deep-Module Architecture Audit
@@ -17,11 +18,12 @@ When reading or auditing an existing codebase structure, follow this strict orde
 2. **Hotspot & Churn Check:** Run `git log --stat -n 10 --oneline` (if a git repo) to see where active changes and friction cluster.
 3. **Interfaces Before Bodies:** Use targeted `grep` / symbol search to inspect exported types, routes, and entry points (`index.*`, `main.*`, `app.*`, `schema.*`) before reading full implementation files.
 
-## 2. Deep vs. Shallow Module Audit (`improve-codebase-architecture`)
-Evaluate the current structure using John Ousterhout's module depth principles:
-- **The Deletion Test:** *"If we delete this module/layer, does complexity vanish, or just move to callers?"* Flag **shallow modules** (pass-through wrappers, fragmented 20-line helper files, interfaces with 1 implementation) where the interface is as complex as the body.
-- **Locality & Coupling:** Flag features that require editing 5+ scattered directories for a single domain change, or cyclic imports across layers.
-- **Boundary & Seam Integrity:** Check where external I/O (DB, network, auth, filesystem) enters the system and whether core business logic has clean, testable **seams**.
+## 2. Deep vs. Shallow Module Audit (`codebase-design` + `improve-codebase-architecture`)
+Evaluate structure using module depth (capability behind a small interface) and seam discipline:
+- **The Deletion & Seam Tests:** *"If we delete this module, does complexity vanish (pass-through), or scatter to N callers?"* Remember: **1 adapter = hypothetical seam; 2+ adapters (e.g., prod + test fake) = real seam.** Keep internal test seams private—never leak them into the public interface.
+- **4-Tier Dependency Deepening (`DEEPENING.md`):** (1) **In-process** (merge & test directly), (2) **Local-substitutable** (test via PGLite/SQLite/tmpfs), (3) **Remote-owned** (inject port + prod/in-memory adapters), (4) **True external** (inject SDK/mock port). Delete obsolete shallow unit tests once deepened interface tests replace them.
+- **Entry-Point Boundaries (`setup-ts-deep-modules`):** Expose package capabilities only via root entry points (never deep-import subfolders or create catch-all barrel re-exports); enforce with `dependency-cruiser` / lint boundary rules when modularizing.
+- **Design It Twice:** For critical new modules or deep refactors, compare **2–3 distinct interfaces** (minimal entry points vs. common-caller default vs. ports & adapters) on *Depth* and *Locality* before coding.
 
 ## 3. Token-Efficient Audit Output (Replaces Heavy HTML Reports)
 Output a concise Markdown architecture report containing:

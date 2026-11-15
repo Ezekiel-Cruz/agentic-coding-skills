@@ -1,6 +1,6 @@
 # Code Quality, Minimalist Standards, Code Review & Git Sync (`code-quality/` — `/quality` & `/git`)
 
-Token-efficient skills for anti-over-engineering (`Ponytail` + `Karpathy`), multi-axis PR/diff code review, algorithmic efficiency, and safe Git push/pull/merge-conflict resolution—distilled from top GitHub repositories (`forrestchang/andrej-karpathy-skills` ~220k+ stars combined, `obra/superpowers` ~131k+ stars, `affaan-m/everything-claude-code` ~129k+ stars, `addyosmani/agent-skills` ~16k+ stars, `getsentry/skills`, `aihero/resolving-merge-conflicts`, and `DietrichGebert/ponytail`).
+Token-efficient skills for anti-over-engineering (`Ponytail` + `Karpathy`), Two-Axis code review + Fowler smells, algorithmic efficiency, and safe Git push/pull/conflict/PR workflows—distilled from top GitHub repositories (`forrestchang/andrej-karpathy-skills` ~220k+ stars combined, `obra/superpowers` ~131k+ stars, `affaan-m/everything-claude-code` ~129k+ stars, `addyosmani/agent-skills` ~16k+ stars, `mattpocock/skills` ~14.7k+ stars, `getsentry/skills`, `aihero`, and `DietrichGebert/ponytail`).
 
 ---
 
@@ -17,9 +17,9 @@ flowchart LR
 | :--- | :--- | :--- | :--- | :--- |
 | **[`SKILL.md`](./SKILL.md)** *(Master Workflow)* | **`/quality`** | Orchestrates all 4 code quality, review & git skills | **38 lines** (~360 tokens) | Reviewing diffs, refactoring, enforcing coding standards, or preparing a branch |
 | **[`ponytail/`](./ponytail/SKILL.md)** *(Primary Standard)* | `/ponytail` | `DietrichGebert/ponytail` + `forrestchang/andrej-karpathy-skills` (**~220k+ stars combined**) | **39 lines** (~380 tokens) | Writing minimalist code, auditing for bloat/over-engineering, or enforcing YAGNI & surgical edits |
-| **[`code-review-standards/`](./code-review-standards/SKILL.md)** | `/code-review-standards` | `addyosmani/agent-skills` (`code-review-and-quality`), `obra/superpowers` (`receiving-code-review`), `getsentry/skills` (`code-review`) | **33 lines** (~330 tokens) | Reviewing code or PR diffs, triaging findings by severity, or acting on code review comments |
+| **[`code-review-standards/`](./code-review-standards/SKILL.md)** | `/code-review-standards` | `addyosmani/agent-skills`, `obra/superpowers`, `getsentry/skills`, `mattpocock/skills` (`code-review`, `retro`) | **31 lines** (~330 tokens) | Two-axis diff review (`Spec` vs `Standards`), Fowler code smell baseline, mechanical checks, and zero-sycophancy handling |
 | **[`code-simplify/`](./code-simplify/SKILL.md)** | `/code-simplify` | `addyosmani/agent-skills` (`code-simplification`), `affaan-m/everything-claude-code` (`coding-standards`, **~129k+ stars**) | **32 lines** (~320 tokens) | Simplifying complex code, eliminating $O(n^2)$ loops, enforcing immutability, or lowering Cognitive Complexity ($\le 15$) |
-| **[`git-sync-conflicts/`](./git-sync-conflicts/SKILL.md)** *(New — 1-Word `/git`)* | **`/git`** *(or `/git-sync-conflicts`)* | `addyosmani/agent-skills` (`git-workflow-and-versioning`), `obra/superpowers` (`finishing-a-development-branch`), `aihero` (`resolving-merge-conflicts`) | **35 lines** (~350 tokens) | Pulling/fetching updates, resolving merge/rebase conflicts safely, staging atomic commits, and pushing |
+| **[`git-sync-conflicts/`](./git-sync-conflicts/SKILL.md)** *(New — 1-Word `/git`)* | **`/git`** *(or `/git-sync-conflicts`)* | `addyosmani/agent-skills`, `obra/superpowers`, `aihero` (`resolving-merge-conflicts`), `mattpocock/skills` (`pr` / Dex Horthy `show-me`) | **31 lines** (~330 tokens) | Pulling/fetching safely, resolving merge/rebase conflicts, formatting PR Evidence/Merge-Danger bodies, and pushing |
 
 ---
 

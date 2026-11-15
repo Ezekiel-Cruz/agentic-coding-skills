@@ -58,20 +58,20 @@ Open any project in your AI IDE/CLI and type `/architect`, `/design`, `/backend`
 ### 6 One-Word Master Workflows
 | Command | Skill Suite | Short Description |
 | :--- | :--- | :--- |
-| **`/architect`** | [`skills/architecture-planning/`](./skills/architecture-planning/SKILL.md) | Audits codebase structure, anchors the AI mental model & subagent checkpoints, grills requirements into a seam spec, and creates 3-tier task plans. |
+| **`/architect`** | [`skills/architecture-planning/`](./skills/architecture-planning/SKILL.md) | Audits codebase structure (Deep vs. Shallow, Design It Twice), anchors phase/spike context & subagent checkpoints, runs active domain modeling + seam specs, and plans tracer-bullet/expand-contract tasks. |
 | **`/design`** | [`skills/ui-ux-design/`](./skills/ui-ux-design/SKILL.md) | Designs and audits Apple-grade UIs across 2-layer CSS tokens, Cupertino HIG & Liquid Glass, iOS mobile-responsive safe areas/bottom sheets, and spring motion. |
 | **`/backend`** | [`skills/backend-cloud/`](./skills/backend-cloud/SKILL.md) | Builds and audits server features across layered APIs (`Handler -> Service -> Repo`), PostgreSQL/Alembic tuning, outbox workers/caching, and BOLA/webhook security. |
-| **`/qa`** | [`skills/qa-debugging/`](./skills/qa-debugging/SKILL.md) | Runs 4-phase root-cause debugging, seam-first TDD (anti-mocking theater), property/Playwright E2E tests, pre-commit/SonarQube gates, and unbiased subagent verification. |
-| **`/quality`** | [`skills/code-quality/`](./skills/code-quality/SKILL.md) | Enforces Karpathy's 4 Laws & Ponytail 7-Rung YAGNI, O(n) algorithmic simplification, 5-axis diff review with zero sycophancy, and safe Git sync. |
-| **`/git`** | [`skills/code-quality/git-sync-conflicts/`](./skills/code-quality/git-sync-conflicts/SKILL.md) | Safely pulls/fetches with dirty-worktree protection, resolves merge/rebase conflicts by reading both histories, and passes pre-push gates before pushing. |
+| **`/qa`** | [`skills/qa-debugging/`](./skills/qa-debugging/SKILL.md) | Enforces `<5s` red-capable repro loops + `<REDACTED>` secrets, vertical seam TDD (zero mocking/tautology), property/Playwright E2E tests, pre-commit/SonarQube gates, and unbiased QA verification. |
+| **`/quality`** | [`skills/code-quality/`](./skills/code-quality/SKILL.md) | Enforces Karpathy's 4 Laws & Ponytail 7-Rung YAGNI, O(n) simplification, Two-Axis `Spec` vs `Standards` review + Fowler smells, and safe Git sync/PR summaries. |
+| **`/git`** | [`skills/code-quality/git-sync-conflicts/`](./skills/code-quality/git-sync-conflicts/SKILL.md) | Safely pulls/fetches with dirty-worktree protection, resolves merge/rebase conflicts by reading both histories, formats Evidence/Merge-Danger PR bodies, and verifies pre-push gates. |
 
 ### 19 Specialized Sub-Skill Commands
 
 - **Architecture & Planning (`/architect`)**
-  - `/codebase-audit-architecture` — Map-first repo discovery (98% token savings), Ousterhout's Deletion Test for shallow modules, C4 Mermaid diagram, and bottleneck table.
-  - `/workflow-architecture-context` — `<60-line` data-flow/boundary anchor + plan traceability ledger + 3 zero-bias subagent checkpoints (`research`, QA verifier, `browser`).
-  - `/grill-and-spec` — Checks repo manifests/docs first, asks 1–3 prerequisite questions per round, and outputs a `<120-line` seam-first spec + 3-line ADR.
-  - `/task-breakdown-plan` — 3-tier task sizing (`<3` files inline, `3–7` vertical slices, `8+` dedicated plan) with an explicit verification command per slice.
+  - `/codebase-audit-architecture` — Map-first discovery (98% token savings), Deletion & Seam Tests (*2+ adapters = real seam*), 4-tier dependency deepening, entry-point boundaries, and *Design It Twice* comparisons.
+  - `/workflow-architecture-context` — `<60-line` data-flow/boundary anchor, phase-boundary hygiene (`Continue -> /clear -> Subagent pointers -> /compact`), throwaway spike protocol, and 3 zero-bias subagent checkpoints.
+  - `/grill-and-spec` — Fact-lookup first, active `GLOSSARY.md`/`GLOSSARY-MAP.md` challenge, 1–3 prerequisite questions per round, and `<120-line` seam-first spec + qualified ADR gate.
+  - `/task-breakdown-plan` — 3-tier task sizing (`<3` files inline, `3–7` vertical tracer-bullet slices or *Expand–Contract* for wide refactors, `8+` dedicated plan) with verification per slice.
 - **UI/UX Design (`/design`)**
   - `/apple-ui` *(Main)* — Cupertino 4-level Light/Dark surfaces, iOS inset grouped lists, restrained Liquid Glass on floating chrome only, concentric radii, and fluid `clamp()` typography.
   - `/apple-mobile-responsive` *(Mobile)* — `100dvh` viewport stability, Dynamic Island/Home Indicator `env(safe-area-inset-*)`, `>= 16px` mobile inputs, bottom tab bars/bottom sheets, and `>= 44x44px` hit targets.
@@ -84,14 +84,14 @@ Open any project in your AI IDE/CLI and type `/architect`, `/design`, `/backend`
   - `/backend-security-hardening` — BOLA/IDOR principal scoping on every query, cryptographic webhook HMAC verification (`timingSafeEqual`), SSRF private-IP blocking, and rate/cost limits.
 - **QA & Debugging (`/qa`)**
   - `/precommit-sonarqube-gate` — Python (`ruff`, `uv`, `pytest >=80%`) and Next.js/TS (`eslint`, `prettier`, `tsc`, `vitest`, `build`) pre-commit/pre-push checks (`gitleaks`, `trivy`) + SonarQube Clean-As-You-Code & reachability verification.
-  - `/tdd-testing-anti-patterns` — Seam-first Red-Green-Refactor, bans "mocking theater" & test-only prod hooks, enforces schema-validated mocks, condition-based waiting, and `git diff` branch audits.
-  - `/systematic-debugging` — 4-phase root-cause loop (`Reproduce -> Trace Contract -> Seam Test -> Rule of 3 Hard Stop`), Defense-in-Depth layer validation, and disposable test DB checks.
+  - `/tdd-testing-anti-patterns` — Vertical-slice TDD at pre-agreed seams, bans mocking theater, side-channel DB reads, tautological assertions & test-only prod hooks; enforces SDK boundary mocks & condition-based waiting.
+  - `/systematic-debugging` — `<5s` red-capable repro loop + flake amplification + `<REDACTED>` secrets, repro minimization, 3–5 ranked falsifiable hypotheses, Defense-in-Depth, and Rule of 3 hard stop.
   - `/webapp-qa-testing` — Playwright reconnaissance-first E2E (`getByRole`, zero `waitForTimeout()`), property-based testing (`hypothesis`/`fast-check`), memory-safe Vitest execution, and 80-line CI failure tailing.
 - **Code Quality & Git (`/quality` & `/git`)**
   - `/ponytail` — Karpathy's 4 Coding Laws + Ponytail 7-Rung YAGNI Decision Ladder to eliminate speculative bloat while keeping trust-boundary validation, security, and type safety.
   - `/code-simplify` — Replaces O(n²) loops with `Map`/`Set`, enforces `Readonly<T>`, checks Chesterton's Fence (`git log -S`), and flattens nesting to Cognitive Complexity <= 15.
-  - `/code-review-standards` — 5-axis diff review (`Correctness -> Security -> O(n) -> Architecture -> Readability`) tagged `[CRITICAL]`/`[REQUIRED]`/`[OPTIONAL]`, plus zero-sycophancy review handling.
-  - `/git-sync-conflicts` *(alias for `/git`)* — Same Git sync, history-first conflict resolution, and pre-push gate skill accessible under its full sub-skill name.
+  - `/code-review-standards` — Two-axis review (`Spec` vs `Standards`), priority security/efficiency checks, Fowler code smell baseline (repo standards override), mechanical-check promotion, and zero-sycophancy handling.
+  - `/git-sync-conflicts` *(alias for `/git`)* — Same Git sync, history-first conflict resolution, pre-push gate, and Evidence/Merge-Danger PR summary skill.
 
 ---
 

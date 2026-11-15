@@ -2,32 +2,29 @@
 name: git
 description: >-
   Safe git pull/fetch synchronization, history-aware merge/rebase conflict
-  resolution, and pre-push verification (distilled from addyosmani/agent-skills
-  git-workflow-and-versioning, obra/superpowers finishing-a-development-branch,
-  and aihero resolving-merge-conflicts). Invoke via /git or when pulling,
-  pushing, committing, or resolving merge conflicts.
+  resolution, pre-push verification, and high-signal PR summaries (distilled
+  from addyosmani/agent-skills, obra/superpowers, aihero, and mattpocock/skills
+  pr / Dex Horthy show-me). Invoke via /git or when pulling, pushing,
+  committing, opening a PR, or resolving merge conflicts.
 ---
 
-# Git Sync, Push/Pull & Merge Conflict Resolution Skill (`/git`)
+# Git Sync, Push/Pull, Conflicts & High-Signal PR Skill (`/git`)
 
-*Inspect dirty state before pulling, read both histories before resolving conflicts, and pass pre-push gates before pushing.*
+*Inspect dirty state before pulling, read both histories before resolving conflicts, pass pre-push gates, and show Merge Danger clearly in PRs.*
 
 ## 1. Safe Pull & Branch Sync (`git-workflow-and-versioning`)
-1. **Inspect Worktree First:** Run `git status --short` and `git branch --show-current` before any pull or checkout. Never clobber or discard uncommitted user edits—stash (`git stash push -u -m "wip"`) or keep unrelated files untouched.
-2. **Fetch & Clean Pull:** Run `git fetch --prune origin`. Prefer `git pull --ff-only` (or `git pull --rebase` on local feature branches) so history stays linear without noisy merge commits.
+1. **Inspect Worktree First:** Run `git status --short` and `git branch --show-current` before any pull or checkout. Never clobber uncommitted user edits—stash (`git stash push -u -m "wip"`) or keep unrelated files untouched.
+2. **Fetch & Clean Pull:** Run `git fetch --prune origin`. Prefer `git pull --ff-only` (or `git pull --rebase` on local feature branches) so history stays linear.
 
 ## 2. History-First Merge Conflict Resolution (`resolving-merge-conflicts`)
-When a pull, merge, or rebase hits conflicts, never guess or blindly pick `--ours` / `--theirs`:
-1. **List Conflicted Files:** Run `git diff --name-only --diff-filter=U` to scope exact conflicted files.
-2. **Read Both Intents (`git log --merge`):** For each conflicted file, run `git log --merge --oneline -p -- <file>` (using `merge.conflictStyle=zdiff3` mentally) to see *why* `HEAD` and the incoming branch each modified the block.
-3. **Synthesize & Verify:**
-   - If both sides added/fixed complementary logic (e.g., new imports, fields, routes, or tests), **preserve and integrate both**.
-   - If the two sides directly contradict on business logic or schema behavior, **ask the user before choosing a winner**.
-4. **Zero Marker & Test Gate:** Run `git diff --check` (proving zero leftover `<<<<<<<`, `=======`, `>>>>>>>` markers and no whitespace errors), run targeted tests/typecheck on the resolved files, then stage (`git add <files>`) and finish (`git merge --continue` or `git rebase --continue`).
+Never guess or blindly pick `--ours` / `--theirs`:
+1. **List & Read Both Intents:** Run `git diff --name-only --diff-filter=U`, then inspect `git log --merge --oneline -p -- <file>` to understand *why* `HEAD` and the incoming branch changed each block.
+2. **Synthesize or Escalate:** Preserve and integrate complementary edits from both sides; if the two intents directly contradict on business/schema behavior, **ask the user before choosing a winner**.
+3. **Zero Marker & Test Gate:** Run `git diff --check` (zero conflict markers/whitespace errors), run targeted tests/typecheck, stage resolved files (`git add`), and continue (`git merge --continue` or `git rebase --continue`).
 
-## 3. Atomic Commit & Pre-Push Gate (`finishing-a-development-branch`)
-1. **Stage Surgically:** Stage only task-related files (`git add <specific-files>`)—never `git add .` blindly when `.env`, build artifacts, or unrelated worktree edits exist.
-2. **Conventional Commit:** Write a concise message (`feat:`, `fix:`, `refactor:`, `test:`, `chore:`) explaining *why* the change was made.
-3. **Pre-Push Verification & Safe Push:**
-   - Ensure pre-commit / pre-push quality checks (`/precommit-sonarqube-gate`) pass before pushing.
-   - Push with `git push -u origin <branch>`. **Never run `git push --force`** on `main`/`dev`; use `--force-with-lease` only on private feature branches when explicitly requested.
+## 3. Atomic Commit, Pre-Push Gate & High-Signal PR Body (`pr` / `show-me`)
+1. **Stage Surgically & Push Safely:** Stage explicit files only (`git add <files>`), write Conventional Commits (`feat:`, `fix:`, `refactor:`, `test:`, `chore:`), verify `/precommit-sonarqube-gate` passes, then push (`git push -u origin <branch>`). **Never run `git push --force` on `main`/`dev`** (`--force-with-lease` only on private branches if asked).
+2. **PR Description Format (When Opening/Writing PRs — Zero Preamble, Use `GLOSSARY.md` Terms):**
+   - `## Summary`: smallest call-tree, pseudocode, file diff, or Mermaid flow showing what changed.
+   - `## Evidence`: **Before** (failing output/UI) $\rightarrow$ **After** (passing test output/screenshot).
+   - `## Merge Danger`: **Door** (`two-way` cheap rollback vs. `one-way` schema/destructive risk) + **Blast Radius** (consumers/surfaces affected).
