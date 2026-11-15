@@ -1,13 +1,8 @@
 ---
 name: backend
 description: >-
-  Master Backend & Cloud workflow orchestrating layered API architecture
-  (backend-api-cloud), PostgreSQL/Alembic schema & query optimization
-  (database-postgres), Transactional Outbox, idempotency & Redis caching
-  (backend-workers-resilience), OWASP/BOLA/webhook security hardening
-  (backend-security-hardening), and CI/CD + staged release readiness
-  (release-deploy / /ship). Invoke via /backend or when building,
-  refactoring, deploying, or auditing backend APIs, databases, workers, and cloud services.
+  Master Backend & Cloud workflow (/backend): layered APIs & LLM evals,
+  PostgreSQL/Alembic tuning, outbox workers/Redis caching, security hardening, and /ship rollout.
 ---
 
 # Workflow: Backend Architecture, Database, Workers, Security & Release (`/backend`)
@@ -15,10 +10,10 @@ description: >-
 *Thin handlers, pure services, indexed/bounded queries, atomic outbox workers, zero-trust ownership, and reversible rollouts.*
 
 ## Workflow Execution Steps
-Execute across the backend layers whenever creating, refactoring, deploying, or auditing server-side features:
+Load each sub-skill as relevant to the layer being built or audited:
 
-1. **Layered API & Cloud Architecture (`backend-api-cloud`):** Enforce `Handler/Router` (HTTP & Pydantic v2 / Zod validation only) -> `Service` (pure domain logic & transaction boundaries) -> `Repository` (isolated SQL/ORM calls; never mix `AsyncSession` into sync SQLAlchemy repos); keep cross-layer contracts synced, use structured error envelopes, outbound timeouts, and unified `google-genai` / `@google/genai` SDKs. See [`./backend-api-cloud/SKILL.md`](./backend-api-cloud/SKILL.md).
-2. **Database, Migrations & PostgreSQL Optimization (`database-postgres`):** Explicitly index all foreign keys and filter columns; use `timestamptz`, `uuid`/`bigint`, `numeric`, and `jsonb`; maintain a single Alembic migration head (forward corrective migrations on shared DBs); eliminate N+1 queries, use cursor pagination, and **never run external HTTP/SMTP calls inside an open DB transaction**. See [`./database-postgres/SKILL.md`](./database-postgres/SKILL.md).
-3. **Transactional Outbox, Workers & Caching (`backend-workers-resilience`):** Persist domain mutations + outbox/job rows atomically in the same DB transaction; claim worker jobs with `FOR UPDATE SKIP LOCKED` + lease expiration (`locked_until`); enforce deterministic `idempotency_key` deduplication, exponential backoff with jitter + DLQ, and cache-aside with TTL jitter and graceful Redis fallback. See [`./backend-workers-resilience/SKILL.md`](./backend-workers-resilience/SKILL.md).
-4. **Security & Trust-Boundary Hardening (`backend-security-hardening`):** Prevent BOLA/IDOR by scoping every query to the authenticated principal (`WHERE id = $1 AND org_id = $current_org`); verify raw webhook HMAC signatures (`timingSafeEqual`) + idempotency keys; block private IPs on outbound fetches (SSRF guard). See [`./backend-security-hardening/SKILL.md`](./backend-security-hardening/SKILL.md).
-5. **CI/CD, Release Readiness & Rollout (`release-deploy` / `/ship`):** When configuring CI/CD or deploying, enforce fast-before-slow workflows + OIDC, feature flags, Expand $\rightarrow$ Deploy $\rightarrow$ Contract migration ordering, `/health`+`/ready` checks, pre-armed rollback triggers, and post-deploy smoke/log verification. See [`./release-deploy/SKILL.md`](./release-deploy/SKILL.md).
+1. **Layered API, Cloud & LLM Evals ([`backend-api-cloud`](./backend-api-cloud/SKILL.md)):** Enforce `Handler/Router -> Service -> Repository` boundaries, synced contracts, structured errors, timeouts, idempotent mutations, questions-first observability, Cloud Run statelessness, unified `@google/genai` / `google-genai` SDKs, and eval/budget/grounding discipline.
+2. **Database, Migrations & Backfills ([`database-postgres`](./database-postgres/SKILL.md)):** Index FKs and filter columns explicitly, use strict Postgres types (`timestamptz`, `numeric`, `jsonb`), keep a single expand-contract Alembic head, run throttled resumable cursor backfills, eliminate N+1s with cursor pagination, keep external I/O outside txns, and enforce cached RLS.
+3. **Workers, Outbox & Caching ([`backend-workers-resilience`](./backend-workers-resilience/SKILL.md)):** Write domain state + outbox rows atomically in one transaction, claim jobs safely with bounded leases, deduplicate via idempotency keys, retry with jittered backoff + DLQ, and degrade cache-aside reads gracefully on Redis failure.
+4. **Trust-Boundary Security ([`backend-security-hardening`](./backend-security-hardening/SKILL.md)):** Scope queries to authenticated principals (BOLA/IDOR), pin JWT/session revocation, verify raw webhook HMAC signatures, block SSRF private IPs, guard uploads/rate limits, and isolate LLM/MCP outputs.
+5. **CI/CD, Rollout & Incident Recovery ([`release-deploy` / `/ship`](./release-deploy/SKILL.md)):** Enforce fast-before-slow OIDC CI, feature flags, Expand -> Deploy -> Contract migrations, `/health`+`/ready` checks, pre-armed rollback thresholds, post-deploy verification, and mitigate-first incident / DLQ replay discipline.

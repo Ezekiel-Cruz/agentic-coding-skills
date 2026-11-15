@@ -1,32 +1,23 @@
 ---
 name: grill-and-spec
 description: >-
-  Structure-aware requirement interview, active domain modeling
-  (GLOSSARY.md/ADRs), and seam-first specification generator (distilled from
-  Matt Pocock's grill-with-docs, grilling, domain-modeling, to-spec, and Addy
-  Osmani's interview-me). Activate when requirements are ambiguous, before
-  building a new feature, or when asked to grill or write a spec.
+  Clarify requirements via design-tree interviews, active domain modeling
+  (GLOSSARY.md), repo fact lookups, and <120-line seam-first specs & ADRs.
 ---
 
 # Grill, Domain Modeling & Seam-First Spec Skill
 
-*Read the structure first, resolve the design tree and domain language second, write code last.*
+*Read code facts first, lock domain language second, write specs third, code last.*
 
-## Phase 0: Structure, Glossary & Fact Check (Token-Efficient)
-Before asking the user questions on an existing repo:
-1. **Lookup Facts & Exact Versions Yourself:** Check directory tree, manifests (`package.json`/`pyproject.toml`/lockfiles), code paths, `GLOSSARY.md` (or `GLOSSARY-MAP.md`), `SPEC.md`, and `docs/adr/` first—never ask questions the codebase answers, only escalate **decisions**.
-2. **Source-Driven Verification (`source-driven-development`):** For framework/library patterns (auth, routing, state, migrations), verify detected versions against official docs/changelogs/MDN and cite sources—never build from stale memory, blogs, or Stack Overflow.
-3. **Active Domain Modeling (`domain-modeling`) & Multi-Domain Map:** Challenge fuzzy terminology (*"Customer vs. User?"*) and keep `GLOSSARY.md` strictly domain definitions + `_Avoid_` synonyms (created lazily). If one request spans multiple independent capabilities, agree a compact acyclic Capability Map (`Module id | Responsibility | Depends on`) before writing module specs.
+## 1. Structure, Versions & Domain Check
+Before asking the user anything on an existing repo:
+1. **Lookup Code & Versions First:** Check tree, manifests/lockfiles, paths, `GLOSSARY.md`/`GLOSSARY-MAP.md`, `SPEC.md`, and `docs/adr/`—never ask what code answers; escalate **decisions** only.
+2. **Source-Driven Docs:** Verify detected framework/library APIs against official docs/changelogs/MDN and cite sources—never rely on stale memory.
+3. **Active Domain Modeling:** Challenge ambiguous terms (*Customer vs. User?*) and maintain `GLOSSARY.md` (`Terms + _Avoid_` synonyms, lazily created). For multi-capability requests, agree an acyclic `Capability Map (Module | Responsibility | Depends on)` first.
 
-## Phase 1: Design-Tree Grilling (One Round at a Time)
-1. **Map the Frontier:** Ask **1–3 prerequisite questions max** whose answers unlock downstream branches (word recommendations so `"yes"` accepts the default; use `ask_question` when options fit).
-2. **Challenge Weak Assumptions:** Stress-test state sync, edge scenarios, and simpler YAGNI alternatives.
-3. **Stop Condition:** Continue until intent confidence reaches >=95% or the user says "proceed to spec."
+## 2. Design-Tree Grilling (One Round at a Time)
+1. Ask **1–3 prerequisite questions max** unlocking downstream branches (word defaults so `"yes"` confirms; use `ask_question` when discrete choices fit).
+2. Stress-test state sync, edge cases, and YAGNI simplifications until intent confidence reaches `>=95%` (or user says *"proceed to spec"*).
 
-## Phase 2: Seam-First Specification & ADR (`to-spec` + `ADR-FORMAT`)
-Once decisions are locked, output a compact specification (<120 lines) containing:
-1. **Problem & Goal:** 2–3 sentences defining the exact outcome.
-2. **Domain & Data Model:** Canonical types, schemas, and `GLOSSARY.md` terms.
-3. **Boundaries & Constraints:** Explicit NFRs (auth, latency, limits) and **out-of-scope** YAGNI cuts.
-4. **Testing Seams (Pre-Agreed TDD):** Exact public module boundaries/interfaces where tests will live.
-5. **ADR Note (`docs/adr/NNNN-slug.md` Only When All 3 Hold):** Hard to reverse + surprising without context + genuine trade-off (`Context | Decision | Rejected Options/Consequences`).
+## 3. Seam-First Spec & Qualified ADR (`< 120` Lines)
+Output compactly: **(1) Problem & Goal** (`2–3` sentences), **(2) Domain & Data Model** (`GLOSSARY.md` aligned), **(3) NFRs & Out-of-Scope YAGNI Cuts**, **(4) Testing Seams** (exact public TDD boundaries), and **(5) `docs/adr/NNNN-slug.md`** *only* when hard to reverse + non-obvious + genuine trade-off (`Context | Decision | Alternatives/Consequences`).

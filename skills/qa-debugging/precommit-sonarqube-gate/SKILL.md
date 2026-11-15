@@ -1,39 +1,30 @@
 ---
 name: precommit-sonarqube-gate
 description: >-
-  Pre-commit, pre-push, CI quality gate, and SonarQube Clean-As-You-Code
-  verification (distilled from SonarSource/sonarqube-cli,
-  cloudflare/security-audit-skill, and obra/superpowers
-  verification-before-completion). Activate before committing, pushing, opening
-  PRs, running SonarQube audits, or claiming task completion.
+  Pass pre-commit/pre-push checks, SonarQube Clean-As-You-Code gates (>=80%
+  coverage, complexity <=15, ReDoS S5852), diff floor guards, and live verification.
 ---
 
 # Pre-Commit, CI & SonarQube Quality Gate Skill
 
-*No commit, push, or completion claim without passing pre-commit hooks, SonarQube Clean-As-You-Code checks, and false-positive verification.*
+*Verify modified files fast first, run project gates, satisfy SonarQube Clean-As-You-Code, and block diff floor cheats.*
 
-## 1. Pre-Commit & Pre-Push Gate Matrix (Diff-First Execution)
-Run fast targeted checks on modified files first, then run the repository's exact pre-commit/pre-push pipeline before finishing:
-- **Python Backend (`uv` / `pytest` / `ruff`):**
-  1. **Hygiene & Secrets:** `pre-commit run --all-files` (`trailing-whitespace`, `end-of-file-fixer`, `check-yaml`, `check-added-large-files`, `gitleaks`).
-  2. **Ruff Lint & Format (Py3.13, 100 chars):** `uv run ruff check --fix src tests && uv run ruff format --check src tests` (rules `E,F,I,B,UP,SIM`).
-  3. **Lock Sync (if deps changed):** `uv -q export --format requirements.txt --extra dev --no-hashes --no-header --frozen -o /tmp/req.txt && diff -u requirements.txt /tmp/req.txt`.
-  4. **Unit Tests & >=80% Coverage (`pre-push`):** `uv run --project . pytest tests/ --ignore=tests/integration -q -p no:anyio --cov --cov-report=term-missing --cov-report=xml:coverage.xml --cov-fail-under=80`.
-  5. **Trivy Security Scan (`pre-push`):** `trivy fs . --severity HIGH,CRITICAL --exit-code 1` (or repo wrapper script).
-- **Next.js / TypeScript Client (`npm` / `vitest` / `eslint`):**
-  1. **Hygiene, Prettier & ESLint (`pre-commit`):** `npm run lint` + `npm run format -- --check` + `gitleaks` (respecting `.gitleaks.toml`).
-  2. **TypeScript & Next.js Build:** `npx tsc --noEmit` (restore any build-mutated `next-env.d.ts`) + `NEXT_TELEMETRY_DISABLED=1 npm run build`.
-  3. **Vitest + Coverage (`lcov.info`):** Run targeted test file first, then `NODE_OPTIONS=--no-experimental-webstorage npm run test -- --coverage` (`pool: "forks"`, `maxWorkers: 1`).
-  4. **Trivy Security Scan (`pre-push`):** `trivy fs . --severity HIGH,CRITICAL --exit-code 1 --scanners vuln,misconfig,secret`.
+## 1. Pre-Commit & Pre-Push Gate Order (Manifest-Driven)
+Detect active tooling from repo configs (`.pre-commit-config.yaml`, `Makefile`, `pyproject.toml`, `package.json`, `go.mod`, `Cargo.toml`); run fast checks on changed files first, then full gates:
+1. **Hygiene & Secrets:** `pre-commit run --all-files` / formatting check + `gitleaks` (respecting `.gitleaks.toml`; never commit `.DS_Store`, oversized binaries, or secrets).
+2. **Lint, Typecheck & Build:**
+   - **Python (`uv`/`ruff`):** `uv run ruff check --fix src tests && uv run ruff format --check src tests` (`E,F,I,B,UP,SIM`; `Py3.13`, 100 chars); if deps changed and `requirements.txt` is tracked, diff `uv -q export --format requirements.txt --extra dev --no-hashes --no-header --frozen`.
+   - **TS/Next.js (`npm`):** `npm run lint` + `npm run format -- --check` + `npx tsc --noEmit` (restore any build-touched `next-env.d.ts`) + `NEXT_TELEMETRY_DISABLED=1 npm run build`.
+   - **Other stacks:** Run equivalent native formatter, linter, typecheck, and build (`gofmt`/`golangci-lint`, `cargo clippy`).
+3. **Tests & Coverage (`>= 80%`):** Execute unit/seam suite (`--cov-report=term-missing --cov-report=xml:coverage.xml --cov-fail-under=80` / `vitest --coverage`; enforce flags in [`webapp-qa-testing`](../webapp-qa-testing/SKILL.md)).
+4. **Vuln & Misconfig Scan:** `trivy fs . --severity HIGH,CRITICAL --scanners vuln,misconfig,secret --exit-code 1` (or repo wrapper).
 
-## 2. SonarQube Clean-As-You-Code & Security Verification (`SonarSource` + `cloudflare/security-audit-skill`)
-Enforce while authoring code so SonarQube PR Quality Gates pass on first scan:
-- **Quality Gate Thresholds:** `0` new Bugs, `0` new Vulnerabilities, `0` new Code Smells, `100%` Security Hotspots reviewed, >=80% coverage on new code (`coverage.xml` / `coverage/lcov.info`), `< 3%` duplication, Cognitive Complexity <= 15 per function (flatten via guard clauses).
-- **TypeScript / React Sonar Idioms:** Mark all React component props `Readonly<Props>`; use `globalThis` instead of bare `window`; use `Object.hasOwn()`, `String.replaceAll()`, `Number.parseInt(val, 10)`, `RegExp.exec()`; name unused/re-thrown catch bindings `error_`; avoid redundant ARIA roles on native semantic elements (`<section>`, `<nav>`).
-- **Security Hotspots & Candidate Verification (`cloudflare/security-audit-skill`):** Never use unbounded backtracking regexes on user/API input (`S5852` ReDoS)—use linear O(n) string checks or cap input length (`maxLength <= 255`); never hardcode secrets (`S2068`). Verify every security/bug finding against actual reachability and data flow (reject speculative false positives).
-- **Sonar CLI / MCP Verification:** When SonarQube CLI (`sonar`) or MCP is configured, query active issues/hotspots (`api/qualitygates/project_status`, `api/measures/component`) before closing an audit.
+## 2. SonarQube Clean-As-You-Code & Reachability
+- **Quality Gate Targets:** `0` new Bugs/Vulnerabilities/Code Smells, `100%` Security Hotspots reviewed, `>= 80%` new-code coverage (`coverage.xml`/`lcov.info`), `< 3%` duplication, Cognitive Complexity `<= 15`.
+- **TS / React Idioms:** `Readonly<Props>`, `globalThis` (over `window`), `Object.hasOwn()`, `String.replaceAll()`, `Number.parseInt(v, 10)`, `RegExp.exec()`, unused catch binding `error_`, and no redundant ARIA roles on native semantic HTML.
+- **Hotspots & Verification:** Ban backtracking regexes on untrusted input (`S5852` ReDoS—use linear $O(n)$ checks or `maxLength <= 255`) and hardcoded secrets (`S2068`). Trace reachability/data flow to reject false positives; query Sonar CLI/MCP (`api/qualitygates/project_status`, `api/measures/component`) if configured.
 
-## 3. Anti-Gaming Floor Guard & Iron Law (`constraint-driven-development` + `verification-before-completion`)
-- **Diff Floor Guard (`merge-base`..working tree + untracked):** Fail loudly on any bar-lowering move: **(1)** threshold/config edited down in the same PR, **(2)** `.skip` added, test deleted, or assertions stripped, **(3)** new suppression (`@ts-ignore`, `eslint-disable`, `nosemgrep`, `# noqa`, coverage ignore), **(4)** `TODO`/throw stub or empty `catch`, **(5)** undiscussed exception.
-- **Coverage Ratchet & Trust Hierarchy:** Hold `>= 80%` on new code; for legacy suites `< 80%`, record today’s baseline and block any drop (`<= 0.5%` tolerance). Require at least one external oracle (`Sonar`/`Trivy`/`ruff`/`tsc`), not agent-written tests alone.
-- **Iron Law of Verification:** Never say "should pass" or rely on earlier runs. Execute verification commands in the current turn, preserve unrelated worktree edits, and report exact commands run, pass/fail counts, and any unverified boundaries.
+## 3. Anti-Gaming Floor Guard & Iron Law
+- **Block Any Bar-Lowering Diff (`merge-base`..worktree + untracked):** Reject lowered gate thresholds, added `.skip`/deleted tests/stripped assertions, new suppressions (`@ts-ignore`, `eslint-disable`, `nosemgrep`, `# noqa`, coverage ignores), `TODO`/throw stubs or empty `catch`, and undiscussed exceptions.
+- **Coverage Ratchet & External Oracle:** Hold `>= 80%` new code (or prevent `> 0.5%` drop on legacy `< 80%` suites); require `>= 1` external oracle (`Sonar`/`Trivy`/`ruff`/`tsc`), not self-written tests alone.
+- **Iron Law:** Run checks in the current turn before claiming pass; preserve unrelated worktree edits; report exact commands, counts, and unverified scope.

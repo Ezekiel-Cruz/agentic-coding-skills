@@ -1,30 +1,23 @@
 ---
 name: systematic-debugging
 description: >-
-  Disciplined root-cause debugging, tight red-capable feedback loops,
-  repro minimization, 3-5 falsifiable hypotheses, defense-in-depth, and seam TDD
-  (distilled from obra/superpowers systematic-debugging & defense-in-depth and
-  mattpocock/skills diagnosing-bugs). Activate whenever diagnosing a bug,
-  performance regression, or cross-layer failure.
+  Debug failures across UI -> API -> Repo via <5s red repro loops, flake
+  amplification, minimization, 3-5 hypotheses, Defense-in-Depth, and Rule of 3.
 ---
 
 # Systematic Debugging, Tight Loops & Defense-in-Depth Skill
 
-*Build a fast red-capable loop first, minimise the repro, rank hypotheses, and fix with defense-in-depth.*
+*Prove failures cleanly first, minimise the input, falsify ranked hypotheses, and harden every crossed boundary.*
 
-## 1. Tight Red-Capable Feedback Loop & Minimization (`diagnosing-bugs` + `obra/superpowers`)
-Never guess or jump to fixes before proving the exact failure signal:
-1. **Tight Feedback Loop First:** Build one fast (`<5s`), deterministic, unattended command proving the exact user symptom (seam test $\rightarrow$ `curl` $\rightarrow$ CLI fixture diff $\rightarrow$ headless browser $\rightarrow$ trace replay $\rightarrow$ differential/`git bisect run`). For flaky bugs, **amplify failure rate** (100× loop, seed RNG, timing stress). If no loop is possible, stop and ask for env/logs—do not guess. **Redact all secrets/auth tokens as `<REDACTED>`.**
-2. **Read Bottom-Up & Minimise:** Run the repro, read stack traces from innermost frame, trace contracts (**UI $\rightarrow$ Router/Schema $\rightarrow$ Service $\rightarrow$ Repo/Migration**), and strip non-load-bearing inputs/config until every remaining element is essential. For perf regressions, take a timing/profiler baseline before fixing.
-3. **3–5 Ranked Falsifiable Hypotheses:** State *"If X, changing Y removes symptom"* before probing one variable at a time via debugger or tagged logs (`[DEBUG-<id>]`); write a failing seam regression test before fixing.
-4. **The Rule of 3 & Cleanup Gate:** If **<3** fixes fail, revert and re-read evidence; if **3 fixes fail, STOP coding** and realign with the user. Before done: delete all `[DEBUG-...]` tags, delete temporary harnesses, verify regression test passes, and re-run the **un-minimised** Phase 1 loop.
+## 1. Tight Red-Capable Feedback Loop & Minimization
+Never guess or patch before reproducing the exact failure:
+1. **Build `<5s` Deterministic Loop:** Seam test -> `curl` -> CLI fixture diff -> headless browser -> trace replay -> `git bisect run`; amplify flakes (`100x` loop, fixed RNG seed, timing stress). If un-reproducible, request logs/env rather than guessing. **Mask secrets/tokens as `<REDACTED>`.**
+2. **Bottom-Up Trace & Minimise:** Read stack traces from innermost frame across `UI -> Router/Schema -> Service -> Repo/Migration`; strip non-essential inputs; capture perf profiler baselines before fixing slowdowns.
+3. **3–5 Ranked Falsifiable Hypotheses:** State *"If X, changing Y removes symptom"*, probe one variable cleanly via debugger or `[DEBUG-<id>]` logs, and write a failing seam regression test first.
+4. **Rule of 3 & Cleanup Gate:** Revert failed attempts before trying the next hypothesis; **at 3 failed fixes, STOP coding** and realign with the user. Before closing: delete `[DEBUG-...]` logs/temp harnesses, verify the regression test + **un-minimised** Phase 1 repro pass.
 
-## 2. Defense-in-Depth Fix Verification (`obra/superpowers/defense-in-depth`)
-When bad state or unauthorized input crosses layers, fix across all 3 boundaries:
-1. **Entry Boundary:** Validate/reject at UI form + API schema (`Pydantic`/`Zod`).
-2. **Domain Service Guard:** Enforce business/ownership invariants inside services.
-3. **Storage Invariant:** Enforce DB constraints (`NOT NULL`, `UNIQUE`, `CHECK`, FK).
+## 2. Defense-in-Depth Boundary Hardening
+When bad state or unauthorized data crosses layers, fix all 3 boundaries: **(1) Entry** (UI + API Pydantic/Zod validation), **(2) Domain Service** (ownership/business invariants), and **(3) Storage** (`NOT NULL`, `UNIQUE`, `CHECK`, FK).
 
-## 3. Safe Database & Runtime Guardrails
-- **Disposable Test DB Only:** Confirm DB tests hit an isolated test DB—never production or shared dev data.
-- **Runtime Fidelity:** Keep sync SQLAlchemy `Session` fixtures consistent (`-p no:anyio`); isolate single Vitest files (`NODE_OPTIONS=--no-experimental-webstorage`).
+## 3. Isolated Test Environment Fidelity
+Run debug/regression DB checks strictly against disposable test DBs (never prod/shared dev), preserving project test runtime flags (`webapp-qa-testing`).

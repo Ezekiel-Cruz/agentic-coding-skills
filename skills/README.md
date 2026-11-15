@@ -1,6 +1,6 @@
 # Shared Agentic Coding Skill Sets & Task Workflows
 
-Organized into **8 One-Word Master Slash Commands** (`/architect`, `/design`, `/backend`, `/qa`, `/security`, `/quality`, `/git`, `/ship`) across **5 Skill Set Folders** and **23 Specialized Sub-Skills** (**31 callable `/slash` links total**). Every project on your machine automatically inherits these via `~/skills/`, `~/.gemini/config/skills/`, and `~/.gemini/config/skills.json`.
+Organized into **30 Unique Skills** across **5 Skill Set Folders** (**8 One-Word Commands** `/architect`, `/design`, `/backend`, `/qa`, `/security`, `/quality`, `/git`, `/ship` + **22 Additional Sub-Skills**, plus `3` symlink aliases = **33 `/slash` links**). Every project on your machine automatically inherits these via `~/skills/`, `~/.gemini/config/skills/`, and `~/.gemini/config/skills.json`.
 
 ---
 
@@ -12,7 +12,7 @@ Organized into **8 One-Word Master Slash Commands** (`/architect`, `/design`, `/
 2. **Trigger Any Skill in Chat:**
    - **1-Word Master Slash Command:** `/architect`, `/design`, `/backend`, `/qa`, `/security`, `/quality`, `/git`, or `/ship`.
    - **Specific Sub-Skill Slash Command:** Any sub-skill below (e.g., `/apple-ui`, `/apple-mobile-responsive`, `/backend-workers-resilience`, `/tdd-testing-anti-patterns`, `/precommit-sonarqube-gate`).
-   - **Natural Language:** Ask normally—the semantic router loads only the matching `SKILL.md` (~300–380 tokens each).
+   - **Natural Language:** Ask normally—the semantic router loads only the matching `SKILL.md` (~450–690 tokens typical).
 
 ```mermaid
 flowchart TD

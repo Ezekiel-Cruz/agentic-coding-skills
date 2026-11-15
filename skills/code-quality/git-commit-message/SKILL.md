@@ -1,10 +1,8 @@
 ---
 name: git-commit-message
 description: >-
-  Structured Git commit messages, atomic commit splitting, push manifests, and
-  changelog/history tracking (Conventional Commits + Keep-a-Changelog
-  conventions). Activate when crafting commit messages, organizing staged diffs,
-  summarizing commits before git push, or generating release/tracking notes.
+  Split dirty changes atomically, write <=72-char Conventional Commits with
+  Why/What/Impact bodies, run pre-push manifests, and update CHANGELOGs.
 ---
 
 # Git Commit Message & History Tracking Skill (`/git-commit-message`)

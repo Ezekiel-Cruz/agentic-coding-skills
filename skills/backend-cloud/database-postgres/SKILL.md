@@ -1,30 +1,24 @@
 ---
 name: database-postgres
 description: >-
-  PostgreSQL, Supabase, BigQuery, SQLAlchemy/Alembic migration safety, and SQL
-  schema/query optimization rules (distilled from supabase/agent-skills
-  supabase-postgres-best-practices and microsoft/postgres-skills). Activate when
-  designing database schemas, writing migrations, tuning SQL/ORM queries, or
-  configuring Row-Level Security (RLS).
+  Design PostgreSQL, Supabase, BigQuery & SQLAlchemy/Alembic schemas,
+  single-head zero-downtime migrations, FK/filter indexes, cursor pagination, N+1 fixes, and RLS policies.
 ---
 
 # Database, Migration & PostgreSQL Optimization Skill
 
 *Index every filter, bound every read, keep transactions short, and maintain a single migration head.*
 
-## 1. Schema & Alembic Migration Discipline (`supabase-postgres-best-practices`)
-1. **Index Foreign Keys & Filter Columns:** Postgres does **not** auto-index foreign keys. Explicitly index every FK and column used in `WHERE`, `JOIN`, or `ORDER BY` (use composite/partial indexes matching query predicates).
-2. **Strict Data Types:** Use `timestamptz` (never `timestamp` without time zone), `bigint` or `uuid` (v7 preferred for B-tree locality) for IDs, `numeric` for money/scores (never `float`), and `jsonb` (never `json`).
-3. **Zero-Downtime & Single-Head Migrations:**
-   - Expand-and-contract in production (`CREATE INDEX CONCURRENTLY`, add nullable column -> backfill in batches -> add `NOT NULL` constraint).
-   - Maintain a **single Alembic migration head** (`alembic heads`); never edit migrations already applied to shared `dev`/`main` databases—write a forward corrective migration instead, and keep seed/backfill scripts separate from schema DDL.
+## 1. Schema & Zero-Downtime Migrations
+1. **Index Foreign Keys & Filters:** Postgres does **not** auto-index FKs—add explicit B-tree/composite/partial indexes matching `WHERE`, `JOIN`, and `ORDER BY` predicates.
+2. **Strict Column Types:** Use `timestamptz` (never bare `timestamp`), `bigint` or `uuid` (v7 for B-tree locality), `numeric` for money/scores (never `float`), and `jsonb` (never `json`).
+3. **Single-Head Expand-Contract Migrations & Safe Backfills:** Use `CREATE INDEX CONCURRENTLY`; add nullable -> batch backfill -> add `NOT NULL`. Keep **one Alembic head** (`alembic heads`), never edit migrations already applied to shared `dev`/`main` DBs (write forward fixes), and separate seed/backfills from schema DDL. Execute prod backfills via resumable cursor batches (`LIMIT`, throttle sleep, `--dry-run` summary, idempotent re-run) so locks and replication stay flat.
 
-## 2. Query Performance & Concurrency
-1. **Eliminate N+1 Queries:** Use `selectinload`/`joinedload` or batch reads (`WHERE id = ANY($1)`) instead of querying inside loops.
-2. **Cursor Pagination Over `OFFSET`:** Every list query must enforce a bounded `LIMIT`. Use keyset/cursor pagination (`WHERE (created_at, id) < ($1, $2) ORDER BY created_at DESC, id DESC LIMIT $3`) instead of deep `OFFSET` scans.
-3. **Short Atomic Transactions:** Wrap multi-write invariants in a transaction, but **never execute external HTTP, SMTP, or LLM calls inside an open DB transaction** (causes connection pool exhaustion and row lock contention).
-4. **Safe Concurrent Queue Locking:** Use `FOR UPDATE SKIP LOCKED` when workers claim pending jobs or rows concurrently.
+## 2. Query Performance & Transactions
+1. **Kill N+1s:** Batch with `selectinload`/`joinedload` or `WHERE id = ANY($1)` instead of per-row queries in loops.
+2. **Bounded Keyset Pagination:** Require explicit `LIMIT`; prefer cursor queries (`WHERE (created_at, id) < ($1, $2) ORDER BY created_at DESC, id DESC LIMIT $3`) over deep `OFFSET` scans.
+3. **Short Atomic Transactions:** Wrap multi-write invariants in one transaction, **never running external HTTP, SMTP, or LLM calls inside open DB txns** (locks rows/exhausts pools). Claim concurrent jobs via `FOR UPDATE SKIP LOCKED` ([`backend-workers-resilience`](../backend-workers-resilience/SKILL.md)).
 
-## 3. Database Security & RLS (`microsoft/postgres-skills`)
-1. **Parameterized Queries Only:** Never interpolate strings into SQL.
-2. **Row-Level Security (RLS):** In Supabase/multi-tenant Postgres, enable RLS on all public tables, wrap `auth.uid()` in `(SELECT auth.uid())` so Postgres caches it per query instead of re-evaluating per row, and default functions to `SECURITY INVOKER`.
+## 3. SQL Safety & Row-Level Security (RLS)
+1. **Parameterized SQL Only:** Zero string interpolation in queries.
+2. **RLS Hygiene:** Enable RLS on multi-tenant/Supabase public tables, wrap `auth.uid()` in `(SELECT auth.uid())` for per-query caching, and default DB functions to `SECURITY INVOKER`.

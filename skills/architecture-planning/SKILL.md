@@ -1,38 +1,18 @@
 ---
 name: architect
 description: >-
-  Master Architecture & Planning workflow orchestrating codebase structure
-  auditing (codebase-audit-architecture), AI architectural mental model &
-  subagent workflow orchestration (workflow-architecture-context), requirement
-  grilling & seam-first specs (grill-and-spec), and proportional 3-tier task
-  breakdown (task-breakdown-plan). Invoke via /architect or when starting
-  architecture reviews, workflow design, or implementation planning.
+  Master Architecture & Planning workflow (/architect): codebase mapping, AI
+  phase/spike context, requirement grilling, seam specs, and 3-tier task planning.
 ---
 
 # Workflow: Architecture, Context & Planning (`/architect`)
 
-*Map the structure first, anchor the architectural invariants second, lock the seam spec third, slice proportional tasks & subagent checkpoints fourth.*
+*Map structure first, anchor invariants second, lock seam specs third, slice proportional tasks fourth.*
 
 ## Workflow Execution Steps
-Execute the matching phase(s) based on the user's request, loading sub-skill details only as needed:
+Load each sub-skill only when its phase applies:
 
-### Step 1: Audit Current Structure (`codebase-audit-architecture`)
-- **Map-First Discovery (98% Token Savings):** Inspect top 2–3 directory levels, root manifests (`package.json`, `pyproject.toml`), and `git log --stat -n 10 --oneline` before reading source files (delegate to a read-only `research` subagent if scanning $10+$ unfamiliar files).
-- **Deep vs. Shallow Module Audit:** Apply the Deletion & Seam Tests (*1 adapter = hypothetical; 2+ = real*), 4-tier Dependency Deepening, entry-point boundaries, and *Design It Twice* interface comparison.
-- **Output:** `<20-line` Mermaid C4 container/module flowchart + Top 3–5 Structural Bottlenecks table.
-- *Reference:* [`./codebase-audit-architecture/SKILL.md`](./codebase-audit-architecture/SKILL.md)
-
-### Step 2: Anchor AI Architectural Mental Model (`workflow-architecture-context`)
-- **3-Block Anchor, Phase Context & Spikes:** Establish (1) **Bird's-Eye Data Flow**, (2) **Codemap & Negative Boundaries**, and (3) **Plan-to-Execution Traceability**. Respect phase boundaries (`Continue -> /clear -> Subagent pointers -> /compact`), and isolate uncertain logic/layouts in disposable prototypes before shipping.
-- *Reference:* [`./workflow-architecture-context/SKILL.md`](./workflow-architecture-context/SKILL.md)
-
-### Step 3: Grill Requirements, Domain Model & Lock Seam Spec (`grill-and-spec`)
-- **Fact Lookup & Glossary Check:** Verify repo files, `GLOSSARY.md`/`GLOSSARY-MAP.md`, and `docs/adr/` before asking; challenge term drift actively.
-- **1–3 Prerequisite Questions Max:** Resolve design-tree branches one round at a time until confidence >=95%; output `<120-line` spec (`Goal`, `Domain`, `YAGNI Cuts`, `TDD Seams`, qualified `ADR`).
-- *Reference:* [`./grill-and-spec/SKILL.md`](./grill-and-spec/SKILL.md)
-
-### Step 4: Proportional Tracer-Bullet Breakdown (`task-breakdown-plan`)
-- **Tier 1 (<3 files):** Zero plan files, zero subagents; 3 inline bullets and execute.
-- **Tier 2 (3–7 files):** Inline File Map + end-to-end **Tracer-Bullet Slices** (or **Expand–Contract** for wide refactors) + **Unbiased QA Subagent Gate**.
-- **Tier 3 (8+ files / new subsystem):** Dedicated plan artifact + user sign-off + per-slice execution with **Unbiased Spec & QA Subagent verification**.
-- *Reference:* [`./task-breakdown-plan/SKILL.md`](./task-breakdown-plan/SKILL.md)
+1. **Audit Structure ([`codebase-audit-architecture`](./codebase-audit-architecture/SKILL.md)):** Check `graphify-out/graph.json` or inspect top directory levels, manifests, and recent git churn before reading source (`research` subagent for `10+` unfamiliar files). Evaluate module depth, Deletion/Seam tests (*2+ adapters = real seam*), entry-point boundaries, and *Design It Twice*; output `<20-line` Mermaid C4 diagram + Top 3–5 bottlenecks.
+2. **Anchor Context & Checkpoints ([`workflow-architecture-context`](./workflow-architecture-context/SKILL.md)):** Keep a `<60-line` 3-block anchor (*Data Flow | Codemap & Boundaries | Slice Ledger*), handle phase transitions top-down (`Continue -> /clear -> Subagent pointers -> /compact`), isolate uncertainty in throwaway spikes, and gate Tier 2/3 verification via fresh-context subagents.
+3. **Grill & Lock Seam Spec ([`grill-and-spec`](./grill-and-spec/SKILL.md)):** Look up repo versions, `GLOSSARY.md`, and `docs/adr/` first; ask `1–3` prerequisite questions per round until confidence `>=95%`; output a `<120-line` seam-first spec (`Goal | Domain | Boundaries/YAGNI | TDD Seams | Qualified ADR`).
+4. **Proportional Task Breakdown ([`task-breakdown-plan`](./task-breakdown-plan/SKILL.md)):** Tier 1 (`<3` files): 3 inline bullets & execute; Tier 2 (`3–7` files): inline file map + vertical tracer-bullet slices (or Expand–Contract for wide refactors) + QA subagent; Tier 3 (`8+` files): plan artifact + user sign-off + per-slice verification commands.

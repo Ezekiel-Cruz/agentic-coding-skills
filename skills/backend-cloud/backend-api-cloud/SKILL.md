@@ -1,28 +1,25 @@
 ---
 name: backend-api-cloud
 description: >-
-  Layered backend architecture (Handler -> Service -> Repository), FastAPI &
-  Pydantic v2 contracts, observability, and Google Cloud / Gemini SDK standards
-  (distilled from fastapi/fastapi, affaan-m/ECC backend-patterns,
-  addyosmani/agent-skills, and google/skills). Activate when building or
-  refactoring backend routes, services, APIs, Cloud Run, or Gemini integrations.
+  Build Handler -> Service -> Repository backend APIs (FastAPI, Pydantic
+  v2/Zod), structured errors, timeouts, observability, Cloud Run, Gemini SDK, and LLM evals.
 ---
 
-# Backend Architecture, API Design & Cloud Skill
+# Backend Architecture, API Design, Cloud & AI Reliability Skill
 
-*Thin handlers, pure services, isolated data access, explicit cross-layer contracts.*
+*Thin handlers, pure services, isolated data access, explicit cross-layer contracts, and eval-gated LLM features.*
 
-## 1. Layered Separation & Framework Idioms (`fastapi/fastapi` + `affaan-m/ECC`)
-1. **Handler / Router Layer (HTTP Only):** Parse request, validate schemas (`Pydantic v2` `ConfigDict(extra="forbid")` or `Zod`), inject dependencies via `Annotated[Service, Depends(...)]`, call the service layer, and return HTTP status + response envelope. **Never write business logic or raw SQL/ORM queries inside route handlers.**
-2. **Service Layer (Domain Logic):** Pure business rules, permission checks, and transaction/outbox orchestration. Framework-agnostic and testable at the module seam without spinning up an HTTP server.
-3. **Repository / Data Layer:** Encapsulates all SQL/ORM/external API calls. Respect existing session models (e.g., keep synchronous SQLAlchemy `Session` consistent; never mix `AsyncSession` into sync repositories or run blocking I/O inside `async def` routes).
-4. **Cross-Layer Contract Fidelity:** Keep backend response schemas, OpenAPI types, and frontend API callers strictly synchronized (`snake_case` vs. `camelCase` aliases, nullable fields, enum values).
+## 1. Layered Separation
+1. **Handler / Router (HTTP Only):** Parse/validate schemas (`Pydantic v2` `ConfigDict(extra="forbid")` or `Zod`), inject via `Annotated[Service, Depends(...)]`, delegate to Service, and return envelope + status. **Zero business logic or SQL/ORM in handlers.**
+2. **Service Layer (Domain Logic):** Pure domain rules, permission checks, and transaction/outbox orchestration—testable without spinning up HTTP.
+3. **Repository Layer:** Encapsulate SQL/ORM/API calls; preserve repo session parity (never mix `AsyncSession` into sync SQLAlchemy repos or run blocking I/O inside `async def` routes).
+4. **Contract Sync:** Keep backend schemas, OpenAPI specs, and client types aligned (`snake_case`/`camelCase` aliases, nullability, enums).
 
-## 2. API Contracts, Resilience & Observability (`addyosmani/agent-skills`)
-1. **Consistent Envelopes & Status Codes:** Return structured errors (`{ error: { code, message, requestId } }`) with accurate HTTP codes (`400` validation, `401` unauthenticated, `403` forbidden, `404` missing, `409` conflict, `422` domain rule, `429` rate-limited).
-2. **Timeouts & Idempotency:** Every outbound `fetch`/`httpx`/RPC call must enforce an explicit timeout (`timeout=10.0` / `AbortSignal.timeout`). State-mutating `POST`/`PATCH` routes must enforce idempotency keys.
-3. **Questions-First Observability & PII Redaction (`observability-and-instrumentation`):** Name `2–4` on-call questions before instrumenting (**metrics** = *that* something failed, **traces** = *where*, structured JSON **logs** = *why*); propagate `requestId`/`actorId`/`durationMs` correlation IDs and redact tokens, passwords, and PII.
+## 2. API Contracts, Timeouts & Observability
+1. **Error Envelopes & HTTP Codes:** `{ error: { code, message, requestId } }` with accurate codes (`400` input, `401` unauth, `403` forbidden, `404` missing, `409` conflict, `422` domain, `429` rate limit).
+2. **Timeouts & Idempotency:** Set explicit timeouts (`timeout=10.0` / `AbortSignal.timeout`) on every outbound call and idempotency keys on mutating `POST`/`PATCH` routes.
+3. **Questions-First Instrumentation:** Name `2–4` on-call questions first (**metrics** = *that* it failed, **traces** = *where*, structured JSON **logs** = *why*); propagate `requestId`/`actorId`/`durationMs` and redact secrets/PII.
 
-## 3. Cloud Run, Edge & Gemini API Standards (`google/skills` & `cloudflare/skills`)
-1. **Unified Gemini SDK:** Always use `google-genai` (Python) or `@google/genai` (TS/JS)—never deprecated legacy packages. Use `responseSchema` for deterministic structured JSON outputs.
-2. **Stateless Compute (`cloud-run-basics`):** Manage DB/client pools via lifespan context managers (`lifespan`), bind to `$PORT`, use least-privilege IAM, and offload work >10s to background workers/Cloud Run Jobs.
+## 3. Cloud Run, Gemini SDK & AI Reliability
+1. **Unified Gemini SDK & Evals:** Use `google-genai` (Python) or `@google/genai` (JS/TS)—never legacy packages; enforce `responseSchema` for deterministic JSON. Gate prompt/model edits behind golden eval sets + assertion/rubric graders, enforce `timeout` + `max_output_tokens` + fallback routing budgets, and ground RAG citations strictly to retrieved IDs.
+2. **Stateless Compute:** Init DB/SDK pools in `lifespan`, bind `$PORT`, enforce least-privilege IAM, and offload `>10s` tasks to background workers/Cloud Run Jobs.

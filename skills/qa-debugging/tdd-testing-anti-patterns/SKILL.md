@@ -1,28 +1,26 @@
 ---
 name: tdd-testing-anti-patterns
 description: >-
-  Strict vertical-slice Red-Green-Refactor TDD at pre-agreed seams, anti-mocking
-  & anti-tautology rules, condition-based waiting, and SDK-style boundary mocks
-  (distilled from obra/superpowers & mattpocock/skills tdd). Activate when
-  writing tests, implementing test-first, fixing flaky tests, or auditing tests.
+  Write vertical-slice Red-Green-Refactor TDD at public seams; ban mocking
+  theater, tautologies, side-channel DB reads, sleep waits; check test ROI.
 ---
 
 # Seam-First TDD, Anti-Patterns & Flaky-Test Elimination Skill
 
-*Test real behavior at pre-agreed seams—one vertical slice at a time. Never test mocks or recompute SUT formulas.*
+*Test real behavior at pre-agreed seams—one vertical slice at a time. Never test mocks or mirror SUT formulas.*
 
-## 1. Vertical-Slice Red-Green-Refactor (`obra/superpowers` + `mattpocock/skills/tdd`)
-1. **Pre-Agree Seams & Slice Vertically:** Confirm the public seam and what it catches first. Write tests **vertically** (`1 failing test -> 1 minimal code -> next test`), never horizontal batches of imagined tests upfront; align assertions with `GLOSSARY.md`.
-2. **Green & Refactor Split:** Write only enough code to pass the single red test; defer structural refactoring until tests are green.
+## 1. Vertical-Slice Red-Green-Refactor
+1. **Pre-Agree Seams & Slice Vertically:** Lock the public seam and bug class first. Write tests 1-at-a-time (`1 red test -> 1 minimal code -> next test`), never horizontal test batches upfront; align assertions with `GLOSSARY.md`.
+2. **Green & Refactor Split:** Write only enough code to pass the active test; refactor structure strictly on green.
 
-## 2. The 5 Forbidden Testing Anti-Patterns (`testing-anti-patterns` + `tdd/tests.md`)
-1. **Never Test Mock Behavior ("Mocking Theater"):** Never mock internal collaborators or assert call-counts/order (`expect(mockRepo.save).toHaveBeenCalled()`). Inject SDK-style boundary interfaces (`api.getUser(id)` vs generic `api.fetch(url)` switchboards) cleanly and mock **only** external I/O boundaries.
-2. **Never Add Test-Only Methods to Production Code:** Use DI or fixture teardown instead of `_resetForTesting()` hooks.
-3. **Never Bypass the Public Seam (Side-Channel Reads):** Verify outcomes through the public retrieval interface (`getUser(id)`), not raw internal DB peeks, so tests survive internal refactors.
-4. **Never Write Tautological Assertions:** Never recompute expected values using the same formula as the code (`expect(sum(a)).toBe(a.reduce(...))`)—assert independent worked literals or spec invariants.
-5. **Never Use Schema-Drifted Mocks:** Validate boundary mock payloads against the real Pydantic/Zod schema or OpenAPI contract.
+## 2. Five Forbidden Testing Anti-Patterns
+1. **Mocking Theater:** Never mock internal collaborators or assert call counts/order (`toHaveBeenCalled`); inject SDK-style boundary ports (`api.getUser(id)`) and mock only external I/O.
+2. **Test-Only Prod Hooks:** Never add `_resetForTesting()` to prod code; use DI or fixture teardown.
+3. **Side-Channel Reads:** Assert via public interfaces (`getUser(id)`), not raw internal DB peeks, so refactors stay painless.
+4. **Tautological Assertions:** Never recompute expected output with SUT formulas—use independent worked literals or spec invariants.
+5. **Schema-Drifted Mocks:** Validate boundary mock payloads against real Pydantic/Zod/OpenAPI schemas.
 
-## 3. Flaky-Test Elimination, Test-ROI & Diff Audit (`condition-based-waiting` + `test-value`)
-1. **Condition-Based Waiting Over `sleep`:** Never use `setTimeout`, `time.sleep()`, or `page.waitForTimeout()`. Poll explicit predicates (`waitFor`, `expect.poll`) or use `vi.useFakeTimers()`.
-2. **Test-ROI & Shared-Assumption Guard (`test-value`):** When AI writes both implementation and tests, verify they do not share the same wrong assumption by checking against the independent spec/contract. Before keeping a test, confirm: *(a)* what real bug fails it, *(b)* equivalent refactors stay green, and *(c)* existing type/integration checks don't already cover it (remember: mocks verify dispatch, not real path behavior).
-3. **Diff Branch Audit:** Inspect `git diff` to ensure every new branch (`Happy`, `Auth/Validation Error`, `Boundary/Idempotency`) is verified.
+## 3. Flakes, Test-ROI & Diff Branch Check
+1. **Condition-Based Waiting:** Ban `setTimeout`, `time.sleep()`, and `waitForTimeout()`; use explicit polling (`waitFor`, `expect.poll`) or `vi.useFakeTimers()`.
+2. **Test-ROI & Shared-Assumption Guard:** When AI writes both code and tests, cross-check against the independent spec so wrong assumptions aren't shared. Keep a test only if it catches a real bug, survives refactors, and isn't redundant with type/integration checks.
+3. **Branch Coverage Check:** Verify `git diff` covers `Happy | Validation/Auth Error | Boundary/Idempotency`.

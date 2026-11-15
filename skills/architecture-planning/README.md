@@ -15,13 +15,13 @@ flowchart LR
     C --> D["4. task-breakdown-plan<br/>(3-Tier Proportional Plan)"]
 ```
 
-| Skill Folder | Command / Name | Upstream Sources | Token Footprint | When It Activates |
+| Skill Folder | Command / Name | Upstream Sources | Role | When It Activates |
 | :--- | :--- | :--- | :--- | :--- |
-| **[`SKILL.md`](./SKILL.md)** *(Master Workflow)* | **`/architect`** | Orchestrates all 4 architecture & planning skills | **38 lines** (~360 tokens) | Starting any architecture review, feature design, workflow design, or implementation plan |
-| **[`codebase-audit-architecture/`](./codebase-audit-architecture/SKILL.md)** | `/codebase-audit-architecture` | `mattpocock/skills` (`improve-codebase-architecture`, `codebase-design`, `setup-ts-deep-modules`), `Graphify-Labs/graphify`, `ailandingpage/codebase-cartographer` | **34 lines** (~350 tokens) | Graph-first discovery (`graphify-out/` when present), reading, mapping, deepening modules, comparing interfaces (*Design It Twice*), or auditing repo structure |
-| **[`workflow-architecture-context/`](./workflow-architecture-context/SKILL.md)** *(New)* | `/workflow-architecture-context` | `matklad` (`ARCHITECTURE.md`), `muratcankoylan`, `obra/superpowers`, `mattpocock/skills` (`ask-matt`, `prototype`) | **30 lines** (~320 tokens) | Anchoring how the AI understands the architecture & plan, phase-boundary hygiene, throwaway spikes, and unbiased subagents |
-| **[`grill-and-spec/`](./grill-and-spec/SKILL.md)** | `/grill-and-spec` | `mattpocock/skills` (`grill-with-docs`, `grilling`, `domain-modeling`, `to-spec`), `addyosmani/agent-skills` (`interview-me`) | **31 lines** (~340 tokens) | Fact lookup, active domain modeling (`GLOSSARY.md`/ADRs), design-tree grilling, and seam-first specs |
-| **[`task-breakdown-plan/`](./task-breakdown-plan/SKILL.md)** | `/task-breakdown-plan` | `obra/superpowers` (`brainstorming`, `writing-plans`), `mattpocock/skills` (`to-tickets`), `addyosmani/agent-skills` | **25 lines** (~290 tokens) | Breaking specs into proportional plans, vertical tracer-bullet slices, or *Expand–Contract* refactors |
+| **[`SKILL.md`](./SKILL.md)** *(Master Router)* | **`/architect`** | Orchestrates all 4 architecture & planning skills | **Router** | Starting any architecture review, feature design, workflow design, or implementation plan |
+| **[`codebase-audit-architecture/`](./codebase-audit-architecture/SKILL.md)** | `/codebase-audit-architecture` | `mattpocock/skills` (`improve-codebase-architecture`, `codebase-design`, `setup-ts-deep-modules`), `Graphify-Labs/graphify`, `ailandingpage/codebase-cartographer` | **Discovery & Modules** | Graph-first discovery (`graphify-out/` when present), reading, mapping, deepening modules, comparing interfaces (*Design It Twice*), or auditing repo structure |
+| **[`workflow-architecture-context/`](./workflow-architecture-context/SKILL.md)** | `/workflow-architecture-context` | `matklad` (`ARCHITECTURE.md`), `muratcankoylan`, `obra/superpowers`, `mattpocock/skills` (`ask-matt`, `prototype`) | **Context & Checkpoints** | Anchoring how the AI understands the architecture & plan, phase-boundary hygiene, throwaway spikes, and unbiased subagents |
+| **[`grill-and-spec/`](./grill-and-spec/SKILL.md)** | `/grill-and-spec` | `mattpocock/skills` (`grill-with-docs`, `grilling`, `domain-modeling`, `to-spec`), `addyosmani/agent-skills` (`interview-me`) | **Grilling & Spec** | Fact lookup, active domain modeling (`GLOSSARY.md`/ADRs), design-tree grilling, and seam-first specs |
+| **[`task-breakdown-plan/`](./task-breakdown-plan/SKILL.md)** | `/task-breakdown-plan` | `obra/superpowers` (`brainstorming`, `writing-plans`), `mattpocock/skills` (`to-tickets`), `addyosmani/agent-skills` | **Execution Plan** | Breaking specs into proportional plans, vertical tracer-bullet slices, characterization tests, or *Expand–Contract* refactors |
 
 ---
 

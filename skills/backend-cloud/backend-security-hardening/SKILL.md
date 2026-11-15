@@ -1,11 +1,8 @@
 ---
 name: backend-security-hardening
 description: >-
-  Backend security auditing, OWASP Top 10 hardening, auth/BOLA verification,
-  and webhook security (distilled from addyosmani/agent-skills
-  security-and-hardening, trailofbits/skills, affaan-m/ECC security-review, and
-  stripe/ai). Activate when implementing auth, payments/webhooks, file uploads,
-  or running a backend security audit.
+  Harden backend OWASP security, BOLA/IDOR ownership, payments/webhooks (HMAC),
+  mass-assignment allowlists, JWT revocation, SSRF blocking, and LLM/upload limits.
 ---
 
 # Backend Security & Hardening Skill

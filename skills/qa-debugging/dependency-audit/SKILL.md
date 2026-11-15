@@ -1,10 +1,8 @@
 ---
 name: dependency-audit
 description: >-
-  Dependency health, CVE security, maintenance/deprecation checks, lockfile
-  integrity, and safe batched upgrade verification. Activate via
-  /dependency-audit when checking if dependencies still work, are maintained,
-  safe, or secure before upgrading or shipping.
+  Audit dependencies (/dependency-audit) for CVEs (npm/pip-audit/govulncheck +
+  Trivy), pinned lockfiles, deprecation/compat, <50-line bloat, and batched upgrades.
 ---
 
 # Dependency Health, Supply-Chain Security & Safe Upgrade Skill (`/dependency-audit`)

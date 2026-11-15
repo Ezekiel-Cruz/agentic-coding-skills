@@ -1,32 +1,28 @@
 ---
 name: code-simplify
 description: >-
-  Behavior-preserving code simplification, algorithmic efficiency (O(n) over
-  O(n^2)), coding standards, and Chesterton's Fence refactoring (distilled from
-  addyosmani/agent-skills code-simplification and affaan-m/ECC coding-standards).
-  Activate when simplifying, refactoring, or optimizing code efficiency.
+  Simplify behavior-preserving code to O(n) Map/Set lookups, Readonly defaults,
+  guard clauses, Cognitive Complexity <= 15, and Chesterton's Fence checks.
 ---
 
 # Code Simplify, Coding Standards & Algorithmic Efficiency Skill
 
-*Ask: "Would a new engineer understand this in 10 seconds, and does it scale linearly?"*
+*Would a new engineer grasp this in 10 seconds, and does it run in linear time?*
 
-## 1. Algorithmic & Data-Structure Efficiency (`coding-standards`)
-1. **Kill Accidental $O(n^2)$ Loops:** Never call `Array.find()`, `Array.includes()`, or `indexOf()` inside another loop. Pre-index into a `Map` or `Set` (`ReadonlySet`) for $O(1)$ lookups and $O(n)$ total pass.
-2. **Single-Pass & Bounded Work:** Combine chained `.filter().map()` on large collections when hot; bound string/regex validators to linear $O(n)$ time; avoid unnecessary deep clones inside loops.
-3. **Immutability by Default:** Prefer `const`, `Readonly<T>`, `ReadonlyArray<T>`, and pure transformations over mutating shared arguments or global state.
+## 1. Algorithmic & Immutability Defaults
+1. **Kill $O(n^2)$ Loops:** Never call `Array.find()`, `includes()`, or `indexOf()` inside another loop—pre-index into `Map` or `ReadonlySet` for $O(1)$ lookup.
+2. **Single-Pass & Linear Bounds:** Combine hot chained passes (`.filter().map()`); keep string/regex checks linear $O(n)$; avoid deep clones inside loops.
+3. **Immutability Default:** Prefer `const`, `Readonly<T>`, `ReadonlyArray<T>`, and pure functions over mutating inputs or shared state.
 
-## 2. Structural Simplification Protocol (`code-simplification`)
-1. **Chesterton's Fence First:** Before deleting or rewriting unusual logic, check callers and `git log -S` to confirm it is not guarding a real edge case, browser quirk, or security invariant.
-2. **Flatten & Clarify (Cognitive Complexity $\le 15$):**
-   - Replace nested `if/else` pyramids with early returns / guard clauses.
-   - Split functions only when mixing unrelated jobs—never by line count or into tiny single-use wrappers; collapse pass-through helpers inline.
-   - Preserve error handling and validation whenever moving or merging code.
-   - Replace long positional parameter lists ($> 4$ args) with a single typed options object.
-   - Rename vague identifiers (`data`, `res`, `handle`, `temp`) to domain nouns; ensure `get*`/`is*` functions never cause side effects.
-   - Delete comments that restate *what* the code does; keep comments only for *why* a non-obvious constraint exists.
-3. **Strict Behavior Preservation:** Never mix feature changes with refactoring. Run targeted tests before and after each simplification.
+## 2. Behavior-Preserving Simplification
+1. **Chesterton's Fence First:** Before deleting/rewriting odd guards, check callers and `git log -S` to ensure they don't protect an edge case, browser quirk, or security invariant.
+2. **Flatten & Clarify (Cognitive Complexity `<= 15`):**
+   - Flatten nested `if/else` with early-return guard clauses.
+   - Split only by distinct jobs (never line count or single-use wrappers; inline pass-throughs).
+   - Preserve validation/error handling when moving code; replace `> 4` positional args with a typed options object.
+   - Rename vague names (`data`, `res`, `handle`, `temp`) to domain nouns; keep `get*`/`is*` pure; keep comments only for *why*, never *what*.
+3. **Zero Scope Mixing:** Never mix feature edits with refactoring; run targeted tests before and after.
 
-## 3. Anti-Rationalization Guardrails
-- *"It works, so leave messy logic alone"* $\rightarrow$ Messy code hides bugs and wastes future LLM context tokens.
-- *"Clever one-liner is shorter"* $\rightarrow$ Explicit, linear steps beat dense nested ternaries or unreadable regexes.
+## 3. Guardrails
+- Never leave tangled code *"because it works"*—it hides bugs and wastes future tokens.
+- Prefer explicit linear steps over dense nested ternaries or clever regexes.

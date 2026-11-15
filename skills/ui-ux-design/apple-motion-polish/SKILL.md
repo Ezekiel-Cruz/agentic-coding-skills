@@ -1,11 +1,8 @@
 ---
 name: apple-motion-polish
 description: >-
-  Apple-grade spring physics, micro-interactions, mobile sheet gestures, and
-  easing discipline (distilled from Emil Kowalski's emilkowalski/skills:
-  emil-design-eng, apple-design & animate). Activate alongside apple-ui when
-  adding transitions, modals, bottom sheets, popovers, hover/press states, or
-  polishing UI feel.
+  Add Apple spring curves, sub-220ms compositor micro-interactions,
+  trigger-anchored popovers, isolated :active scale(0.98), scroll-snap, and reduced motion.
 ---
 
 # Apple Motion & Design Engineering Polish

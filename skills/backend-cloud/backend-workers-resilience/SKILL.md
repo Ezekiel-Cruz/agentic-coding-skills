@@ -1,11 +1,8 @@
 ---
 name: backend-workers-resilience
 description: >-
-  Transactional Outbox, idempotency leases, background worker queues, Redis
-  caching, and distributed resilience patterns (distilled from wshobson/agents,
-  affaan-m/ECC, and stripe/ai). Activate when building background jobs, async
-  workers, email/webhook dispatchers, caching layers, or retry/circuit-breaker
-  logic.
+  Build Transactional Outbox writes, FOR UPDATE SKIP LOCKED leases, idempotency
+  keys, jittered backoff + DLQ, and Redis cache-aside with fallback.
 ---
 
 # Backend Workers, Transactional Outbox, Caching & Resilience Skill
