@@ -22,8 +22,8 @@ Never guess or blindly pick `--ours` / `--theirs`:
 2. **Synthesize or Escalate:** Preserve and integrate complementary edits from both sides; if the two intents directly contradict on business/schema behavior, **ask the user before choosing a winner**.
 3. **Zero Marker & Test Gate:** Run `git diff --check` (zero conflict markers/whitespace errors), run targeted tests/typecheck, stage resolved files (`git add`), and continue (`git merge --continue` or `git rebase --continue`).
 
-## 3. Atomic Commit, Pre-Push Gate & High-Signal PR Body (`pr` / `show-me`)
-1. **Stage Surgically & Push Safely:** Stage explicit files only (`git add <files>`), write Conventional Commits (`feat:`, `fix:`, `refactor:`, `test:`, `chore:`), verify `/precommit-sonarqube-gate` passes, then push (`git push -u origin <branch>`). **Never run `git push --force` on `main`/`dev`** (`--force-with-lease` only on private branches if asked).
+## 3. Atomic Commit, Tracking, Pre-Push Gate & High-Signal PR Body (`git-commit-message` + `pr` / `show-me`)
+1. **Structured Commit & Tracked Push:** Follow [`../git-commit-message/SKILL.md`](../git-commit-message/SKILL.md) to split changes atomically (`git add <files>`), write `<type>(<scope>): <imperative>` subjects with a **Why / What / Impact** body, verify `/precommit-sonarqube-gate` passes, summarize `git log --oneline origin/<branch>..HEAD`, and push (`git push -u origin <branch>`). **Never run `git push --force` on `main`/`dev`** (`--force-with-lease` only on private branches if asked).
 2. **PR Description Format (When Opening/Writing PRs — Zero Preamble, Use `GLOSSARY.md` Terms):**
    - `## Summary`: smallest call-tree, pseudocode, file diff, or Mermaid flow showing what changed.
    - `## Evidence`: **Before** (failing output/UI) $\rightarrow$ **After** (passing test output/screenshot).

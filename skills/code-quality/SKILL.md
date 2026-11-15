@@ -30,7 +30,7 @@ Execute the matching step(s) when writing, simplifying, reviewing, or syncing co
 - **Terse Severity Output:** Tag `[CRITICAL]`, `[REQUIRED]`, `[OPTIONAL]` (`path:line — Issue + 1–3 line fix`); verify review comments against the codebase before agreeing.
 - *Reference:* [`./code-review-standards/SKILL.md`](./code-review-standards/SKILL.md)
 
-### Step 4: Safe Git Pull, Conflicts, Push & PRs (`git` / `/git`)
+### Step 4: Safe Git Pull, Conflicts, Commit Messages, Push & PRs (`git` / `/git` & `git-commit-message`)
 - **Pull & Conflict Synthesis:** Check `git status --short` first; trace both sides with `git log --merge -p -- <file>` before resolving conflicts; verify `git diff --check` + targeted tests.
-- **Surgical Stage, Push & PR Format:** Stage explicit files, run pre-push gates, never force-push `main`/`dev`, and format PR bodies with `Summary`, `Before/After Evidence`, and `Merge Danger (Door + Blast Radius)`.
-- *Reference:* [`./git-sync-conflicts/SKILL.md`](./git-sync-conflicts/SKILL.md)
+- **Structured Commits, Tracked Push & PR Format:** Split work atomically using `Why/What/Impact` commit messages ([`./git-commit-message/SKILL.md`](./git-commit-message/SKILL.md)), run pre-push gates, summarize pushed commits, never force-push `main`/`dev`, and format PR bodies with `Summary`, `Before/After Evidence`, and `Merge Danger (Door + Blast Radius)`.
+- *Reference:* [`./git-sync-conflicts/SKILL.md`](./git-sync-conflicts/SKILL.md) & [`./git-commit-message/SKILL.md`](./git-commit-message/SKILL.md)

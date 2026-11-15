@@ -10,16 +10,17 @@ Token-efficient skills for anti-over-engineering (`Ponytail` + `Karpathy`), Two-
 flowchart LR
     A["1. ponytail<br/>(Karpathy 4 Laws + 7-Rung YAGNI)"] --> B["2. code-simplify<br/>(O(n) Efficiency + Chesterton's Fence)"]
     B --> C["3. code-review-standards<br/>(5-Axis Diff Review + Zero Sycophancy)"]
-    C --> D["4. git (/git)<br/>(Safe Pull + Merge Conflicts + Pre-Push)"]
+    C --> D["4. git (/git + git-commit-message)<br/>(Atomic Commits, Tracked Push, Conflicts & PRs)"]
 ```
 
 | Skill Folder | Command / Name | Upstream GitHub Sources | Token Footprint | When It Activates |
 | :--- | :--- | :--- | :--- | :--- |
-| **[`SKILL.md`](./SKILL.md)** *(Master Workflow)* | **`/quality`** | Orchestrates all 4 code quality, review & git skills | **38 lines** (~360 tokens) | Reviewing diffs, refactoring, enforcing coding standards, or preparing a branch |
+| **[`SKILL.md`](./SKILL.md)** *(Master Workflow)* | **`/quality`** | Orchestrates all 5 code quality, review & git skills | **36 lines** (~360 tokens) | Reviewing diffs, refactoring, enforcing coding standards, or preparing a branch |
 | **[`ponytail/`](./ponytail/SKILL.md)** *(Primary Standard)* | `/ponytail` | `DietrichGebert/ponytail` v5 (`ponytail`, `ponytail-debt`, `ponytail-audit`, `ponytail-review`) + `forrestchang/andrej-karpathy-skills` (**~220k+ stars combined**) | **29 lines** (~340 tokens) | Writing minimalist code (`lite|full|ultra`), scanning `shortcut:` debt, whole-repo lean audits, and enforcing complete change scope |
 | **[`code-review-standards/`](./code-review-standards/SKILL.md)** | `/code-review-standards` | `addyosmani/agent-skills`, `obra/superpowers`, `getsentry/skills`, `DietrichGebert/ponytail`, `mattpocock/skills` (`code-review`, `retro`) | **31 lines** (~340 tokens) | Two-axis diff review (`Spec` vs `Standards`), load-calibrated concrete checks, Fowler smells, and zero-sycophancy handling |
 | **[`code-simplify/`](./code-simplify/SKILL.md)** | `/code-simplify` | `addyosmani/agent-skills` (`code-simplification`), `affaan-m/everything-claude-code` (`coding-standards`, **~129k+ stars**) | **32 lines** (~320 tokens) | Simplifying complex code (split by job, never line count), eliminating $O(n^2)$ loops, and lowering Cognitive Complexity ($\le 15$) |
-| **[`git-sync-conflicts/`](./git-sync-conflicts/SKILL.md)** *(New — 1-Word `/git`)* | **`/git`** *(or `/git-sync-conflicts`)* | `addyosmani/agent-skills`, `obra/superpowers`, `aihero` (`resolving-merge-conflicts`), `mattpocock/skills` (`pr` / Dex Horthy `show-me`) | **31 lines** (~330 tokens) | Pulling/fetching safely, resolving merge/rebase conflicts, formatting PR Evidence/Merge-Danger bodies, and pushing |
+| **[`git-sync-conflicts/`](./git-sync-conflicts/SKILL.md)** *(1-Word `/git`)* | **`/git`** *(or `/git-sync-conflicts`)* | `addyosmani/agent-skills`, `obra/superpowers`, `aihero` (`resolving-merge-conflicts`), `mattpocock/skills` (`pr` / Dex Horthy `show-me`) | **30 lines** (~330 tokens) | Pulling/fetching safely, resolving merge/rebase conflicts, formatting PR Evidence/Merge-Danger bodies, and pushing |
+| **[`git-commit-message/`](./git-commit-message/SKILL.md)** *(New)* | `/git-commit-message` | Conventional Commits, Keep a Changelog, `addyosmani/agent-skills` (`git-workflow-and-versioning`) | **27 lines** (~300 tokens) | Splitting dirty diffs atomically, writing `Why/What/Impact` commit messages, summarizing `origin/<branch>..HEAD` pushes, and updating changelogs |
 
 ---
 

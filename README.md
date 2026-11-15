@@ -1,6 +1,6 @@
 # Agentic Coding Skills & Token-Efficiency Rules
 
-Token-efficient engineering rules and **26 callable `/slash` workflows** (**6 One-Word Master Workflows** + **20 Specialized Sub-Skills**, ~300–380 tokens per skill) distilled from top-starred GitHub repositories.
+Token-efficient engineering rules and **27 callable `/slash` workflows** (**6 One-Word Master Workflows** + **21 Specialized Sub-Skills**, ~300–380 tokens per skill) distilled from top-starred GitHub repositories.
 
 ---
 
@@ -25,7 +25,7 @@ cd agentic-coding-skills
 ```
 
 ### Step 2: Install Globally on Your Machine
-Run once to install `~/skills/`, `~/.gemini/config/GEMINI.md`, `~/.gemini/config/skills.json`, and all 26 `/slash` workflows into `~/.gemini/config/skills/`:
+Run once to install `~/skills/`, `~/.gemini/config/GEMINI.md`, `~/.gemini/config/skills.json`, and all 27 `/slash` workflows into `~/.gemini/config/skills/`:
 
 - **macOS / Linux:**
   ```sh
@@ -53,7 +53,7 @@ Open any project in your AI IDE/CLI and type `/architect`, `/design`, `/backend`
 
 ---
 
-## 3. Included Skills & Slash Commands (26 Total)
+## 3. Included Skills & Slash Commands (27 Total)
 
 ### 6 One-Word Master Workflows
 | Command | Skill Suite | Short Description |
@@ -65,7 +65,7 @@ Open any project in your AI IDE/CLI and type `/architect`, `/design`, `/backend`
 | **`/quality`** | [`skills/code-quality/`](./skills/code-quality/SKILL.md) | Enforces Karpathy's 4 Laws & Ponytail 7-Rung YAGNI, O(n) simplification, Two-Axis `Spec` vs `Standards` review + Fowler smells, and safe Git sync/PR summaries. |
 | **`/git`** | [`skills/code-quality/git-sync-conflicts/`](./skills/code-quality/git-sync-conflicts/SKILL.md) | Safely pulls/fetches with dirty-worktree protection, resolves merge/rebase conflicts by reading both histories, formats Evidence/Merge-Danger PR bodies, and verifies pre-push gates. |
 
-### 20 Specialized Sub-Skill Commands
+### 21 Specialized Sub-Skill Commands
 
 - **Architecture & Planning (`/architect`)**
   - `/codebase-audit-architecture` — Map-first discovery (98% token savings), Deletion & Seam Tests (*2+ adapters = real seam*), 4-tier dependency deepening, entry-point boundaries, and *Design It Twice* comparisons.
@@ -93,6 +93,7 @@ Open any project in your AI IDE/CLI and type `/architect`, `/design`, `/backend`
   - `/code-simplify` — Replaces O(n²) loops with `Map`/`Set`, enforces `Readonly<T>`, checks Chesterton's Fence (`git log -S`), splits only by job (never line count), and keeps Cognitive Complexity <= 15.
   - `/code-review-standards` — Two-axis review (`Spec` vs `Standards`), load-calibrated concrete checks (no vague worries), Fowler code smell baseline, mechanical-check promotion, and zero-sycophancy handling.
   - `/git-sync-conflicts` *(alias for `/git`)* — Same Git sync, history-first conflict resolution, pre-push gate, and Evidence/Merge-Danger PR summary skill.
+  - `/git-commit-message` — Atomic dirty-worktree splitting, repo-matched Conventional Commits (`<= 72`-char subject + Why/What/Impact body + trailers), honest verification claims, pre-push commit manifest, and Keep-a-Changelog tracking.
 
 ---
 

@@ -29,6 +29,7 @@ mkdir -p \
   "$SKILLS_ROOT/code-quality/code-review-standards" \
   "$SKILLS_ROOT/code-quality/code-simplify" \
   "$SKILLS_ROOT/code-quality/git-sync-conflicts" \
+  "$SKILLS_ROOT/code-quality/git-commit-message" \
   "$CONFIG_ROOT/skills"
 
 # Clean any stray nested symlinks left inside ~/skills by pre-ln-sfn installs
@@ -757,12 +758,44 @@ Never guess or blindly pick `--ours` / `--theirs`:
 2. **Synthesize or Escalate:** Preserve and integrate complementary edits from both sides; if the two intents directly contradict on business/schema behavior, **ask the user before choosing a winner**.
 3. **Zero Marker & Test Gate:** Run `git diff --check` (zero conflict markers/whitespace errors), run targeted tests/typecheck, stage resolved files (`git add`), and continue (`git merge --continue` or `git rebase --continue`).
 
-## 3. Atomic Commit, Pre-Push Gate & High-Signal PR Body (`pr` / `show-me`)
-1. **Stage Surgically & Push Safely:** Stage explicit files only (`git add <files>`), write Conventional Commits (`feat:`, `fix:`, `refactor:`, `test:`, `chore:`), verify `/precommit-sonarqube-gate` passes, then push (`git push -u origin <branch>`). **Never run `git push --force` on `main`/`dev`** (`--force-with-lease` only on private branches if asked).
+## 3. Atomic Commit, Tracking, Pre-Push Gate & High-Signal PR Body (`git-commit-message` + `pr` / `show-me`)
+1. **Structured Commit & Tracked Push:** Follow [`../git-commit-message/SKILL.md`](../git-commit-message/SKILL.md) to split changes atomically (`git add <files>`), write `<type>(<scope>): <imperative>` subjects with a **Why / What / Impact** body, verify `/precommit-sonarqube-gate` passes, summarize `git log --oneline origin/<branch>..HEAD`, and push (`git push -u origin <branch>`). **Never run `git push --force` on `main`/`dev`** (`--force-with-lease` only on private branches if asked).
 2. **PR Description Format (When Opening/Writing PRs — Zero Preamble, Use `GLOSSARY.md` Terms):**
    - `## Summary`: smallest call-tree, pseudocode, file diff, or Mermaid flow showing what changed.
    - `## Evidence`: **Before** (failing output/UI) $\rightarrow$ **After** (passing test output/screenshot).
    - `## Merge Danger`: **Door** (`two-way` cheap rollback vs. `one-way` schema/destructive risk) + **Blast Radius** (consumers/surfaces affected).
+EOF
+
+# 6E. Code Quality & Git: git-commit-message
+cat << 'EOF' > "$SKILLS_ROOT/code-quality/git-commit-message/SKILL.md"
+---
+name: git-commit-message
+description: >-
+  Structured Git commit messages, atomic commit splitting, push manifests, and
+  changelog/history tracking (Conventional Commits + Keep-a-Changelog
+  conventions). Activate when crafting commit messages, organizing staged diffs,
+  summarizing commits before git push, or generating release/tracking notes.
+---
+
+# Git Commit Message & History Tracking Skill (`/git-commit-message`)
+
+*Group changes atomically, explain why in the commit body, cite only verified checks, and summarize every push.*
+
+## 1. Repo Convention Check & Atomic Commit Splitting
+1. **Match History First:** Check `git log -n 10 --oneline` and commit hooks (`commitlint`, `.gitmessage`); preserve existing ticket/prefix rules, otherwise use Conventional Commits (`feat`, `fix`, `refactor`, `perf`, `test`, `docs`, `chore`, `build`, `ci`).
+2. **Split Unrelated Concerns:** Inspect `git status --short` and `git diff`; group distinct changes into logical commits (`migration`, `core logic`, `tests`, `docs`) with explicit `git add <files>`. Never dump unrelated edits into `wip` or generic *"update files"*.
+
+## 2. High-Signal Commit Message Anatomy (`git diff --cached`)
+- **Subject (`<= 72` chars, imperative, no trailing period):** `<type>(<scope>): <behavioral outcome>` (e.g., `fix(auth): reject expired refresh tokens before session rotation`).
+- **Body (required beyond trivial 1-file fixes):** Separate with a blank line; cover:
+  - **Why:** Bug, incident, constraint, or user goal triggering the change.
+  - **What changed:** Terse bullets grounded in `git diff --cached` (never just repeat filenames).
+  - **Impact & Risk:** Schema migrations, rollback path, `shortcut:` ceilings, or breaking behavior.
+- **Trailers & Verification Honesty:** Add `Closes #id` / `Refs:` / `BREAKING CHANGE:` when applicable. **Never** claim *"tests pass"* or quote check outputs unless executed and observed in this session.
+
+## 3. Well-Documented Push & History Tracking Summary
+- **Pre-Push Manifest:** Run `git log --oneline origin/<branch>..HEAD` (or `@{u}..HEAD`) before pushing and report a concise push ledger: `Commits (SHA + subject) | Scope & Risks/Migrations | Exact Checks Run` so every push is auditable in history and chat.
+- **Changelog / Milestone Tracking:** When updating `CHANGELOG.md` or tagging a release, group actual commits under `Added`, `Changed`, `Fixed`, and `Breaking` (`Keep a Changelog`)—never invent unverified entries.
 EOF
 
 # 7. Master Task Workflow Orchestrators (1-Word Slash Commands: /architect, /design, /backend, /qa, /quality)
@@ -919,10 +952,10 @@ Execute the matching step(s) when writing, simplifying, reviewing, or syncing co
 - **Terse Severity Output:** Tag `[CRITICAL]`, `[REQUIRED]`, `[OPTIONAL]` (`path:line — Issue + 1–3 line fix`); verify review comments against the codebase before agreeing.
 - *Reference:* [`./code-review-standards/SKILL.md`](./code-review-standards/SKILL.md)
 
-### Step 4: Safe Git Pull, Conflicts, Push & PRs (`git` / `/git`)
+### Step 4: Safe Git Pull, Conflicts, Commit Messages, Push & PRs (`git` / `/git` & `git-commit-message`)
 - **Pull & Conflict Synthesis:** Check `git status --short` first; trace both sides with `git log --merge -p -- <file>` before resolving conflicts; verify `git diff --check` + targeted tests.
-- **Surgical Stage, Push & PR Format:** Stage explicit files, run pre-push gates, never force-push `main`/`dev`, and format PR bodies with `Summary`, `Before/After Evidence`, and `Merge Danger (Door + Blast Radius)`.
-- *Reference:* [`./git-sync-conflicts/SKILL.md`](./git-sync-conflicts/SKILL.md)
+- **Structured Commits, Tracked Push & PR Format:** Split work atomically using `Why/What/Impact` commit messages ([`./git-commit-message/SKILL.md`](./git-commit-message/SKILL.md)), run pre-push gates, summarize pushed commits, never force-push `main`/`dev`, and format PR bodies with `Summary`, `Before/After Evidence`, and `Merge Danger (Door + Blast Radius)`.
+- *Reference:* [`./git-sync-conflicts/SKILL.md`](./git-sync-conflicts/SKILL.md) & [`./git-commit-message/SKILL.md`](./git-commit-message/SKILL.md)
 EOF
 
 # 8. Sync README docs if running from repository root
@@ -984,6 +1017,7 @@ SUB_SKILL_PATHS="
   code-quality/code-review-standards
   code-quality/code-simplify
   code-quality/git-sync-conflicts
+  code-quality/git-commit-message
 "
 
 for rel_path in $SUB_SKILL_PATHS; do
@@ -991,7 +1025,7 @@ for rel_path in $SUB_SKILL_PATHS; do
   ln -sfn "$SKILLS_ROOT/$rel_path" "$CONFIG_ROOT/skills/$skill_name"
 done
 
-# Optional: If a target project workspace path is passed ($1), also link all 26 workflows into <project>/.agents/skills/
+# Optional: If a target project workspace path is passed ($1), also link all 27 workflows into <project>/.agents/skills/
 if [ -n "${1:-}" ] && [ -d "$1" ]; then
   TARGET_WS="$(cd "$1" && pwd)"
   mkdir -p "$TARGET_WS/.agents/skills"
@@ -1011,10 +1045,10 @@ if [ -n "${1:-}" ] && [ -d "$1" ]; then
     skill_name="$(basename "$rel_path")"
     ln -sfn "$SKILLS_ROOT/$rel_path" "$TARGET_WS/.agents/skills/$skill_name"
   done
-  echo "==> Linked all 26 workflows into workspace: $TARGET_WS/.agents/skills/"
+  echo "==> Linked all 27 workflows into workspace: $TARGET_WS/.agents/skills/"
 fi
 
-echo "==> Done! Installed 6 One-Word Master Workflows + 20 Sub-Skills (26 callable /slash workflows) to:"
+echo "==> Done! Installed 6 One-Word Master Workflows + 21 Sub-Skills (27 callable /slash workflows) to:"
 echo "    Skills Root : $SKILLS_ROOT"
 echo "    Global Rules: $CONFIG_ROOT/GEMINI.md"
 echo "    Global Map  : $CONFIG_ROOT/skills.json"
