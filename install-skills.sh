@@ -21,6 +21,7 @@ mkdir -p \
   "$SKILLS_ROOT/backend-cloud/database-postgres" \
   "$SKILLS_ROOT/backend-cloud/backend-workers-resilience" \
   "$SKILLS_ROOT/backend-cloud/backend-security-hardening" \
+  "$SKILLS_ROOT/backend-cloud/release-deploy" \
   "$SKILLS_ROOT/qa-debugging/precommit-sonarqube-gate" \
   "$SKILLS_ROOT/qa-debugging/tdd-testing-anti-patterns" \
   "$SKILLS_ROOT/qa-debugging/systematic-debugging" \
@@ -486,6 +487,36 @@ description: >-
 3. **Rate Limiting & Cost Guards:** Apply per-IP / per-user rate limits and payload size caps on login, password reset, file upload, and LLM/AI generation endpoints.
 EOF
 
+# 4E. Backend & Cloud: release-deploy (Callable via /ship)
+cat << 'EOF' > "$SKILLS_ROOT/backend-cloud/release-deploy/SKILL.md"
+---
+name: ship
+description: >-
+  CI/CD pipelines, pre-launch readiness checks, safe migration sequencing,
+  staged rollouts, rollback triggers, and post-deploy verification (distilled
+  from addyosmani/agent-skills ci-cd-and-automation & shipping-and-launch). Invoke
+  via /ship or /release-deploy when configuring CI/CD, deploying, or releasing.
+---
+
+# CI/CD, Release Readiness & Safe Rollout Skill (`/ship`)
+
+*Automate fast-before-slow gates, separate deploy from release, arm the rollback before shifting traffic, and verify live.*
+
+## 1. Shift-Left CI/CD Pipeline (`ci-cd-and-automation`)
+Skip for local scripts, spikes, or docs-only changes. When authoring/auditing workflows (`.github/workflows/`):
+- **Fast-Before-Slow Order:** Run `lint/typecheck -> unit -> build -> integration/E2E -> Trivy/gitleaks` (abort immediately on failure; never `--no-verify` or silently continue).
+- **Supply-Chain & Runner Hygiene:** Enable PR `concurrency: { group, cancel-in-progress: true }`, pin third-party actions to commit SHAs, declare minimal `permissions`, and deploy via **OIDC / Workload Identity** instead of static cloud JSON keys.
+
+## 2. Pre-Launch Checklist & Safe Migration Order (`shipping-and-launch`)
+- **Feature Flags & Env Parity:** Gate risky user-facing changes behind a kill-switch flag (`deploy != release`); verify prod env vars/secrets, CORS allowlists, rate limits, and `liveness` (`/health`) + `readiness` (`/ready` checking DB) endpoints.
+- **Zero-Downtime Migration Sequence:** Always execute **1. Expand (backward-compatible migration) $\rightarrow$ 2. Deploy new app revision $\rightarrow$ 3. Verify health $\rightarrow$ 4. Contract/drop old columns in a later deploy**.
+
+## 3. Staged Rollout, Rollback Triggers & Post-Deploy Verify
+- **Progressive Rollout:** Promote `staging smoke -> canary/partial traffic -> 100%`—never big-bang deploy unflagged risk straight to all users.
+- **Pre-Armed Undo Button:** Name numeric abort thresholds (`5xx` rate, `p99` latency, DLQ/queue growth) and verify the exact rollback step (**flip flag off**, Cloud Run traffic shift to prior revision, or `git revert`) **before** shifting traffic.
+- **Post-Deploy Check:** Smoke-test live endpoints and inspect structured logs/metrics (`requestId`, error rate) before marking the release healthy or tagging release notes via `/git-commit-message`.
+EOF
+
 # 5A. QA & Debugging: precommit-sonarqube-gate
 cat << 'EOF' > "$SKILLS_ROOT/qa-debugging/precommit-sonarqube-gate/SKILL.md"
 ---
@@ -874,22 +905,24 @@ description: >-
   Master Backend & Cloud workflow orchestrating layered API architecture
   (backend-api-cloud), PostgreSQL/Alembic schema & query optimization
   (database-postgres), Transactional Outbox, idempotency & Redis caching
-  (backend-workers-resilience), and OWASP/BOLA/webhook security hardening
-  (backend-security-hardening). Invoke via /backend or when building,
-  refactoring, or auditing backend APIs, databases, workers, and cloud services.
+  (backend-workers-resilience), OWASP/BOLA/webhook security hardening
+  (backend-security-hardening), and CI/CD + staged release readiness
+  (release-deploy / /ship). Invoke via /backend or when building,
+  refactoring, deploying, or auditing backend APIs, databases, workers, and cloud services.
 ---
 
-# Workflow: Backend Architecture, Database, Workers & Security (`/backend`)
+# Workflow: Backend Architecture, Database, Workers, Security & Release (`/backend`)
 
-*Thin handlers, pure services, indexed/bounded queries, atomic outbox workers, and zero-trust object ownership.*
+*Thin handlers, pure services, indexed/bounded queries, atomic outbox workers, zero-trust ownership, and reversible rollouts.*
 
 ## Workflow Execution Steps
-Execute across the 4 backend layers whenever creating, refactoring, or auditing server-side features:
+Execute across the backend layers whenever creating, refactoring, deploying, or auditing server-side features:
 
 1. **Layered API & Cloud Architecture (`backend-api-cloud`):** Enforce `Handler/Router` (HTTP & Pydantic v2 / Zod validation only) -> `Service` (pure domain logic & transaction boundaries) -> `Repository` (isolated SQL/ORM calls; never mix `AsyncSession` into sync SQLAlchemy repos); keep cross-layer contracts synced, use structured error envelopes, outbound timeouts, and unified `google-genai` / `@google/genai` SDKs. See [`./backend-api-cloud/SKILL.md`](./backend-api-cloud/SKILL.md).
 2. **Database, Migrations & PostgreSQL Optimization (`database-postgres`):** Explicitly index all foreign keys and filter columns; use `timestamptz`, `uuid`/`bigint`, `numeric`, and `jsonb`; maintain a single Alembic migration head (forward corrective migrations on shared DBs); eliminate N+1 queries, use cursor pagination, and **never run external HTTP/SMTP calls inside an open DB transaction**. See [`./database-postgres/SKILL.md`](./database-postgres/SKILL.md).
 3. **Transactional Outbox, Workers & Caching (`backend-workers-resilience`):** Persist domain mutations + outbox/job rows atomically in the same DB transaction; claim worker jobs with `FOR UPDATE SKIP LOCKED` + lease expiration (`locked_until`); enforce deterministic `idempotency_key` deduplication, exponential backoff with jitter + DLQ, and cache-aside with TTL jitter and graceful Redis fallback. See [`./backend-workers-resilience/SKILL.md`](./backend-workers-resilience/SKILL.md).
 4. **Security & Trust-Boundary Hardening (`backend-security-hardening`):** Prevent BOLA/IDOR by scoping every query to the authenticated principal (`WHERE id = $1 AND org_id = $current_org`); verify raw webhook HMAC signatures (`timingSafeEqual`) + idempotency keys; block private IPs on outbound fetches (SSRF guard). See [`./backend-security-hardening/SKILL.md`](./backend-security-hardening/SKILL.md).
+5. **CI/CD, Release Readiness & Rollout (`release-deploy` / `/ship`):** When configuring CI/CD or deploying, enforce fast-before-slow workflows + OIDC, feature flags, Expand $\rightarrow$ Deploy $\rightarrow$ Contract migration ordering, `/health`+`/ready` checks, pre-armed rollback triggers, and post-deploy smoke/log verification. See [`./release-deploy/SKILL.md`](./release-deploy/SKILL.md).
 EOF
 
 cat << 'EOF' > "$SKILLS_ROOT/qa-debugging/SKILL.md"
@@ -994,6 +1027,7 @@ ln -sfn "$SKILLS_ROOT/backend-cloud" "$CONFIG_ROOT/skills/backend"
 ln -sfn "$SKILLS_ROOT/qa-debugging" "$CONFIG_ROOT/skills/qa"
 ln -sfn "$SKILLS_ROOT/code-quality" "$CONFIG_ROOT/skills/quality"
 ln -sfn "$SKILLS_ROOT/code-quality/git-sync-conflicts" "$CONFIG_ROOT/skills/git"
+ln -sfn "$SKILLS_ROOT/backend-cloud/release-deploy" "$CONFIG_ROOT/skills/ship"
 
 SUB_SKILL_PATHS="
   architecture-planning/codebase-audit-architecture
@@ -1009,6 +1043,7 @@ SUB_SKILL_PATHS="
   backend-cloud/database-postgres
   backend-cloud/backend-workers-resilience
   backend-cloud/backend-security-hardening
+  backend-cloud/release-deploy
   qa-debugging/precommit-sonarqube-gate
   qa-debugging/tdd-testing-anti-patterns
   qa-debugging/systematic-debugging
@@ -1025,7 +1060,7 @@ for rel_path in $SUB_SKILL_PATHS; do
   ln -sfn "$SKILLS_ROOT/$rel_path" "$CONFIG_ROOT/skills/$skill_name"
 done
 
-# Optional: If a target project workspace path is passed ($1), also link all 27 workflows into <project>/.agents/skills/
+# Optional: If a target project workspace path is passed ($1), also link all 28 workflows into <project>/.agents/skills/
 if [ -n "${1:-}" ] && [ -d "$1" ]; then
   TARGET_WS="$(cd "$1" && pwd)"
   mkdir -p "$TARGET_WS/.agents/skills"
@@ -1041,15 +1076,16 @@ if [ -n "${1:-}" ] && [ -d "$1" ]; then
   ln -sfn "$SKILLS_ROOT/qa-debugging" "$TARGET_WS/.agents/skills/qa"
   ln -sfn "$SKILLS_ROOT/code-quality" "$TARGET_WS/.agents/skills/quality"
   ln -sfn "$SKILLS_ROOT/code-quality/git-sync-conflicts" "$TARGET_WS/.agents/skills/git"
+  ln -sfn "$SKILLS_ROOT/backend-cloud/release-deploy" "$TARGET_WS/.agents/skills/ship"
   for rel_path in $SUB_SKILL_PATHS; do
     skill_name="$(basename "$rel_path")"
     ln -sfn "$SKILLS_ROOT/$rel_path" "$TARGET_WS/.agents/skills/$skill_name"
   done
-  echo "==> Linked all 27 workflows into workspace: $TARGET_WS/.agents/skills/"
+  echo "==> Linked all 28 workflows into workspace: $TARGET_WS/.agents/skills/"
 fi
 
-echo "==> Done! Installed 6 One-Word Master Workflows + 21 Sub-Skills (27 callable /slash workflows) to:"
+echo "==> Done! Installed 7 One-Word Master Workflows + 21 Sub-Skills (28 callable /slash workflows) to:"
 echo "    Skills Root : $SKILLS_ROOT"
 echo "    Global Rules: $CONFIG_ROOT/GEMINI.md"
 echo "    Global Map  : $CONFIG_ROOT/skills.json"
-echo "    1-Word Master Slash Workflows: /architect, /design, /backend, /qa, /quality, /git"
+echo "    1-Word Master Slash Workflows: /architect, /design, /backend, /qa, /quality, /git, /ship"

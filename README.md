@@ -1,6 +1,6 @@
 # Agentic Coding Skills & Token-Efficiency Rules
 
-Token-efficient engineering rules and **27 callable `/slash` workflows** (**6 One-Word Master Workflows** + **21 Specialized Sub-Skills**, ~300–380 tokens per skill) distilled from top-starred GitHub repositories.
+Token-efficient engineering rules and **28 callable `/slash` workflows** (**7 One-Word Master Workflows** + **21 Specialized Sub-Skills**, ~300–380 tokens per skill) distilled from top-starred GitHub repositories.
 
 ---
 
@@ -25,7 +25,7 @@ cd agentic-coding-skills
 ```
 
 ### Step 2: Install Globally on Your Machine
-Run once to install `~/skills/`, `~/.gemini/config/GEMINI.md`, `~/.gemini/config/skills.json`, and all 27 `/slash` workflows into `~/.gemini/config/skills/`:
+Run once to install `~/skills/`, `~/.gemini/config/GEMINI.md`, `~/.gemini/config/skills.json`, and all 28 `/slash` workflows into `~/.gemini/config/skills/`:
 
 - **macOS / Linux:**
   ```sh
@@ -49,13 +49,13 @@ Pass any project path to also populate `<repo>/.agents/skills/` for project-scop
   ```
 
 ### Step 4: Verify Installation
-Open any project in your AI IDE/CLI and type `/architect`, `/design`, `/backend`, `/qa`, `/quality`, or `/git` (or check `ls ~/.gemini/config/skills`).
+Open any project in your AI IDE/CLI and type `/architect`, `/design`, `/backend`, `/qa`, `/quality`, `/git`, or `/ship` (or check `ls ~/.gemini/config/skills`).
 
 ---
 
-## 3. Included Skills & Slash Commands (27 Total)
+## 3. Included Skills & Slash Commands (28 Total)
 
-### 6 One-Word Master Workflows
+### 7 One-Word Master Workflows
 | Command | Skill Suite | Short Description |
 | :--- | :--- | :--- |
 | **`/architect`** | [`skills/architecture-planning/`](./skills/architecture-planning/SKILL.md) | Audits codebase structure (Deep vs. Shallow, Design It Twice), anchors phase/spike context & subagent checkpoints, runs active domain modeling + seam specs, and plans tracer-bullet/expand-contract tasks. |
@@ -64,6 +64,7 @@ Open any project in your AI IDE/CLI and type `/architect`, `/design`, `/backend`
 | **`/qa`** | [`skills/qa-debugging/`](./skills/qa-debugging/SKILL.md) | Enforces `<5s` red-capable repro loops + `<REDACTED>` secrets, vertical seam TDD (zero mocking/tautology), property/Playwright E2E tests, pre-commit/SonarQube gates, and unbiased QA verification. |
 | **`/quality`** | [`skills/code-quality/`](./skills/code-quality/SKILL.md) | Enforces Karpathy's 4 Laws & Ponytail 7-Rung YAGNI, O(n) simplification, Two-Axis `Spec` vs `Standards` review + Fowler smells, and safe Git sync/PR summaries. |
 | **`/git`** | [`skills/code-quality/git-sync-conflicts/`](./skills/code-quality/git-sync-conflicts/SKILL.md) | Safely pulls/fetches with dirty-worktree protection, resolves merge/rebase conflicts by reading both histories, formats Evidence/Merge-Danger PR bodies, and verifies pre-push gates. |
+| **`/ship`** | [`skills/backend-cloud/release-deploy/`](./skills/backend-cloud/release-deploy/SKILL.md) | Sets up fast-before-slow CI/CD workflows (OIDC, pinned SHAs), enforces feature flags + Expand $\rightarrow$ Deploy $\rightarrow$ Contract migration ordering, prepares staged rollouts & rollback triggers, and runs post-deploy health/log checks. |
 
 ### 21 Specialized Sub-Skill Commands
 
@@ -83,6 +84,7 @@ Open any project in your AI IDE/CLI and type `/architect`, `/design`, `/backend`
   - `/database-postgres` — FK/filter indexing, strict Postgres types & single-head Alembic migrations, N+1 elimination, keyset cursor pagination, short transactions, and cached RLS policies.
   - `/backend-workers-resilience` — Atomic Transactional Outbox writes, `FOR UPDATE SKIP LOCKED` lease locking, `idempotency_key` deduplication, jittered exponential backoff + DLQ, and Redis cache-aside fallback.
   - `/backend-security-hardening` — BOLA/IDOR principal scoping on every query, cryptographic webhook HMAC verification (`timingSafeEqual`), SSRF private-IP blocking, and rate/cost limits.
+  - `/release-deploy` *(alias for `/ship`)* — Same shift-left CI/CD, feature-flag & migration sequencing, staged rollout/rollback triggers, and post-deploy live verification skill.
 - **QA & Debugging (`/qa`)**
   - `/precommit-sonarqube-gate` — Python (`ruff`, `uv`, `pytest >=80%`) and Next.js/TS (`eslint`, `prettier`, `tsc`, `vitest`, `build`) pre-commit/pre-push checks (`gitleaks`, `trivy`) + SonarQube Clean-As-You-Code & reachability verification.
   - `/tdd-testing-anti-patterns` — Vertical-slice TDD at pre-agreed seams, bans mocking theater, side-channel DB reads, tautological assertions & test-only prod hooks; enforces SDK boundary mocks & condition-based waiting.
