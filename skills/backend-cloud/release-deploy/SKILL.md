@@ -22,7 +22,7 @@ Skip for local scripts, spikes, or docs-only changes. On workflows (`.github/wor
 ## 3. Staged Rollout, Rollback Triggers & Post-Deploy Verify
 - **Progressive Rollout:** Promote `staging smoke -> canary/partial traffic -> 100%`—never big-bang ship unflagged risk.
 - **Pre-Armed Undo Button:** Define numeric abort thresholds (`5xx` rate, `p99` latency, DLQ growth) and verify the exact rollback step (**flip flag**, shift traffic to prior revision, or `git revert`) **before** rollout.
-- **Post-Deploy Check:** Smoke-test live endpoints and inspect logs/metrics (`requestId`, error rate) before closing or tagging release notes via [`git-commit-message`](../../code-quality/git-commit-message/SKILL.md).
+- **Post-Deploy Check:** Run a `<60s` non-destructive smoke gate ([`load-smoke-testing`](../../qa-debugging/load-smoke-testing/SKILL.md)) and inspect logs/metrics (`requestId`, error rate) before closing or tagging release notes via [`git-commit-message`](../../code-quality/git-commit-message/SKILL.md).
 
 ## 4. Production Incident Triage & Recovery
 - **Mitigate First, Root-Cause Second:** Freeze concurrent deploys, capture volatile logs/heap/metrics *before* restarting instances, inspect recent deploy/flag diffs, and trigger the pre-armed rollback before deep debugging.

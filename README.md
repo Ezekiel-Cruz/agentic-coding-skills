@@ -1,6 +1,6 @@
 # Agentic Coding Skills & Token-Efficiency Rules
 
-Token-efficient engineering rules and **30 modular skills** (**8 One-Word Commands** + **22 Additional Sub-Skills**, plus `3` symlink aliases = **33 `/slash` links**, ~450–690 tokens typical) distilled from top-starred GitHub repositories.
+Token-efficient engineering rules and **31 modular skills** (**8 One-Word Commands** + **23 Additional Sub-Skills**, plus `3` symlink aliases = **34 `/slash` links**, ~450–690 tokens typical) distilled from top-starred GitHub repositories.
 
 ---
 
@@ -25,7 +25,7 @@ cd agentic-coding-skills
 ```
 
 ### Step 2: Install Globally on Your Machine
-Run once to install `~/skills/`, `~/.gemini/config/GEMINI.md`, `~/.gemini/config/skills.json`, and all 30 skills (`33` `/slash` links) into `~/.gemini/config/skills/`:
+Run once to install `~/skills/`, `~/.gemini/config/GEMINI.md`, `~/.gemini/config/skills.json`, and all 31 skills (`34` `/slash` links) into `~/.gemini/config/skills/`:
 
 - **macOS / Linux:**
   ```sh
@@ -53,7 +53,7 @@ Open any project in your AI IDE/CLI and type `/architect`, `/design`, `/backend`
 
 ---
 
-## 3. Included Skills & Slash Commands (30 Unique Skills; 33 Links)
+## 3. Included Skills & Slash Commands (31 Unique Skills; 34 Links)
 
 ### 8 One-Word Master Workflows
 | Command | Skill Suite | Short Description |
@@ -61,13 +61,13 @@ Open any project in your AI IDE/CLI and type `/architect`, `/design`, `/backend`
 | **`/architect`** | [`skills/architecture-planning/`](./skills/architecture-planning/SKILL.md) | Audits codebase structure (Deep vs. Shallow, Design It Twice), anchors phase/spike context & subagent checkpoints, runs active domain modeling + seam specs, and plans tracer-bullet/expand-contract tasks. |
 | **`/design`** | [`skills/ui-ux-design/`](./skills/ui-ux-design/SKILL.md) | Designs and audits Apple-grade UIs combining UI/UX Pro Max craft & live review, 2-layer CSS tokens, Cupertino HIG & Liquid Glass, iOS mobile safe areas/bottom sheets, and spring motion. |
 | **`/backend`** | [`skills/backend-cloud/`](./skills/backend-cloud/SKILL.md) | Builds and audits server features across layered APIs (`Handler -> Service -> Repo`), PostgreSQL/Alembic tuning, outbox workers/caching, and BOLA/webhook security. |
-| **`/qa`** | [`skills/qa-debugging/`](./skills/qa-debugging/SKILL.md) | Enforces `<5s` red-capable repro loops + `<REDACTED>` secrets, vertical seam TDD (zero mocking/tautology), property/Playwright E2E tests, dependency & security audits, pre-commit/SonarQube gates, and unbiased QA verification. |
+| **`/qa`** | [`skills/qa-debugging/`](./skills/qa-debugging/SKILL.md) | Enforces `<5s` red-capable repro loops + `<REDACTED>` secrets, vertical seam TDD (zero mocking/tautology), property/contract/a11y/Playwright E2E tests, `<60s` smoke & `k6` load SLOs, dependency & security audits, pre-commit/SonarQube gates, and unbiased QA verification. |
 | **`/security`** | [`skills/qa-debugging/security-audit/`](./skills/qa-debugging/security-audit/SKILL.md) | Runs guidance/diff security audits with sandboxed repro safety, entry-point + centralized auth middleware mapping, 4-gate refutation triage, and OWASP 2025 + LLM/MCP/CI security checks. |
 | **`/quality`** | [`skills/code-quality/`](./skills/code-quality/SKILL.md) | Enforces Karpathy's 4 Laws & Ponytail 7-Rung YAGNI, O(n) simplification, Two-Axis `Spec` vs `Standards` review + Fowler smells, and safe Git sync/PR summaries. |
 | **`/git`** | [`skills/code-quality/git-sync-conflicts/`](./skills/code-quality/git-sync-conflicts/SKILL.md) | Safely pulls/fetches with dirty-worktree protection, resolves merge/rebase conflicts by reading both histories, formats Evidence/Merge-Danger PR bodies, and verifies pre-push gates. |
 | **`/ship`** | [`skills/backend-cloud/release-deploy/`](./skills/backend-cloud/release-deploy/SKILL.md) | Sets up fast-before-slow CI/CD workflows (OIDC, pinned SHAs), enforces feature flags + Expand $\rightarrow$ Deploy $\rightarrow$ Contract migration ordering, prepares staged rollouts & rollback triggers, and runs post-deploy health/log checks. |
 
-### 22 Specialized Sub-Skills (plus 3 1-word symlink aliases)
+### 23 Specialized Sub-Skills (plus 3 1-word symlink aliases)
 
 - **Architecture & Planning (`/architect`)**
   - `/codebase-audit-architecture` — Map-first discovery (98% token savings), Deletion & Seam Tests (*2+ adapters = real seam*), 4-tier dependency deepening, entry-point boundaries, and *Design It Twice* comparisons.
@@ -90,7 +90,8 @@ Open any project in your AI IDE/CLI and type `/architect`, `/design`, `/backend`
   - `/precommit-sonarqube-gate` — Python (`ruff`, `uv`, `pytest >=80%`) and Next.js/TS (`eslint`, `prettier`, `tsc`, `vitest`, `build`) pre-commit/pre-push checks (`gitleaks`, `trivy`) + SonarQube Clean-As-You-Code & reachability verification.
   - `/tdd-testing-anti-patterns` — Vertical-slice TDD at pre-agreed seams, bans mocking theater, side-channel DB reads, tautological assertions & test-only prod hooks; enforces SDK boundary mocks & condition-based waiting.
   - `/systematic-debugging` — `<5s` red-capable repro loop + flake amplification + `<REDACTED>` secrets, repro minimization, 3–5 ranked falsifiable hypotheses, Defense-in-Depth, and Rule of 3 hard stop.
-  - `/webapp-qa-testing` — Playwright reconnaissance-first E2E (`getByRole`, zero `waitForTimeout()`), property-based testing (`hypothesis`/`fast-check`), memory-safe Vitest execution, and 80-line CI failure tailing.
+  - `/webapp-qa-testing` — Playwright reconnaissance-first E2E (`getByRole`, `@axe-core/playwright` WCAG A/AA, zero `waitForTimeout()`), OpenAPI/Pact contract & `Promise.all` race tests, property-based testing (`hypothesis`/`fast-check`), memory-safe Vitest execution, and 80-line CI failure tailing.
+  - `/load-smoke-testing` — `<60s` non-destructive smoke gates, 6 `k6` profiles (`Smoke | Average | Stress | Spike | Soak | Breakpoint`), `ramping-arrival-rate` open-model throughput, per-tag SLO thresholds, and non-prod target safety.
   - `/dependency-audit` — Ecosystem CVE (`npm audit`/`pip-audit`/`govulncheck`) + `trivy` scans, pinned lockfile hygiene, deprecation/compatibility checks, unused `<50`-line trimming, and batched upgrade smoke tests.
   - `/security-audit` *(alias for `/security`)* — Refutation-first OWASP 2025 + LLM/MCP/CI security audit, entry-point & middleware map, and sandboxed repro safety.
 - **Code Quality & Git (`/quality` & `/git`)**
