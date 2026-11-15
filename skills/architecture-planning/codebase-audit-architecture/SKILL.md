@@ -4,8 +4,9 @@ description: >-
   Token-efficient codebase structure mapping, Deep vs. Shallow module auditing,
   Design-It-Twice interface comparison, and C4 architecture analysis (distilled
   from Matt Pocock's improve-codebase-architecture, codebase-design,
-  setup-ts-deep-modules, and Codebase Cartographer). Activate when asked to
-  read, map, audit, or improve a repository's current structure or architecture.
+  setup-ts-deep-modules, Graphify-Labs/graphify, and Codebase Cartographer).
+  Activate when asked to read, map, audit, or improve a repository's current
+  structure or architecture.
 ---
 
 # Codebase Cartographer & Deep-Module Architecture Audit
@@ -14,6 +15,7 @@ description: >-
 
 ## 1. Map-First Discovery Protocol (98% Token Savings)
 When reading or auditing an existing codebase structure, follow this strict order:
+0. **Graph-First When Indexed (`Graphify-Labs/graphify`):** If `graphify-out/graph.json` exists, run `graphify query "<question>" --budget 1500` (or `graphify path` / `explain`) *before* `grep` sweeps, reading raw files only at returned lines and distinguishing `EXTRACTED` vs `INFERRED` edges (run `graphify update .` after edits). Skip building graphs on small/single-lookup tasks; suggest AST-only `--no-viz` (gitignored `graphify-out/`) only for large unfamiliar repos.
 1. **Tree & Manifests First:** List top 2–3 directory levels (excluding `node_modules`, `.git`, `dist`, build caches) and read root manifests (`package.json`, `pyproject.toml`, `go.mod`, `tsconfig.json`).
 2. **Hotspot & Churn Check:** Run `git log --stat -n 10 --oneline` (if a git repo) to see where active changes and friction cluster.
 3. **Interfaces Before Bodies:** Use targeted `grep` / symbol search to inspect exported types, routes, and entry points (`index.*`, `main.*`, `app.*`, `schema.*`) before reading full implementation files.

@@ -25,6 +25,6 @@ Prevent mid-task context drift with a `<60-line` mental model (`ARCHITECTURE.md`
 
 ## 3. Where to Add Subagents for Zero Bias & High ROI (`subagent-driven-development`)
 Pipeline: `1. /architect -> 2. /backend or /design -> 3. /qa -> 4. /quality`. Spawn `invoke_subagent` **only** at 3 high-ROI checkpoints (skip for Tier 1 `<3` files):
-1. **Checkpoint A — Discovery (`research` in `/architect`):** Read $10+$ unfamiliar files out-of-band; return `<30-line` Codemap + seams.
+1. **Checkpoint A — Discovery (`research` in `/architect`):** Read $10+$ unfamiliar files out-of-band (instructing it to query `graphify-out/graph.json` first if present before grepping); return `<30-line` Codemap + seams.
 2. **Checkpoint B — Unbiased Spec, Doubt & QA Verifier (`research`/`self` in `/qa`, `/quality` & in-flight):** For Tier 2/Tier 3 post-build checks, pass **ONLY** spec, `git diff`, and checklist; for risky in-flight decisions (`doubt-driven-development`: concurrency, auth, irreversible migrations), extract `ARTIFACT + CONTRACT` stripped of reasoning/`CLAIM`, ask a fresh subagent *"Find issues; do NOT validate"*, reconcile (`Contract misread > Actionable > Trade-off > Noise`, `<= 3` cycles), and stop/escalate on *doubt theater* (`2+` cycles with `0` fixes).
 3. **Checkpoint C — Live UI Verification (`browser` in `/design` & `/qa`):** Verify DOM, responsive viewports, and interactive states (`Model: "flash"`).

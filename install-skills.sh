@@ -77,8 +77,9 @@ description: >-
   Token-efficient codebase structure mapping, Deep vs. Shallow module auditing,
   Design-It-Twice interface comparison, and C4 architecture analysis (distilled
   from Matt Pocock's improve-codebase-architecture, codebase-design,
-  setup-ts-deep-modules, and Codebase Cartographer). Activate when asked to
-  read, map, audit, or improve a repository's current structure or architecture.
+  setup-ts-deep-modules, Graphify-Labs/graphify, and Codebase Cartographer).
+  Activate when asked to read, map, audit, or improve a repository's current
+  structure or architecture.
 ---
 
 # Codebase Cartographer & Deep-Module Architecture Audit
@@ -87,6 +88,7 @@ description: >-
 
 ## 1. Map-First Discovery Protocol (98% Token Savings)
 When reading or auditing an existing codebase structure, follow this strict order:
+0. **Graph-First When Indexed (`Graphify-Labs/graphify`):** If `graphify-out/graph.json` exists, run `graphify query "<question>" --budget 1500` (or `graphify path` / `explain`) *before* `grep` sweeps, reading raw files only at returned lines and distinguishing `EXTRACTED` vs `INFERRED` edges (run `graphify update .` after edits). Skip building graphs on small/single-lookup tasks; suggest AST-only `--no-viz` (gitignored `graphify-out/`) only for large unfamiliar repos.
 1. **Tree & Manifests First:** List top 2–3 directory levels (excluding `node_modules`, `.git`, `dist`, build caches) and read root manifests (`package.json`, `pyproject.toml`, `go.mod`, `tsconfig.json`).
 2. **Hotspot & Churn Check:** Run `git log --stat -n 10 --oneline` (if a git repo) to see where active changes and friction cluster.
 3. **Interfaces Before Bodies:** Use targeted `grep` / symbol search to inspect exported types, routes, and entry points (`index.*`, `main.*`, `app.*`, `schema.*`) before reading full implementation files.
@@ -199,7 +201,7 @@ Prevent mid-task context drift with a `<60-line` mental model (`ARCHITECTURE.md`
 
 ## 3. Where to Add Subagents for Zero Bias & High ROI (`subagent-driven-development`)
 Pipeline: `1. /architect -> 2. /backend or /design -> 3. /qa -> 4. /quality`. Spawn `invoke_subagent` **only** at 3 high-ROI checkpoints (skip for Tier 1 `<3` files):
-1. **Checkpoint A — Discovery (`research` in `/architect`):** Read $10+$ unfamiliar files out-of-band; return `<30-line` Codemap + seams.
+1. **Checkpoint A — Discovery (`research` in `/architect`):** Read $10+$ unfamiliar files out-of-band (instructing it to query `graphify-out/graph.json` first if present before grepping); return `<30-line` Codemap + seams.
 2. **Checkpoint B — Unbiased Spec, Doubt & QA Verifier (`research`/`self` in `/qa`, `/quality` & in-flight):** For Tier 2/Tier 3 post-build checks, pass **ONLY** spec, `git diff`, and checklist; for risky in-flight decisions (`doubt-driven-development`: concurrency, auth, irreversible migrations), extract `ARTIFACT + CONTRACT` stripped of reasoning/`CLAIM`, ask a fresh subagent *"Find issues; do NOT validate"*, reconcile (`Contract misread > Actionable > Trade-off > Noise`, `<= 3` cycles), and stop/escalate on *doubt theater* (`2+` cycles with `0` fixes).
 3. **Checkpoint C — Live UI Verification (`browser` in `/design` & `/qa`):** Verify DOM, responsive viewports, and interactive states (`Model: "flash"`).
 EOF
