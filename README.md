@@ -88,9 +88,9 @@ Open any project in your AI IDE/CLI and type `/architect`, `/design`, `/backend`
   - `/systematic-debugging` — `<5s` red-capable repro loop + flake amplification + `<REDACTED>` secrets, repro minimization, 3–5 ranked falsifiable hypotheses, Defense-in-Depth, and Rule of 3 hard stop.
   - `/webapp-qa-testing` — Playwright reconnaissance-first E2E (`getByRole`, zero `waitForTimeout()`), property-based testing (`hypothesis`/`fast-check`), memory-safe Vitest execution, and 80-line CI failure tailing.
 - **Code Quality & Git (`/quality` & `/git`)**
-  - `/ponytail` — Karpathy's 4 Coding Laws + Ponytail 7-Rung YAGNI Decision Ladder to eliminate speculative bloat while keeping trust-boundary validation, security, and type safety.
-  - `/code-simplify` — Replaces O(n²) loops with `Map`/`Set`, enforces `Readonly<T>`, checks Chesterton's Fence (`git log -S`), and flattens nesting to Cognitive Complexity <= 15.
-  - `/code-review-standards` — Two-axis review (`Spec` vs `Standards`), priority security/efficiency checks, Fowler code smell baseline (repo standards override), mechanical-check promotion, and zero-sycophancy handling.
+  - `/ponytail` — Karpathy's 4 Laws, Ponytail v5 (`lite|full|ultra`), house-component-over-native ladder, complete caller/test scope, `shortcut:` debt ledger (`git grep`), and lean bloat audit.
+  - `/code-simplify` — Replaces O(n²) loops with `Map`/`Set`, enforces `Readonly<T>`, checks Chesterton's Fence (`git log -S`), splits only by job (never line count), and keeps Cognitive Complexity <= 15.
+  - `/code-review-standards` — Two-axis review (`Spec` vs `Standards`), load-calibrated concrete checks (no vague worries), Fowler code smell baseline, mechanical-check promotion, and zero-sycophancy handling.
   - `/git-sync-conflicts` *(alias for `/git`)* — Same Git sync, history-first conflict resolution, pre-push gate, and Evidence/Merge-Danger PR summary skill.
 
 ---

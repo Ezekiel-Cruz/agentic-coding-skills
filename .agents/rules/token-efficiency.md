@@ -5,12 +5,12 @@ Follow these rules in every turn to minimize token waste, context bloat, and ove
 ## 1. The Ponytail 7-Rung Decision Ladder (Code Minimalism)
 Before writing any new code, evaluate in strict order:
 1. **Does this need to exist at all?** Apply strict YAGNI. Reject speculative features, unrequested configurability, and hypothetical future requirements.
-2. **Is it already in the codebase?** Reuse existing helpers, components, types, and patterns instead of duplicating logic.
+2. **Is it already in the codebase?** Reuse existing helpers, components, types, and house patterns before built-ins or new code.
 3. **Does the standard library handle it?** Prefer built-in language primitives over custom utilities.
-4. **Does a native platform feature cover it?** Use native browser/OS/runtime capabilities before reaching for libraries.
+4. **Does a native platform feature cover it?** Use native capabilities unless a project house component already exists.
 5. **Does an already-installed dependency solve it?** Never add a new package for logic solvable with existing dependencies.
 6. **Can it be written cleanly in one line?** Avoid wrapper classes, single-use abstractions, and premature factory patterns.
-7. **Minimum implementation:** Write the smallest, clearest implementation that satisfies the requirement.
+7. **Minimum complete change:** Write the smallest clear fix covering all affected callers/tests/fixtures, preserving validation on moved code, breaking equal-size ties for edge cases (`empty/zero/tz`), and leaving a check for non-trivial logic. Record intentional ceiling deferrals inline as `shortcut: <limit>, <upgrade trigger>`.
 
 ### Hard Safety Boundaries (Never Cut)
 - Never skip input validation at trust boundaries.

@@ -42,12 +42,12 @@ Follow these rules in every turn to minimize token waste, context bloat, and ove
 ## 1. The Ponytail 7-Rung Decision Ladder (Code Minimalism)
 Before writing any new code, evaluate in strict order:
 1. **Does this need to exist at all?** Apply strict YAGNI. Reject speculative features, unrequested configurability, and hypothetical future requirements.
-2. **Is it already in the codebase?** Reuse existing helpers, components, types, and patterns instead of duplicating logic.
+2. **Is it already in the codebase?** Reuse existing helpers, components, types, and house patterns before built-ins or new code.
 3. **Does the standard library handle it?** Prefer built-in language primitives over custom utilities.
-4. **Does a native platform feature cover it?** Use native browser/OS/runtime capabilities (e.g., native `<dialog>`, `<input type="date">`, `fetch`, CSS grid) before reaching for libraries.
+4. **Does a native platform feature cover it?** Use native capabilities (`<dialog>`, `Intl`, `fetch`, CSS grid) unless a project house component already exists.
 5. **Does an already-installed dependency solve it?** Never add a new package for logic solvable with existing dependencies.
 6. **Can it be written cleanly in one line?** Avoid wrapper classes, single-use abstractions, and premature factory patterns.
-7. **Minimum implementation:** Write the smallest, clearest implementation that satisfies the requirement.
+7. **Minimum complete change:** Write the smallest clear fix covering all affected callers/tests/fixtures, preserving validation on moved code, breaking equal-size ties for edge cases (`empty/zero/tz`), and leaving a check for non-trivial logic. Record intentional ceiling deferrals inline as `shortcut: <limit>, <upgrade trigger>`.
 
 ### Hard Safety Boundaries (Never Cut)
 - Never skip input validation at trust boundaries.
@@ -596,39 +596,32 @@ cat << 'EOF' > "$SKILLS_ROOT/code-quality/ponytail/SKILL.md"
 ---
 name: ponytail
 description: >-
-  Enforces the Ponytail 7-Rung YAGNI Decision Ladder, Andrej Karpathy's 4 Laws
-  of Agentic Coding, and anti-over-engineering audits (distilled from
-  DietrichGebert/ponytail and forrestchang/andrej-karpathy-skills). Activate
-  when writing minimalist code, auditing for bloat, or preventing over-engineering.
+  Enforces the Ponytail 7-Rung YAGNI Decision Ladder, Karpathy's 4 Laws,
+  complete change-scope & edge-case safety, shortcut debt ledgers, and bloat
+  audits (distilled from DietrichGebert/ponytail v5 ponytail / ponytail-debt /
+  ponytail-audit and forrestchang/andrej-karpathy-skills). Supports levels:
+  lite, full (default), ultra.
 ---
 
 # Ponytail & Karpathy Minimalist Coding Skill
 
-*The best code is the code you never wrote. A 50-line direct solution beats a 500-line abstraction.*
+*Lazy about bloat, never about correctness or scope. The best code is code never written.*
 
-## 1. Karpathy's 4 Laws of Agentic Coding (`andrej-karpathy-skills`)
-1. **Think Before Coding (Zero Silent Assumptions):** State assumptions explicitly. If requirements conflict or are ambiguous, surface the tradeoff before writing code.
-2. **Simplicity First:** Write the minimum code that solves the stated problem. No speculative abstractions, no "just in case" config flags, and no premature hierarchy.
-3. **Surgical Changes Only:** Touch only the lines required by the request. Never perform drive-by reformatting, comment deletion, or refactoring of adjacent unrelated code. Clean up only the orphans (unused imports/variables) created by your own edit.
-4. **Goal-Driven Execution:** Convert every request into a concrete, verifiable check (`test`, `typecheck`, `lint`, or invariant) before coding.
+## 1. Karpathy's 4 Laws & Levels (`lite | full | ultra`)
+- **Levels:** `lite` (build requested + name smaller alt in 1 line) | `full` *(default)* | `ultra` (push back on unjustified scope before coding).
+- **4 Laws:** (1) State assumptions upfront, (2) Simplicity first, (3) Surgical changes only (zero drive-by rewrites), (4) Verify via concrete check.
 
-## 2. The Ponytail 7-Rung Decision Ladder (`DietrichGebert/ponytail`)
-Before writing or approving any new code, evaluate in strict sequence:
-1. **Existence (YAGNI):** Does this feature/abstraction need to exist right now?
-2. **Codebase Reuse:** Does an existing function, component, or type in the repo already do this?
-3. **Standard Library:** Does the language's built-in standard library cover it?
-4. **Native Platform:** Does a browser, OS, or runtime primitive solve it (`<dialog>`, `Intl`, `URLSearchParams`, native `fetch`, CSS grid)?
-5. **Existing Dependencies:** Can an already-installed package handle it without adding a new dependency?
-6. **One-Line Clarity:** Can it be written directly inline without a single-use wrapper function or factory class?
-7. **Minimum Viable Code:** Write the smallest, clearest implementation possible.
+## 2. The Ponytail 7-Rung Ladder & Complete-Change Discipline
+Evaluate in strict order before adding code: `1. YAGNI (Need it?) -> 2. Existing repo helper/house component (beats native widgets) -> 3. Stdlib -> 4. Native platform -> 5. Existing dependency -> 6. Readable one-liner -> 7. Minimum code`.
+- **Lazy Solution, Complete Scope:** Grep every caller/test/fixture/config/export touched; fix bug root causes once in shared code; preserve validation/error handling when moving or merging code; on equal size, pick the edge-case-safe option (`empty/zero/tz`). Non-trivial logic must leave >=1 focused test or assert check.
+- **Hard Safety Boundaries (Never Cut):** Input validation at trust boundaries, data-loss error handling, auth/security, accessibility, and strict type safety.
 
-## 3. Hard Safety Boundaries (Never Cut)
-Never remove input validation at trust boundaries, error handling, auth/permission checks, accessibility (`ARIA`/semantic HTML), or strict type safety.
+## 3. Deliberate Shortcut Convention & Debt Ledger (`ponytail-debt`)
+- Mark scoped deferrals inline: `shortcut: <ceiling>, <upgrade trigger>` (valid until load crosses `<ceiling>`).
+- **Debt Audit:** Run `git grep --no-index --exclude-standard -nE '(#|//|/[*]) ?(shortcut|ponytail):'` (ignoring prose/keyboard-shortcut hits), output `<file>:<line>, <summary>. ceiling: <limit>. upgrade: <trigger>`, and tag missing triggers `no-trigger`.
 
-## 4. Workflow: Ponytail Bloat Audit (`ponytail-review` / `ponytail-audit`)
-1. Inspect changed or target files (`git diff --stat` + targeted `read_file`).
-2. Flag single-use wrappers, reinvented stdlib helpers, single-caller config parameters, and heavy dependencies added for `<50` lines of logic.
-3. Output a compact **Removable Bloat** table (`File:Line | Smell | Minimal Replacement | Lines Saved`) + 1-line footer: `Skipped | Unchecked | Watch Risk`.
+## 4. Whole-Repo Lean Audit (`ponytail-audit`)
+Audit targeted scope (`git diff --stat` / hotspots): verify callers + dynamic refs before flagging "unused"; flag single-use wrappers, stdlib reinventions, heavy deps for `<50` lines, and `Scale` issues; report compact **`Must Fix | Should Fix | Lean (-N lines)`** + footer: `Skipped | Unchecked | Risk`.
 EOF
 
 # 6B. Code Quality: code-review-standards
@@ -636,33 +629,33 @@ cat << 'EOF' > "$SKILLS_ROOT/code-quality/code-review-standards/SKILL.md"
 ---
 name: code-review-standards
 description: >-
-  Two-axis PR/diff code review (Standards vs Spec), Fowler code smell baseline,
-  severity triage, and anti-sycophancy handling (distilled from
-  addyosmani/agent-skills, obra/superpowers, getsentry/skills, and
-  mattpocock/skills code-review & retro). Activate when reviewing code, auditing
-  PR diffs, or responding to review feedback.
+  Two-axis PR/diff code review (Standards vs Spec), load-calibrated failure
+  verification, Fowler smell baseline, and anti-sycophancy handling (distilled
+  from addyosmani/agent-skills, obra/superpowers, getsentry/skills,
+  DietrichGebert/ponytail, and mattpocock/skills code-review & retro). Activate
+  when reviewing code, auditing PR diffs, or responding to review feedback.
 ---
 
-# Two-Axis Code Review, Fowler Smells & Engineering Standards Skill
+# Two-Axis Code Review, Load Risk & Engineering Standards Skill
 
-*Audit Spec compliance and Coding Standards separately—clean code implementing the wrong spec still fails.*
+*Audit Spec compliance and Coding Standards separately—judge scale against real load, and never report without a concrete failure case.*
 
-## 1. Two-Axis Diff Review (`mattpocock/skills/code-review` + `getsentry/skills`)
-Confirm non-empty `git diff <base>...HEAD`, then evaluate both axes **separately** (in parallel subagents for Tier 2/3 changes so neither masks the other):
-- **Axis A — Spec Compliance:** Report (1) missing/partial requirements, (2) scope creep / YAGNI bloat not requested, and (3) semantic implementation mismatches against the spec/issue.
-- **Axis B — Standards, Security & Smells (Strict Priority):**
-  1. **Correctness & Edge Cases:** Null/empty bounds, races, partial failures, broken contracts, missing branch tests.
-  2. **Security & Trust Boundaries:** Missing validation/BOLA ownership checks, secrets, XSS/injection, `S5852` ReDoS.
-  3. **Algorithmic Efficiency & Depth:** $O(n^2)$ nested loops, N+1 queries, shallow wrappers, or drive-by unrelated edits.
-  4. **Fowler Smell Baseline *(Judgment Calls — Documented Repo Rules Override; Skip Tooling-Enforced)*:** *Mysterious Name, Duplicated Code, Feature Envy, Data Clumps, Primitive Obsession, Repeated Switches, Shotgun Surgery, Divergent Change, Speculative Generality, Message Chains, Middle Man, Refused Bequest*.
-- **Mechanical vs. Judgment Discipline (`retro`):** Turn repeatable mechanical violations (import boundaries, banned APIs) into linter/pre-commit/CI checks—reserve `CODING_STANDARDS.md` for genuine judgment calls.
+## 1. Two-Axis Diff Review (`mattpocock/skills/code-review` + `ponytail-review`)
+Confirm non-empty `git diff <base>...HEAD`, trace callers of changed signatures + state expected load (`single-user` vs `concurrent prod`), then evaluate both axes separately:
+- **Axis A — Spec Compliance:** Report missing/partial requirements, unrequested YAGNI scope creep, and semantic spec mismatches.
+- **Axis B — Standards, Load Risk & Smells (Strict Priority):**
+  1. **Correctness & Edge Cases:** Broken callers, empty/zero/last-item/tz bugs, missing branch tests on risky logic.
+  2. **Security & Data Loss:** Missing validation/BOLA checks, secrets, swallowed errors, out-of-order writes/missing txns, `S5852` ReDoS.
+  3. **Scale & $O(n)$ Efficiency:** Check-then-write races, $O(n^2)$ loops, N+1/per-item queries, unbounded memory, shared per-process state.
+  4. **Fowler Smell Baseline *(Repo Standards Override; Skip Tooling-Enforced)*:** *Mysterious Name, Duplicated Code, Feature Envy, Data Clumps, Primitive Obsession, Repeated Switches, Shotgun Surgery, Divergent Change, Speculative Generality, Message Chains, Middle Man, Refused Bequest*.
+- **Evidence & Intent Filter:** No vague *"consider"* worries—every finding needs a concrete failing input + impact (`if skipped`). Ignore `shortcut: <limit>, <trigger>` comments below expected load; grep dynamic refs before calling code unused; convert mechanical bugs into linter/CI rules (`retro`).
 
 ## 2. Token-Efficient Review Output Format
-Group per axis under `## Standards` and `## Spec` using `- **[CRITICAL | REQUIRED | OPTIONAL]** path:line — Issue + 1–3 line fix` (skip empty sections and praise fluff).
+Group under `## Standards` and `## Spec` using `- **[CRITICAL | REQUIRED | OPTIONAL]** path:line — Problem (concrete case + impact) -> Minimal fix` (skip empty sections and praise fluff).
 
 ## 3. Receiving Code Review (`obra/superpowers/receiving-code-review`)
 1. **Verify Before Agreeing (Zero Sycophancy):** Check code/tests first—never agree blindly.
-2. **Push Back With Evidence:** Cite `file:line` invariants if a review comment breaks correctness, perf, or YAGNI.
+2. **Push Back With Evidence:** Cite `file:line` invariants or expected load if a comment breaks correctness or YAGNI.
 3. **Batch & Verify Fixes:** Apply valid fixes surgically and re-run targeted tests before closing.
 EOF
 
@@ -690,7 +683,8 @@ description: >-
 1. **Chesterton's Fence First:** Before deleting or rewriting unusual logic, check callers and `git log -S` to confirm it is not guarding a real edge case, browser quirk, or security invariant.
 2. **Flatten & Clarify (Cognitive Complexity $\le 15$):**
    - Replace nested `if/else` pyramids with early returns / guard clauses.
-   - Collapse single-use helper functions and pass-through wrappers inline.
+   - Split functions only when mixing unrelated jobs—never by line count or into tiny single-use wrappers; collapse pass-through helpers inline.
+   - Preserve error handling and validation whenever moving or merging code.
    - Replace long positional parameter lists ($> 4$ args) with a single typed options object.
    - Rename vague identifiers (`data`, `res`, `handle`, `temp`) to domain nouns; ensure `get*`/`is*` functions never cause side effects.
    - Delete comments that restate *what* the code does; keep comments only for *why* a non-obvious constraint exists.
@@ -872,14 +866,14 @@ description: >-
 ## Workflow Execution Steps
 Execute the matching step(s) when writing, simplifying, reviewing, or syncing code:
 
-### Step 1: Karpathy 4 Laws & Ponytail 7-Rung YAGNI Check (`ponytail`)
-- **Karpathy's 4 Laws:** (1) Think Before Coding / Zero Silent Assumptions, (2) Simplicity First (`50` lines over `500`), (3) Surgical Changes Only (no drive-by rewrites), (4) Goal-Driven Execution.
-- **7-Rung Ladder:** `1. Existence (YAGNI) -> 2. Codebase Reuse -> 3. Stdlib -> 4. Native Platform -> 5. Existing Deps -> 6. One-Line Clarity -> 7. Minimum Code` (preserving validation, auth, a11y, and types).
+### Step 1: Karpathy 4 Laws & Ponytail v5 YAGNI Check (`ponytail`)
+- **Levels & Complete Scope (`lite | full | ultra`):** Evaluate the **7-Rung Ladder** (house helper beats native widget); finish every touched caller/test/fixture, preserve moved validation, verify non-trivial logic, and mark deliberate ceilings as `shortcut: <limit>, <upgrade trigger>`.
+- **Debt & Audit:** Run `git grep` (`shortcut|ponytail:`) for `/ponytail-debt` or whole-repo lean audits, ending replies with `Skipped | Unchecked | Risk`.
 - *Reference:* [`./ponytail/SKILL.md`](./ponytail/SKILL.md)
 
 ### Step 2: Algorithmic Efficiency & Structural Simplification (`code-simplify`)
 - **Linear $O(n)$ Efficiency:** Replace accidental $O(n^2)$ loops (`Array.find`/`includes` inside `.map`/`.filter`) with pre-indexed `Map` or `ReadonlySet` ($O(1)$ lookup); default to `const` and `Readonly<T>`.
-- **Chesterton's Fence & Cognitive Complexity $\le 15$:** Check `git log -S` and callers before removing unusual guards; flatten nested conditionals with early returns; use typed options objects for $>4$ parameters.
+- **Chesterton's Fence & Split-by-Job:** Check `git log -S` and callers before removing unusual guards; split only by distinct jobs (never by line count); preserve validation when moving code and keep Cognitive Complexity $\le 15$.
 - *Reference:* [`./code-simplify/SKILL.md`](./code-simplify/SKILL.md)
 
 ### Step 3: Two-Axis Diff Review & Anti-Sycophancy (`code-review-standards`)

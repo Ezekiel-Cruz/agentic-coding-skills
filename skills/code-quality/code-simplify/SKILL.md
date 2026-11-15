@@ -20,7 +20,8 @@ description: >-
 1. **Chesterton's Fence First:** Before deleting or rewriting unusual logic, check callers and `git log -S` to confirm it is not guarding a real edge case, browser quirk, or security invariant.
 2. **Flatten & Clarify (Cognitive Complexity $\le 15$):**
    - Replace nested `if/else` pyramids with early returns / guard clauses.
-   - Collapse single-use helper functions and pass-through wrappers inline.
+   - Split functions only when mixing unrelated jobs—never by line count or into tiny single-use wrappers; collapse pass-through helpers inline.
+   - Preserve error handling and validation whenever moving or merging code.
    - Replace long positional parameter lists ($> 4$ args) with a single typed options object.
    - Rename vague identifiers (`data`, `res`, `handle`, `temp`) to domain nouns; ensure `get*`/`is*` functions never cause side effects.
    - Delete comments that restate *what* the code does; keep comments only for *why* a non-obvious constraint exists.

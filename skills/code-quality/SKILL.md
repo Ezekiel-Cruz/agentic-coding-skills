@@ -15,14 +15,14 @@ description: >-
 ## Workflow Execution Steps
 Execute the matching step(s) when writing, simplifying, reviewing, or syncing code:
 
-### Step 1: Karpathy 4 Laws & Ponytail 7-Rung YAGNI Check (`ponytail`)
-- **Karpathy's 4 Laws:** (1) Think Before Coding / Zero Silent Assumptions, (2) Simplicity First (`50` lines over `500`), (3) Surgical Changes Only (no drive-by rewrites), (4) Goal-Driven Execution.
-- **7-Rung Ladder:** `1. Existence (YAGNI) -> 2. Codebase Reuse -> 3. Stdlib -> 4. Native Platform -> 5. Existing Deps -> 6. One-Line Clarity -> 7. Minimum Code` (preserving validation, auth, a11y, and types).
+### Step 1: Karpathy 4 Laws & Ponytail v5 YAGNI Check (`ponytail`)
+- **Levels & Complete Scope (`lite | full | ultra`):** Evaluate the **7-Rung Ladder** (house helper beats native widget); finish every touched caller/test/fixture, preserve moved validation, verify non-trivial logic, and mark deliberate ceilings as `shortcut: <limit>, <upgrade trigger>`.
+- **Debt & Audit:** Run `git grep` (`shortcut|ponytail:`) for `/ponytail-debt` or whole-repo lean audits, ending replies with `Skipped | Unchecked | Risk`.
 - *Reference:* [`./ponytail/SKILL.md`](./ponytail/SKILL.md)
 
 ### Step 2: Algorithmic Efficiency & Structural Simplification (`code-simplify`)
 - **Linear $O(n)$ Efficiency:** Replace accidental $O(n^2)$ loops (`Array.find`/`includes` inside `.map`/`.filter`) with pre-indexed `Map` or `ReadonlySet` ($O(1)$ lookup); default to `const` and `Readonly<T>`.
-- **Chesterton's Fence & Cognitive Complexity $\le 15$:** Check `git log -S` and callers before removing unusual guards; flatten nested conditionals with early returns; use typed options objects for $>4$ parameters.
+- **Chesterton's Fence & Split-by-Job:** Check `git log -S` and callers before removing unusual guards; split only by distinct jobs (never by line count); preserve validation when moving code and keep Cognitive Complexity $\le 15$.
 - *Reference:* [`./code-simplify/SKILL.md`](./code-simplify/SKILL.md)
 
 ### Step 3: Two-Axis Diff Review & Anti-Sycophancy (`code-review-standards`)
