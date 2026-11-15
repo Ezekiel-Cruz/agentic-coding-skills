@@ -1,6 +1,6 @@
 # Agentic Coding Skills & Token-Efficiency Rules
 
-Token-efficient engineering rules and **25 callable `/slash` workflows** (**6 One-Word Master Workflows** + **19 Specialized Sub-Skills**, ~300–380 tokens per skill) distilled from top-starred GitHub repositories.
+Token-efficient engineering rules and **26 callable `/slash` workflows** (**6 One-Word Master Workflows** + **20 Specialized Sub-Skills**, ~300–380 tokens per skill) distilled from top-starred GitHub repositories.
 
 ---
 
@@ -25,7 +25,7 @@ cd agentic-coding-skills
 ```
 
 ### Step 2: Install Globally on Your Machine
-Run once to install `~/skills/`, `~/.gemini/config/GEMINI.md`, `~/.gemini/config/skills.json`, and all 25 `/slash` workflows into `~/.gemini/config/skills/`:
+Run once to install `~/skills/`, `~/.gemini/config/GEMINI.md`, `~/.gemini/config/skills.json`, and all 26 `/slash` workflows into `~/.gemini/config/skills/`:
 
 - **macOS / Linux:**
   ```sh
@@ -53,19 +53,19 @@ Open any project in your AI IDE/CLI and type `/architect`, `/design`, `/backend`
 
 ---
 
-## 3. Included Skills & Slash Commands (25 Total)
+## 3. Included Skills & Slash Commands (26 Total)
 
 ### 6 One-Word Master Workflows
 | Command | Skill Suite | Short Description |
 | :--- | :--- | :--- |
 | **`/architect`** | [`skills/architecture-planning/`](./skills/architecture-planning/SKILL.md) | Audits codebase structure (Deep vs. Shallow, Design It Twice), anchors phase/spike context & subagent checkpoints, runs active domain modeling + seam specs, and plans tracer-bullet/expand-contract tasks. |
-| **`/design`** | [`skills/ui-ux-design/`](./skills/ui-ux-design/SKILL.md) | Designs and audits Apple-grade UIs across 2-layer CSS tokens, Cupertino HIG & Liquid Glass, iOS mobile-responsive safe areas/bottom sheets, and spring motion. |
+| **`/design`** | [`skills/ui-ux-design/`](./skills/ui-ux-design/SKILL.md) | Designs and audits Apple-grade UIs combining UI/UX Pro Max craft & live review, 2-layer CSS tokens, Cupertino HIG & Liquid Glass, iOS mobile safe areas/bottom sheets, and spring motion. |
 | **`/backend`** | [`skills/backend-cloud/`](./skills/backend-cloud/SKILL.md) | Builds and audits server features across layered APIs (`Handler -> Service -> Repo`), PostgreSQL/Alembic tuning, outbox workers/caching, and BOLA/webhook security. |
 | **`/qa`** | [`skills/qa-debugging/`](./skills/qa-debugging/SKILL.md) | Enforces `<5s` red-capable repro loops + `<REDACTED>` secrets, vertical seam TDD (zero mocking/tautology), property/Playwright E2E tests, pre-commit/SonarQube gates, and unbiased QA verification. |
 | **`/quality`** | [`skills/code-quality/`](./skills/code-quality/SKILL.md) | Enforces Karpathy's 4 Laws & Ponytail 7-Rung YAGNI, O(n) simplification, Two-Axis `Spec` vs `Standards` review + Fowler smells, and safe Git sync/PR summaries. |
 | **`/git`** | [`skills/code-quality/git-sync-conflicts/`](./skills/code-quality/git-sync-conflicts/SKILL.md) | Safely pulls/fetches with dirty-worktree protection, resolves merge/rebase conflicts by reading both histories, formats Evidence/Merge-Danger PR bodies, and verifies pre-push gates. |
 
-### 19 Specialized Sub-Skill Commands
+### 20 Specialized Sub-Skill Commands
 
 - **Architecture & Planning (`/architect`)**
   - `/codebase-audit-architecture` — Map-first discovery (98% token savings), Deletion & Seam Tests (*2+ adapters = real seam*), 4-tier dependency deepening, entry-point boundaries, and *Design It Twice* comparisons.
@@ -73,6 +73,7 @@ Open any project in your AI IDE/CLI and type `/architect`, `/design`, `/backend`
   - `/grill-and-spec` — Fact-lookup first, active `GLOSSARY.md`/`GLOSSARY-MAP.md` challenge, 1–3 prerequisite questions per round, and `<120-line` seam-first spec + qualified ADR gate.
   - `/task-breakdown-plan` — 3-tier task sizing (`<3` files inline, `3–7` vertical tracer-bullet slices or *Expand–Contract* for wide refactors, `8+` dedicated plan) with verification per slice.
 - **UI/UX Design (`/design`)**
+  - `/ui-ux-pro-max` *(Pro Craft)* — Design-plan dials (`variance`/`density`), zero-emoji SVG icon rules, `60–75ch`/wrap/RTL rules, form blur/summary/IME `isComposing` safety, `CLS < 0.1`, accessible charts, state priority, and live browser audit across `375 / 768 / 1024 / 1440px`.
   - `/apple-ui` *(Main)* — Cupertino 4-level Light/Dark surfaces, iOS inset grouped lists, restrained Liquid Glass on floating chrome only, concentric radii, and fluid `clamp()` typography.
   - `/apple-mobile-responsive` *(Mobile)* — `100dvh` viewport stability, Dynamic Island/Home Indicator `env(safe-area-inset-*)`, `>= 16px` mobile inputs, bottom tab bars/bottom sheets, and `>= 44x44px` hit targets.
   - `/apple-motion-polish` — Apple sheet/spring easing curves, trigger-anchored `transform-origin`, `:active` tactile press, `scroll-snap` / `overscroll-behavior`, and `prefers-reduced-motion`.

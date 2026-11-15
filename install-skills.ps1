@@ -22,6 +22,7 @@ $Folders = @(
     "$SkillsRoot\ui-ux-design\apple-mobile-responsive",
     "$SkillsRoot\ui-ux-design\apple-motion-polish",
     "$SkillsRoot\ui-ux-design\ui-ux-audit-tokens",
+    "$SkillsRoot\ui-ux-design\ui-ux-pro-max",
     "$SkillsRoot\backend-cloud\backend-api-cloud",
     "$SkillsRoot\backend-cloud\database-postgres",
     "$SkillsRoot\backend-cloud\backend-workers-resilience",
@@ -336,6 +337,36 @@ When reviewing a UI, output a terse `File:Line | Issue | Fix` table checking:
 - **Accessibility & Semantics:** `:focus-visible` ring using `--accent-primary`, semantic landmarks (`<main>`, `<nav>`, `<dialog>`), and `aria-label` on icon-only buttons.
 - **Apple Mobile Readiness:** Zero horizontal scroll bleed at `375px` and `393px` viewports, `>= 44x44px` touch targets, `font-size >= 16px` on mobile inputs, `100dvh` viewport sizing, and `env(safe-area-inset-*)` padding on fixed bars/sheets.
 '@ | Set-Content -Path "$SkillsRoot\ui-ux-design\ui-ux-audit-tokens\SKILL.md" -Encoding UTF8
+
+# 3E. UI/UX Design (Pro Max Intelligence & Craft): ui-ux-pro-max
+@'
+---
+name: ui-ux-pro-max
+description: >-
+  Product design intelligence, visual craft, form/IME/RTL/chart UX patterns, and
+  evidence-first multi-viewport design review (distilled from
+  nextlevelbuilder/ui-ux-pro-max-skill). Activate when planning a product visual
+  direction, auditing forms/icons/charts/navigation, or running a browser UI review.
+---
+
+# UI/UX Pro Max: Design Intelligence & Pro Craft (`/ui-ux-pro-max`)
+
+*Pick one coherent visual direction first, enforce craft across icons/forms/layout/charts, and verify live in a browser.*
+
+## 1. Product Visual Plan & Design Dials (`design-plan`)
+Before writing components for a new screen or app, lock one concise direction (`MASTER` + optional page overrides):
+- **Aesthetic & Density Dials:** Select product-appropriate tone, one contrast-verified Light/Dark palette (+ modal scrims), one heading/body font pair (`font-display: swap`), spacing density (`spacious 24-96px | standard 16-64px | dense 8-32px`), and one signature visual motif—reject generic unbranded defaults.
+
+## 2. Pro Max 10-Category Craft Rules (`quick-reference` + `pro-rules`)
+- **Icons & Visuals:** Never use emojis as UI icons; pick one uniform-stroke SVG icon family (`>= 3:1` icon contrast), hide decorative icons beside labels (`aria-hidden="true"`), and name/expose state on icon controls.
+- **Measure, Wrapping & RTL:** Limit prose to `60–75ch` desktop (`35–60ch` mobile); wrap long IDs/URLs with `overflow-wrap: anywhere` inside `min-width: 0` flex/grid items (never `word-break: break-all` on prose); apply CSS logical properties (`margin-inline`, `inset-inline`) when `dir="rtl"` is needed.
+- **Forms & IME Safety:** Always pair inputs with visible `<label>` and `autocomplete`; validate on blur (`aria-describedby` + concrete fix); on multi-error submit, focus a linked top error summary; for custom `Enter` shortcuts, prevent default before guarding `e.isComposing || e.keyCode === 229`; confirm unsaved modal/sheet discard.
+- **Performance, Nav & Charts:** Keep `CLS < 0.1` via explicit aspect boxes, serve `WebP/AVIF`, virtualize `50+` item lists, limit views to `1` primary CTA (`<= 5` bottom nav tabs), and back charts with non-color encodings, keyboard tooltips, and accessible data tables.
+
+## 3. State Priority & Evidence-First Live Design Review (`design-review`)
+- **Interactive State Hierarchy:** Enforce `disabled > loading > active > focus > hover > default`; transitions must remain interruptible (`exit` faster than `enter`, never blocking input or gating logic on `animationend`).
+- **Live Browser Pro Check:** Drive real interactive flows (not code inspection alone) across `375 / 768 / 1024 / 1440px`, verifying Light + Dark contrast (`>= 4.5:1`), `:focus-visible` not hidden under sticky bars, `prefers-reduced-motion`, extreme text/empty inputs, and zero console/404 errors—blocking merge only on evidence-backed `Blocker`/`High` defects.
+'@ | Set-Content -Path "$SkillsRoot\ui-ux-design\ui-ux-pro-max\SKILL.md" -Encoding UTF8
 
 # 4A. Backend & Cloud: backend-api-cloud
 @'
@@ -783,25 +814,27 @@ Execute the matching phase(s) based on the user's request, loading sub-skill det
 ---
 name: design
 description: >-
-  Master UI/UX Design workflow orchestrating 2-layer CSS token architecture &
-  WCAG/HIG auditing (ui-ux-audit-tokens), Apple Cupertino HIG & Liquid Glass
-  surfaces (apple-ui), iOS mobile-responsive safe-area & bottom-sheet ergonomics
+  Master UI/UX Design workflow orchestrating UI/UX Pro Max design intelligence
+  & pro craft (ui-ux-pro-max), 2-layer CSS token architecture & WCAG/HIG auditing
+  (ui-ux-audit-tokens), Apple Cupertino HIG & Liquid Glass surfaces (apple-ui),
+  iOS mobile-responsive safe-area & bottom-sheet ergonomics
   (apple-mobile-responsive), and spring physics micro-interactions
   (apple-motion-polish). Invoke via /design or when designing, building,
   styling, or auditing desktop and mobile-responsive frontend interfaces.
 ---
 
-# Workflow: Apple UI/UX, Mobile-Responsive & Motion Polish (`/design`)
+# Workflow: Apple UI/UX, Pro Max Craft, Mobile & Motion (`/design`)
 
-*Two-layer tokens first, Cupertino HIG & restrained Liquid Glass second, iOS mobile-responsive safe areas & bottom sheets third, physical spring motion fourth.*
+*Product direction & Pro Max craft first, 2-layer tokens second, Cupertino HIG & Liquid Glass third, iOS mobile ergonomics fourth, spring motion & live browser verification fifth.*
 
 ## Workflow Execution Steps
 Execute in sequence when building, redesigning, or auditing any UI component or page:
 
-1. **Token Architecture & 4 States (`ui-ux-audit-tokens`):** Bind components strictly to Semantic CSS Variables (`--bg-canvas`, `--bg-surface`, `--bg-inset`, `--bg-glass`, `--text-primary`, `--border-hairline`, `--accent-primary`, `--safe-top`, `--safe-bottom`) across Light (`#F5F5F7`/`#FFFFFF`) and Dark (`#000000`/`#1C1C1E`) modes; design `Loading`, `Empty`, `Error`, and `Populated` (`min-width: 0`, `tabular-nums`) states. See [`./ui-ux-audit-tokens/SKILL.md`](./ui-ux-audit-tokens/SKILL.md).
-2. **Apple HIG Geometry & Liquid Glass (`apple-ui` — Primary Design System):** Group content with whitespace, `1px` hairlines, or iOS inset grouped lists instead of heavy bordered cards; apply `backdrop-filter: blur(20px) saturate(180%)` **only** on floating chrome overlapping scrolling content; enforce concentric corner radii (`R_outer = R_inner + padding`) and fluid `clamp()` typography. See [`./apple-ui/SKILL.md`](./apple-ui/SKILL.md).
-3. **Apple Mobile-Responsive & iOS Safe-Area Ergonomics (`apple-mobile-responsive`):** Enforce `min-height: 100dvh` (never `100vh`), pad sticky headers/tab bars/sheets with `env(safe-area-inset-top)` and `env(safe-area-inset-bottom)`, morph desktop sidebars into translucent bottom tab bars and desktop dialogs into iOS bottom sheets (`36x5px` grabber pill) on `< 640px`, convert wide tables into inset grouped cards, require `>= 44x44px` touch targets, `font-size >= 16px` on mobile inputs, and zero horizontal overflow at `375px` / `393px` / `768px` / `1280px`. See [`./apple-mobile-responsive/SKILL.md`](./apple-mobile-responsive/SKILL.md).
-4. **Spring Physics & Micro-Interactions (`apple-motion-polish`):** Use `cubic-bezier(0.32, 0.72, 0, 1)` (`350–450ms`) for sheets/modals and `cubic-bezier(0.22, 1, 0.36, 1)` (`120–200ms`) for micro-interactions; gate `:hover` behind `@media (hover: hover)`, apply `:active` `scale(0.98)`, animate only `transform`/`opacity`, and respect `prefers-reduced-motion`. See [`./apple-motion-polish/SKILL.md`](./apple-motion-polish/SKILL.md).
+1. **Product Direction, Pro Craft & Live Audit (`ui-ux-pro-max`):** Lock one product-matched aesthetic (`density` + Light/Dark palette + font pair), enforce icon/wrap/form/IME/chart/CLS craft rules and state hierarchy (`disabled > loading > active > focus > hover`), and run a live browser review across `375 / 768 / 1024 / 1440px`. See [`./ui-ux-pro-max/SKILL.md`](./ui-ux-pro-max/SKILL.md).
+2. **Token Architecture & 4 States (`ui-ux-audit-tokens`):** Bind components strictly to Semantic CSS Variables (`--bg-canvas`, `--bg-surface`, `--bg-inset`, `--bg-glass`, `--text-primary`, `--border-hairline`, `--accent-primary`, `--safe-top`, `--safe-bottom`) across Light (`#F5F5F7`/`#FFFFFF`) and Dark (`#000000`/`#1C1C1E`) modes; design `Loading`, `Empty`, `Error`, and `Populated` (`min-width: 0`, `tabular-nums`) states. See [`./ui-ux-audit-tokens/SKILL.md`](./ui-ux-audit-tokens/SKILL.md).
+3. **Apple HIG Geometry & Liquid Glass (`apple-ui` — Primary Design System):** Group content with whitespace, `1px` hairlines, or iOS inset grouped lists instead of heavy bordered cards; apply `backdrop-filter: blur(20px) saturate(180%)` **only** on floating chrome overlapping scrolling content; enforce concentric corner radii (`R_outer = R_inner + padding`) and fluid `clamp()` typography. See [`./apple-ui/SKILL.md`](./apple-ui/SKILL.md).
+4. **Apple Mobile-Responsive & iOS Safe-Area Ergonomics (`apple-mobile-responsive`):** Enforce `min-height: 100dvh` (never `100vh`), pad sticky headers/tab bars/sheets with `env(safe-area-inset-top)` and `env(safe-area-inset-bottom)`, morph desktop sidebars into translucent bottom tab bars and desktop dialogs into iOS bottom sheets (`36x5px` grabber pill) on `< 640px`, convert wide tables into inset grouped cards, require `>= 44x44px` touch targets, `font-size >= 16px` on mobile inputs, and zero horizontal overflow at `375px` / `393px` / `768px` / `1280px`. See [`./apple-mobile-responsive/SKILL.md`](./apple-mobile-responsive/SKILL.md).
+5. **Spring Physics & Micro-Interactions (`apple-motion-polish`):** Use `cubic-bezier(0.32, 0.72, 0, 1)` (`350–450ms`) for sheets/modals and `cubic-bezier(0.22, 1, 0.36, 1)` (`120–200ms`) for micro-interactions; gate `:hover` behind `@media (hover: hover)`, apply `:active` `scale(0.98)`, animate only `transform`/`opacity`, and respect `prefers-reduced-motion`. See [`./apple-motion-polish/SKILL.md`](./apple-motion-polish/SKILL.md).
 '@ | Set-Content -Path "$SkillsRoot\ui-ux-design\SKILL.md" -Encoding UTF8
 
 @'
@@ -933,6 +966,7 @@ $SkillList = @(
     "$SkillsRoot\ui-ux-design\apple-mobile-responsive",
     "$SkillsRoot\ui-ux-design\apple-motion-polish",
     "$SkillsRoot\ui-ux-design\ui-ux-audit-tokens",
+    "$SkillsRoot\ui-ux-design\ui-ux-pro-max",
     "$SkillsRoot\backend-cloud\backend-api-cloud",
     "$SkillsRoot\backend-cloud\database-postgres",
     "$SkillsRoot\backend-cloud\backend-workers-resilience",
@@ -963,10 +997,10 @@ if ($ProjectPath -ne "" -and (Test-Path $ProjectPath)) {
     foreach ($SkillPath in $SkillList) {
         Copy-Item -Path $SkillPath -Destination $TargetAgentsSkills -Recurse -Force
     }
-    Write-Host "==> Installed all 25 workflows into workspace: $TargetAgentsSkills" -ForegroundColor Cyan
+    Write-Host "==> Installed all 26 workflows into workspace: $TargetAgentsSkills" -ForegroundColor Cyan
 }
 
-Write-Host "==> Done! Installed 6 One-Word Master Workflows + 19 Sub-Skills (25 callable /slash workflows) to:" -ForegroundColor Green
+Write-Host "==> Done! Installed 6 One-Word Master Workflows + 20 Sub-Skills (26 callable /slash workflows) to:" -ForegroundColor Green
 Write-Host "    Skills Root : $SkillsRoot"
 Write-Host "    Global Rules: $ConfigRoot\GEMINI.md"
 Write-Host "    Global Map  : $ConfigRoot\skills.json"
