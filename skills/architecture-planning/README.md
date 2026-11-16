@@ -13,15 +13,17 @@ flowchart LR
     A["1. codebase-audit-architecture<br/>(Map & Audit Current Structure)"] --> B["2. workflow-architecture-context<br/>(AI Mental Model & Subagent Workflow)"]
     B --> C["3. grill-and-spec<br/>(Interview & Seam-First Spec)"]
     C --> D["4. task-breakdown-plan<br/>(3-Tier Proportional Plan)"]
+    D --> E["5. subagent-delegation<br/>(Parallel Gatherers, Slice Writers & Head-AI Merge)"]
 ```
 
 | Skill Folder | Command / Name | Upstream Sources | Role | When It Activates |
 | :--- | :--- | :--- | :--- | :--- |
-| **[`SKILL.md`](./SKILL.md)** *(Master Router)* | **`/architect`** | Orchestrates all 4 architecture & planning skills | **Router** | Starting any architecture review, feature design, workflow design, or implementation plan |
+| **[`SKILL.md`](./SKILL.md)** *(Master Router)* | **`/architect`** | Orchestrates all 5 architecture & planning skills | **Router** | Starting any architecture review, feature design, workflow design, or implementation plan |
 | **[`codebase-audit-architecture/`](./codebase-audit-architecture/SKILL.md)** | `/codebase-audit-architecture` | `mattpocock/skills` (`improve-codebase-architecture`, `codebase-design`, `setup-ts-deep-modules`), `Graphify-Labs/graphify`, `ailandingpage/codebase-cartographer` | **Discovery & Modules** | Graph-first discovery (`graphify-out/` when present), reading, mapping, deepening modules, comparing interfaces (*Design It Twice*), or auditing repo structure |
 | **[`workflow-architecture-context/`](./workflow-architecture-context/SKILL.md)** | `/workflow-architecture-context` | `matklad` (`ARCHITECTURE.md`), `muratcankoylan`, `obra/superpowers`, `mattpocock/skills` (`ask-matt`, `prototype`) | **Context & Checkpoints** | Anchoring how the AI understands the architecture & plan, phase-boundary hygiene, throwaway spikes, and unbiased subagents |
 | **[`grill-and-spec/`](./grill-and-spec/SKILL.md)** | `/grill-and-spec` | `mattpocock/skills` (`grill-with-docs`, `grilling`, `domain-modeling`, `to-spec`), `addyosmani/agent-skills` (`interview-me`) | **Grilling & Spec** | Fact lookup, active domain modeling (`GLOSSARY.md`/ADRs), design-tree grilling, and seam-first specs |
 | **[`task-breakdown-plan/`](./task-breakdown-plan/SKILL.md)** | `/task-breakdown-plan` | `obra/superpowers` (`brainstorming`, `writing-plans`), `mattpocock/skills` (`to-tickets`), `addyosmani/agent-skills` | **Execution Plan** | Breaking specs into proportional plans, vertical tracer-bullet slices, characterization tests, or *Expand–Contract* refactors |
+| **[`subagent-delegation/`](./subagent-delegation/SKILL.md)** | `/subagent-delegation` | `obra/superpowers` (`dispatching-parallel-agents`), `muratcankoylan` (`multi-agent-patterns`) | **Head-AI Delegation** | Tier 2/3 tasks spanning `10+` discovery files, `2+` disjoint small-task slices, or `3+` independent failures needing parallel subagent workers & Head-AI merge |
 
 ---
 

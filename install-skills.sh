@@ -12,6 +12,7 @@ mkdir -p \
   "$SKILLS_ROOT/architecture-planning/workflow-architecture-context" \
   "$SKILLS_ROOT/architecture-planning/grill-and-spec" \
   "$SKILLS_ROOT/architecture-planning/task-breakdown-plan" \
+  "$SKILLS_ROOT/architecture-planning/subagent-delegation" \
   "$SKILLS_ROOT/ui-ux-design/apple-ui" \
   "$SKILLS_ROOT/ui-ux-design/apple-mobile-responsive" \
   "$SKILLS_ROOT/ui-ux-design/apple-motion-polish" \
@@ -180,10 +181,40 @@ Prevent context drift with an inline or `ARCHITECTURE.md` anchor containing 3 bl
 - **Throwaway Spikes:** For uncertain state machines or UI layouts, build an explicitly disposable prototype (in-memory only, zero tests/abstractions, or `2–3` `?variant=` layouts), lock the verified decision into real code/spec, then delete the spike.
 
 ## 3. Three High-ROI Subagent Checkpoints (`1. /architect -> 2. Build -> 3. /qa -> /quality`)
-Skip subagents on Tier 1 (`< 3` files). Instruct every spawned subagent: *zero routine narration, zero prose filler, terse `path:line — symbol/issue — note` preserving signal words (`if/unless/never/must/defaults to`) and exact symbol names*:
+Skip subagents on Tier 1 (`< 3` files); for parallel gatherers or disjoint small-task writers feeding the Head AI, use [`subagent-delegation`](../subagent-delegation/SKILL.md). Instruct every spawned subagent: *zero routine narration, zero prose filler, terse `path:line — symbol/issue — note` preserving signal words (`if/unless/never/must/defaults to`) and exact symbol names*:
 1. **Checkpoint A — Discovery (`research` in `/architect`):** Survey `10+` unfamiliar files (checking `graphify-out/graph.json` first if present) and return a `<30-line` Codemap + seams.
 2. **Checkpoint B — Unbiased Spec, Doubt & QA (`research`/`self`):** For Tier 2/3 post-build checks, pass **only** spec, `git diff`, and checklist; for high-risk in-flight code (concurrency, auth, irreversible migrations), extract `ARTIFACT + CONTRACT` stripped of reasoning/`CLAIM`, ask *"Find issues; do NOT validate"*, reconcile (`Contract misread > Actionable > Trade-off > Noise`, `<= 3` cycles), and stop on *doubt theater* (`2+` zero-fix cycles).
 3. **Checkpoint C — Live UI Verification (`browser`, `Model: "flash"`):** Verify DOM, viewports, and interactive states.
+EOF
+
+# 2E. Architecture & Planning: subagent-delegation
+cat << 'EOF' > "$SKILLS_ROOT/architecture-planning/subagent-delegation/SKILL.md"
+---
+name: subagent-delegation
+description: >-
+  Delegate large Tier 2/3 information gathering or isolated small-task slices to
+  scoped worker subagents and synthesize results cleanly back to the Head AI planner.
+---
+
+# Subagent Delegation & Head-AI Synthesis (`/subagent-delegation`)
+
+*Isolate context on big tasks, forbid parallel write collisions, and keep planning & final integration with the Head AI.*
+
+## 1. Eligibility Gate & Native Tool Routing
+Apply **Ponytail Tier 1 Skip**: **never** spawn subagents for `<3` files, trivial fixes, or tightly coupled single-file state. Delegate only when work splits cleanly into `2+` independent read domains (`10+` unfamiliar files) or `2+` disjoint small-task slices / `3+` unrelated failures:
+1. **1–4 Gatherers or Disjoint Slice Writers (`invoke_subagent`):** Use `research` for parallel read-only discovery and `self` (`Workspace: "share"` or `"branch"`, or exclusive file allowlists) for isolated small-task coding.
+2. **Code-Driven `10+` File Loops / Pipelines:** Prefer `run_workflow` for deterministic fan-out/aggregate scripts.
+3. **Full Shared-Board Swarms:** Defer to `/teamwork` (`swarm`) rather than reinventing coordinator state.
+
+## 2. Head-AI Mission Brief (Anti-"Telephone Game" Contract)
+The Head Planner passes **file/symbol pointers**, never raw parent chat history or vague summaries:
+- **Scope & Contract:** Exact goal, seam/contract (`file:line`), and out-of-bounds areas (`Do/Don't`).
+- **Write Lock:** Explicit `Read-only` tag OR mutually exclusive file paths / isolated `Workspace` (`share` or `branch`).
+- **Verification & Output Cap:** Exact check command (`pytest -q <file>`, `vitest run <path>`, `tsc --noEmit`) and a **strict `<= 25`-line return packet** (`path:line — change/finding — command result` + `CONFUSION`/`BLOCKED` blockers, zero filler narration).
+
+## 3. Worker Execution & Head-AI Synthesis
+1. **Worker Bounds:** Complete only the assigned slice/query; if shared contracts or missing requirements block progress, emit `BLOCKED` back to the Head AI instead of modifying unowned files.
+2. **Head-AI Merge & Verify:** Head AI reconciles worker packets/branches, deletes disposable raw dumps from reasoning, runs the integrated verification command, and gates completion via [`workflow-architecture-context`](../workflow-architecture-context/SKILL.md) Checkpoint B / [`/qa`](../../qa-debugging/SKILL.md).
 EOF
 
 # 3A. UI/UX Design (Main): apple-ui
@@ -856,6 +887,7 @@ Load each sub-skill only when its phase applies:
 2. **Anchor Context & Checkpoints ([`workflow-architecture-context`](./workflow-architecture-context/SKILL.md)):** Keep a `<60-line` 3-block anchor (*Data Flow | Codemap & Boundaries | Slice Ledger*), handle phase transitions top-down (`Continue -> /clear -> Subagent pointers -> /compact`), isolate uncertainty in throwaway spikes, and gate Tier 2/3 verification via fresh-context subagents.
 3. **Grill & Lock Seam Spec ([`grill-and-spec`](./grill-and-spec/SKILL.md)):** Look up repo versions, `GLOSSARY.md`, and `docs/adr/` first; ask `1–3` prerequisite questions per round until confidence `>=95%`; output a `<120-line` seam-first spec (`Goal | Domain | Boundaries/YAGNI | TDD Seams | Qualified ADR`).
 4. **Proportional Task Breakdown ([`task-breakdown-plan`](./task-breakdown-plan/SKILL.md)):** Tier 1 (`<3` files): 3 inline bullets & execute; Tier 2 (`3–7` files): inline file map + vertical tracer-bullet slices (or Expand–Contract for wide refactors) + QA subagent; Tier 3 (`8+` files): plan artifact + user sign-off + per-slice verification commands.
+5. **Parallel Gather & Slice Delegation ([`subagent-delegation`](./subagent-delegation/SKILL.md)):** When Tier 2/3 work exceeds one context cleanly (`10+` discovery files or `2+` disjoint slices), dispatch read-only `research` gatherers or write-isolated `self` workers and synthesize `<=25`-line packets back at the Head AI (skip on Tier 1).
 EOF
 
 cat << 'EOF' > "$SKILLS_ROOT/ui-ux-design/SKILL.md"
@@ -917,7 +949,7 @@ description: >-
 ## Workflow Execution Steps
 Execute matching phases when debugging, writing tests, or preparing to ship:
 
-1. **Root-Cause Debugging ([`systematic-debugging`](./systematic-debugging/SKILL.md)):** Build a `<5s` red-capable loop (`<REDACTED>` secrets), trace contracts bottom-up, minimize repro, test `3–5` ranked hypotheses, fix across Entry/Domain/Storage Defense-in-Depth layers, and stop at 3 failed fixes.
+1. **Root-Cause Debugging ([`systematic-debugging`](./systematic-debugging/SKILL.md)):** Build a `<5s` red-capable loop (`<REDACTED>` secrets), trace contracts bottom-up, minimize repro, test `3–5` ranked hypotheses, fan out `3+` independent failures via [`subagent-delegation`](../architecture-planning/subagent-delegation/SKILL.md), fix across Entry/Domain/Storage Defense-in-Depth layers, and stop at 3 failed fixes.
 2. **Vertical-Slice Seam TDD ([`tdd-testing-anti-patterns`](./tdd-testing-anti-patterns/SKILL.md)):** Agree public seams upfront and slice 1 red test at a time; ban mocking theater, side-channel DB peeks, tautologies, and schema-drifted mocks; enforce condition-based waiting and shared-assumption test-ROI checks.
 3. **E2E, A11y, Contract, Concurrency & Property ([`webapp-qa-testing`](./webapp-qa-testing/SKILL.md)):** Use semantic Playwright locators + `@axe-core/playwright`, zero hard sleeps, isolated profiles, OpenAPI schema contract checks, parallel race bursts, `hypothesis`/`fast-check` properties, and 80-line tailed CI log triage.
 4. **Load & Smoke Verification ([`load-smoke-testing`](./load-smoke-testing/SKILL.md)):** Pass a `<60s` non-destructive smoke gate first; run targeted `k6` profiles (average, stress, spike, soak, open-model `ramping-arrival-rate` breakpoint) with per-endpoint SLO thresholds on non-prod environments.
@@ -955,7 +987,7 @@ if [ -d "$SCRIPT_DIR/skills" ] && [ "$SCRIPT_DIR/skills" != "$SKILLS_ROOT" ]; th
   done
 fi
 
-# 9. Register in global ~/.gemini/config/skills.json & link all 31 unique skills (8 One-Word + 23 Sub-Skills; 34 /slash links)
+# 9. Register in global ~/.gemini/config/skills.json & link all 32 unique skills (8 One-Word + 24 Sub-Skills; 35 /slash links)
 cat << 'EOF' > "$CONFIG_ROOT/skills.json"
 {
   "entries": [
@@ -991,6 +1023,7 @@ SUB_SKILL_PATHS="
   architecture-planning/workflow-architecture-context
   architecture-planning/grill-and-spec
   architecture-planning/task-breakdown-plan
+  architecture-planning/subagent-delegation
   ui-ux-design/apple-ui
   ui-ux-design/apple-mobile-responsive
   ui-ux-design/apple-motion-polish
@@ -1020,7 +1053,7 @@ for rel_path in $SUB_SKILL_PATHS; do
   ln -sfn "$SKILLS_ROOT/$rel_path" "$CONFIG_ROOT/skills/$skill_name"
 done
 
-# Optional: If a target project workspace path is passed ($1), also link all 34 /slash links into <project>/.agents/skills/
+# Optional: If a target project workspace path is passed ($1), also link all 35 /slash links into <project>/.agents/skills/
 if [ -n "${1:-}" ] && [ -d "$1" ]; then
   TARGET_WS="$(cd "$1" && pwd)"
   mkdir -p "$TARGET_WS/.agents/skills"
@@ -1042,10 +1075,10 @@ if [ -n "${1:-}" ] && [ -d "$1" ]; then
     skill_name="$(basename "$rel_path")"
     ln -sfn "$SKILLS_ROOT/$rel_path" "$TARGET_WS/.agents/skills/$skill_name"
   done
-  echo "==> Linked all 34 /slash links into workspace: $TARGET_WS/.agents/skills/"
+  echo "==> Linked all 35 /slash links into workspace: $TARGET_WS/.agents/skills/"
 fi
 
-echo "==> Done! Installed 31 unique skills (8 One-Word Commands + 23 Additional Sub-Skills; 34 /slash links) to:"
+echo "==> Done! Installed 32 unique skills (8 One-Word Commands + 24 Additional Sub-Skills; 35 /slash links) to:"
 echo "    Skills Root : $SKILLS_ROOT"
 echo "    Global Rules: $CONFIG_ROOT/GEMINI.md"
 echo "    Global Map  : $CONFIG_ROOT/skills.json"
