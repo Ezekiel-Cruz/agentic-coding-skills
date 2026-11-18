@@ -10,7 +10,7 @@ description: >-
 *Map entry points & auth middleware first, refute noise at the sink, and report only reachable trust-boundary breaks.*
 
 ## 1. Scope & Repro Safety
-1. **Diff Mode Default:** Audit changed files or named surfaces directly—run full-repo sweeps only when explicitly asked (never write unrequested ledger files).
+1. **Diff Mode Default:** Audit changed files or named surfaces directly—run full-repo sweeps only when explicitly asked (never write unrequested ledger files; delegate PII, client-env, and log/DTO leak scans to [`pii-secret-scan`](../pii-secret-scan/SKILL.md)).
 2. **Safe Repro Boundary:** Keep source inspection read-only; run PoC checks with dummy principals in isolated sandboxes only—never probe live/prod hosts or leak env secrets.
 
 ## 2. Entry-Point Map & 4-Gate Refutation Triage

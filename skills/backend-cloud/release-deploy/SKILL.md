@@ -12,7 +12,7 @@ description: >-
 
 ## 1. Shift-Left CI/CD Pipeline
 Skip for local scripts, spikes, or docs-only changes. On workflows (`.github/workflows/`):
-- **Fast-Before-Slow Order:** Run `lint/typecheck -> unit -> build -> integration/E2E -> Trivy/gitleaks` (abort on failure; never `--no-verify` or silent continue).
+- **Fast-Before-Slow Order:** Run `lint/typecheck -> unit -> build -> integration/E2E -> Trivy/gitleaks` (include `trivy image` / [`docker-containers`](../docker-containers/SKILL.md) if containerized; abort on failure and never `--no-verify` or silent continue).
 - **Supply-Chain & Runner Hygiene:** Set PR `concurrency: { group, cancel-in-progress: true }`, pin third-party actions to commit SHAs, declare minimal `permissions`, and use **OIDC / Workload Identity** instead of static keys.
 
 ## 2. Pre-Launch Checklist & Safe Migration Order

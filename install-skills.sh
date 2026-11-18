@@ -22,6 +22,7 @@ mkdir -p \
   "$SKILLS_ROOT/backend-cloud/database-postgres" \
   "$SKILLS_ROOT/backend-cloud/backend-workers-resilience" \
   "$SKILLS_ROOT/backend-cloud/backend-security-hardening" \
+  "$SKILLS_ROOT/backend-cloud/docker-containers" \
   "$SKILLS_ROOT/backend-cloud/release-deploy" \
   "$SKILLS_ROOT/qa-debugging/precommit-sonarqube-gate" \
   "$SKILLS_ROOT/qa-debugging/tdd-testing-anti-patterns" \
@@ -29,6 +30,7 @@ mkdir -p \
   "$SKILLS_ROOT/qa-debugging/webapp-qa-testing" \
   "$SKILLS_ROOT/qa-debugging/load-smoke-testing" \
   "$SKILLS_ROOT/qa-debugging/dependency-audit" \
+  "$SKILLS_ROOT/qa-debugging/pii-secret-scan" \
   "$SKILLS_ROOT/qa-debugging/security-audit" \
   "$SKILLS_ROOT/code-quality/ponytail" \
   "$SKILLS_ROOT/code-quality/code-review-standards" \
@@ -489,7 +491,7 @@ description: >-
 
 ## 1. Shift-Left CI/CD Pipeline
 Skip for local scripts, spikes, or docs-only changes. On workflows (`.github/workflows/`):
-- **Fast-Before-Slow Order:** Run `lint/typecheck -> unit -> build -> integration/E2E -> Trivy/gitleaks` (abort on failure; never `--no-verify` or silent continue).
+- **Fast-Before-Slow Order:** Run `lint/typecheck -> unit -> build -> integration/E2E -> Trivy/gitleaks` (include `trivy image` / [`docker-containers`](../docker-containers/SKILL.md) if containerized; abort on failure and never `--no-verify` or silent continue).
 - **Supply-Chain & Runner Hygiene:** Set PR `concurrency: { group, cancel-in-progress: true }`, pin third-party actions to commit SHAs, declare minimal `permissions`, and use **OIDC / Workload Identity** instead of static keys.
 
 ## 2. Pre-Launch Checklist & Safe Migration Order
@@ -504,6 +506,36 @@ Skip for local scripts, spikes, or docs-only changes. On workflows (`.github/wor
 ## 4. Production Incident Triage & Recovery
 - **Mitigate First, Root-Cause Second:** Freeze concurrent deploys, capture volatile logs/heap/metrics *before* restarting instances, inspect recent deploy/flag diffs, and trigger the pre-armed rollback before deep debugging.
 - **Blast Radius, DLQ Replay & Prevention:** Isolate impact (`user | tenant | global`) with redacted IDs (never dump prod PII); replay exhausted DLQ jobs in throttled batches only after proving idempotency; close every incident with a regression test or monitor alert.
+EOF
+
+# 4F. Backend & Cloud: docker-containers
+cat << 'EOF' > "$SKILLS_ROOT/backend-cloud/docker-containers/SKILL.md"
+---
+name: docker-containers
+description: >-
+  Author multi-stage Dockerfiles, .dockerignore, BuildKit caches/secrets,
+  non-root hardened runtimes, compose.yaml stacks, trivy image scans, and bounded container triage.
+---
+
+# Docker Builds, Container Hardening & Compose Skill (`/docker-containers`)
+
+*Ship minimal non-root images, keep secrets out of layers, wire health-gated Compose, and scan before `/ship`.*
+
+**YAGNI Gate:** Skip custom Dockerfiles/Compose when managed runtimes or serverless targets deploy cleanly without containers.
+
+## 1. Multi-Stage Builds, Caching & Layer Secrets
+1. **`.dockerignore` First:** Exclude `.git`, `.env*`, `node_modules`, `.venv`, build artifacts, and local docs/tests before `COPY . .`.
+2. **Pin & Slim Runtime:** Pin base digests/versions (never `:latest`); build in a full toolchain stage and copy only runtime artifacts into `distroless`, `-slim`, or musl-checked `alpine`.
+3. **Cache & Zero Secret Leaks:** Copy lockfiles (`package-lock.json`, `uv.lock`) and install deps before app source, clean pkg caches in the same `RUN`, and use BuildKit `--mount=type=cache` + `--mount=type=secret`—**never** pass credentials via `ARG`, `ENV`, or `COPY`.
+
+## 2. Runtime Hardening, PID 1 & Cloud Parity
+1. **Non-Root UID/GID:** Create a dedicated system user/group (`UID >= 1001`) and switch with `USER`—never run runtime processes as `root`.
+2. **Signal-Safe Entry & Health:** Use `exec`-form `CMD`/`ENTRYPOINT` (`["app", ...]`) so PID 1 receives `SIGTERM`, bind `0.0.0.0:$PORT` for Cloud Run parity, and define native `HEALTHCHECK` hitting `/health` or `/ready`.
+3. **Least-Privilege Flags:** Drop capabilities (`--cap-drop=ALL`, `--security-opt=no-new-privileges:true`) and prefer `--read-only` rootfs with explicit writable `/tmp` mounts.
+
+## 3. Compose Hygiene, Scanning & Triage
+1. **Modern `compose.yaml`:** Omit obsolete `version:` keys; gate startup via `depends_on: { db: { condition: service_healthy } }`, named volumes, memory/CPU caps, and externalized secrets.
+2. **Scan & Bounded Debug:** Pass `hadolint` (if present) and `trivy image --severity HIGH,CRITICAL --exit-code 1` before [`/ship`](../release-deploy/SKILL.md); triage failures via `docker compose ps`, `docker inspect`, and `docker logs --tail 80` (never infinite log streams).
 EOF
 
 # 5A. QA & Debugging: precommit-sonarqube-gate
@@ -521,7 +553,7 @@ description: >-
 
 ## 1. Pre-Commit & Pre-Push Gate Order (Manifest-Driven)
 Detect active tooling from repo configs (`.pre-commit-config.yaml`, `Makefile`, `pyproject.toml`, `package.json`, `go.mod`, `Cargo.toml`); run fast checks on changed files first, then full gates:
-1. **Hygiene & Secrets:** `pre-commit run --all-files` / formatting check + `gitleaks` (respecting `.gitleaks.toml`; never commit `.DS_Store`, oversized binaries, or secrets).
+1. **Hygiene & Secrets:** `pre-commit run --all-files` / formatting check + `gitleaks` (respecting `.gitleaks.toml` and [`pii-secret-scan`](../pii-secret-scan/SKILL.md); never commit `.DS_Store`, oversized binaries, PII, or secrets).
 2. **Lint, Typecheck & Build:**
    - **Python (`uv`/`ruff`):** `uv run ruff check --fix src tests && uv run ruff format --check src tests` (`E,F,I,B,UP,SIM`; `Py3.13`, 100 chars); if deps changed and `requirements.txt` is tracked, diff `uv -q export --format requirements.txt --extra dev --no-hashes --no-header --frozen`.
    - **TS/Next.js (`npm`):** `npm run lint` + `npm run format -- --check` + `npx tsc --noEmit` (restore any build-touched `next-env.d.ts`) + `NEXT_TELEMETRY_DISABLED=1 npm run build`.
@@ -668,7 +700,7 @@ description: >-
 *Map entry points & auth middleware first, refute noise at the sink, and report only reachable trust-boundary breaks.*
 
 ## 1. Scope & Repro Safety
-1. **Diff Mode Default:** Audit changed files or named surfaces directly—run full-repo sweeps only when explicitly asked (never write unrequested ledger files).
+1. **Diff Mode Default:** Audit changed files or named surfaces directly—run full-repo sweeps only when explicitly asked (never write unrequested ledger files; delegate PII, client-env, and log/DTO leak scans to [`pii-secret-scan`](../pii-secret-scan/SKILL.md)).
 2. **Safe Repro Boundary:** Keep source inspection read-only; run PoC checks with dummy principals in isolated sandboxes only—never probe live/prod hosts or leak env secrets.
 
 ## 2. Entry-Point Map & 4-Gate Refutation Triage
@@ -683,6 +715,32 @@ List untrusted inputs (HTTP, cookies, uploads, webhooks, queues, CLI, external A
 - **Injection, SSRF & Files:** Parameterized SQL, argv arrays (never shell strings), redirect-safe SSRF allowlists blocking private/metadata IPs per hop, canonical root/zip-slip checks, and zero raw `dangerouslySetInnerHTML`/`innerHTML`.
 - **LLM, MCP & CI/CD:** Treat LLM/MCP/DOM outputs as untrusted data (never feed shell/SQL/HTML sinks); flag risky GitHub Actions (`pull_request_target`, `env:` prompt injection, `--yolo`/wildcard tool access).
 - **Format:** `- **[CRITICAL|HIGH|MEDIUM] Confirmed | Needs-Validation** path:line — Entry -> Sink (impact) -> Minimal fix`.
+EOF
+
+# 5H. QA & Debugging: pii-secret-scan
+cat << 'EOF' > "$SKILLS_ROOT/qa-debugging/pii-secret-scan/SKILL.md"
+---
+name: pii-secret-scan
+description: >-
+  Scan code, diffs, logs, and client env vars for leaked secrets, API keys, PII,
+  and unmasked sensitive fields, enforcing redaction and key-rotation remediation.
+---
+
+# PII, Sensitive Data & Secret Leak Prevention (`/pii-secret-scan`)
+
+*Catch hardcoded keys, PII, client-env leaks, and log/DTO exposures before commit—and rotate leaked credentials rather than masking history.*
+
+## 1. Hardcoded Secrets, Client Env & Git Hygiene
+1. **Scanner Gate:** Run `gitleaks detect --no-banner --redact` (or `--staged` pre-commit) paired with `trivy fs . --severity HIGH,CRITICAL --scanners secret --exit-code 1`. Never silence findings with `# gitleaks:allow` or `nosemgrep` unless verified as an explicit synthetic dummy.
+2. **Client-Bundle Boundary:** Never expose private keys, tokens, or internal secrets via `NEXT_PUBLIC_*`, `VITE_*`, `EXPO_PUBLIC_*`, frontend configs, URL query strings, or public prod source maps. Keep `.env*` gitignored and `.env.example` placeholder-only.
+
+## 2. PII & Sensitive Data-Class Boundaries
+1. **Synthetic Test Data Only:** Use RFC 2606 domains (`@example.com`) and clearly fake constants in tests, fixtures, seeds, and docs—never real user exports, live emails/phones/SSNs/cards, or real tokens.
+2. **Allowlisted Responses & Redacted Sinks:** Enforce explicit response DTO allowlists (never `SELECT *` or raw `.model_dump()` exposing `password_hash`, `ssn`, `mfa_seed`, or tokens); scrub `Authorization`, `Cookie`, `Set-Cookie`, tokens, and PII as `<REDACTED>` before writing logs, error envelopes, telemetry, or LLM prompts.
+
+## 3. Immediate Leak Remediation & Format
+- **Committed Secret Rule:** Deleting a key in a new commit leaves it in `git log`/reflog—report `CRITICAL`, **rotate/revoke immediately**, then scrub history (`git filter-repo`) before pushing.
+- **Format:** `- **[CRITICAL|HIGH|MEDIUM]** path:line — Class (Secret | PII | Client-Env | Log/DTO Leak) -> Exposure -> Minimal fix`.
 EOF
 
 # 5G. QA & Debugging: load-smoke-testing
@@ -931,7 +989,8 @@ Load each sub-skill as relevant to the layer being built or audited:
 2. **Database, Migrations & Backfills ([`database-postgres`](./database-postgres/SKILL.md)):** Index FKs and filter columns explicitly, use strict Postgres types (`timestamptz`, `numeric`, `jsonb`), keep a single expand-contract Alembic head, run throttled resumable cursor backfills, eliminate N+1s with cursor pagination, keep external I/O outside txns, and enforce cached RLS.
 3. **Workers, Outbox & Caching ([`backend-workers-resilience`](./backend-workers-resilience/SKILL.md)):** Write domain state + outbox rows atomically in one transaction, claim jobs safely with bounded leases, deduplicate via idempotency keys, retry with jittered backoff + DLQ, and degrade cache-aside reads gracefully on Redis failure.
 4. **Trust-Boundary Security ([`backend-security-hardening`](./backend-security-hardening/SKILL.md)):** Scope queries to authenticated principals (BOLA/IDOR), pin JWT/session revocation, verify raw webhook HMAC signatures, block SSRF private IPs, guard uploads/rate limits, and isolate LLM/MCP outputs.
-5. **CI/CD, Rollout & Incident Recovery ([`release-deploy` / `/ship`](./release-deploy/SKILL.md)):** Enforce fast-before-slow OIDC CI, feature flags, Expand -> Deploy -> Contract migrations, `/health`+`/ready` checks, pre-armed rollback thresholds, post-deploy verification, and mitigate-first incident / DLQ replay discipline.
+5. **Container Packaging & Compose ([`docker-containers`](./docker-containers/SKILL.md)):** Skip unless containerized; author `.dockerignore`, pinned multi-stage BuildKit images (`--mount=type=secret`, non-root `USER`, `exec`-form `CMD`, `$PORT`, `HEALTHCHECK`), health-gated `compose.yaml`, `--cap-drop=ALL`, and `trivy image` / `--tail 80` triage.
+6. **CI/CD, Rollout & Incident Recovery ([`release-deploy` / `/ship`](./release-deploy/SKILL.md)):** Enforce fast-before-slow OIDC CI, feature flags, Expand -> Deploy -> Contract migrations, `/health`+`/ready` checks, pre-armed rollback thresholds, post-deploy verification, and mitigate-first incident / DLQ replay discipline.
 EOF
 
 cat << 'EOF' > "$SKILLS_ROOT/qa-debugging/SKILL.md"
@@ -953,7 +1012,7 @@ Execute matching phases when debugging, writing tests, or preparing to ship:
 2. **Vertical-Slice Seam TDD ([`tdd-testing-anti-patterns`](./tdd-testing-anti-patterns/SKILL.md)):** Agree public seams upfront and slice 1 red test at a time; ban mocking theater, side-channel DB peeks, tautologies, and schema-drifted mocks; enforce condition-based waiting and shared-assumption test-ROI checks.
 3. **E2E, A11y, Contract, Concurrency & Property ([`webapp-qa-testing`](./webapp-qa-testing/SKILL.md)):** Use semantic Playwright locators + `@axe-core/playwright`, zero hard sleeps, isolated profiles, OpenAPI schema contract checks, parallel race bursts, `hypothesis`/`fast-check` properties, and 80-line tailed CI log triage.
 4. **Load & Smoke Verification ([`load-smoke-testing`](./load-smoke-testing/SKILL.md)):** Pass a `<60s` non-destructive smoke gate first; run targeted `k6` profiles (average, stress, spike, soak, open-model `ramping-arrival-rate` breakpoint) with per-endpoint SLO thresholds on non-prod environments.
-5. **Dependencies & Security ([`dependency-audit`](./dependency-audit/SKILL.md) & [`security` / `/security`](./security-audit/SKILL.md)):** Scan CVEs, pinned lockfiles, staleness, and `<50`-line dep bloat; map untrusted entries & centralized auth middleware and apply 4-gate refutation before reporting security issues.
+5. **Dependencies, PII/Secrets & Security ([`dependency-audit`](./dependency-audit/SKILL.md), [`pii-secret-scan`](./pii-secret-scan/SKILL.md) & [`security` / `/security`](./security-audit/SKILL.md)):** Scan CVEs, pinned lockfiles, staleness, and `<50`-line dep bloat; block hardcoded keys, `NEXT_PUBLIC_*` secret leaks, and log/DTO PII exposure; map untrusted entries & centralized auth middleware and apply 4-gate refutation before reporting security issues.
 6. **Pre-Commit & SonarQube Gate ([`precommit-sonarqube-gate`](./precommit-sonarqube-gate/SKILL.md)):** Run stack lint, typecheck, build, coverage (`>=80%`), secret/vuln scans, Sonar Clean-As-You-Code idioms, and diff floor checks with fresh-run verification evidence.
 7. **Unbiased Fresh-Context QA:** On Tier 2/3 changes, spawn a fresh `research`, `self`, or `browser` subagent with **only** spec + `git diff` to verify Stage 1 (Spec/Contracts) and Stage 2 (QA/Security/Gates).
 EOF
@@ -987,7 +1046,7 @@ if [ -d "$SCRIPT_DIR/skills" ] && [ "$SCRIPT_DIR/skills" != "$SKILLS_ROOT" ]; th
   done
 fi
 
-# 9. Register in global ~/.gemini/config/skills.json & link all 32 unique skills (8 One-Word + 24 Sub-Skills; 35 /slash links)
+# 9. Register in global ~/.gemini/config/skills.json & link all 34 unique skills (8 One-Word + 26 Sub-Skills; 37 /slash links)
 cat << 'EOF' > "$CONFIG_ROOT/skills.json"
 {
   "entries": [
@@ -1033,6 +1092,7 @@ SUB_SKILL_PATHS="
   backend-cloud/database-postgres
   backend-cloud/backend-workers-resilience
   backend-cloud/backend-security-hardening
+  backend-cloud/docker-containers
   backend-cloud/release-deploy
   qa-debugging/precommit-sonarqube-gate
   qa-debugging/tdd-testing-anti-patterns
@@ -1040,6 +1100,7 @@ SUB_SKILL_PATHS="
   qa-debugging/webapp-qa-testing
   qa-debugging/load-smoke-testing
   qa-debugging/dependency-audit
+  qa-debugging/pii-secret-scan
   qa-debugging/security-audit
   code-quality/ponytail
   code-quality/code-review-standards
@@ -1053,7 +1114,7 @@ for rel_path in $SUB_SKILL_PATHS; do
   ln -sfn "$SKILLS_ROOT/$rel_path" "$CONFIG_ROOT/skills/$skill_name"
 done
 
-# Optional: If a target project workspace path is passed ($1), also link all 35 /slash links into <project>/.agents/skills/
+# Optional: If a target project workspace path is passed ($1), also link all 37 /slash links into <project>/.agents/skills/
 if [ -n "${1:-}" ] && [ -d "$1" ]; then
   TARGET_WS="$(cd "$1" && pwd)"
   mkdir -p "$TARGET_WS/.agents/skills"
@@ -1075,10 +1136,10 @@ if [ -n "${1:-}" ] && [ -d "$1" ]; then
     skill_name="$(basename "$rel_path")"
     ln -sfn "$SKILLS_ROOT/$rel_path" "$TARGET_WS/.agents/skills/$skill_name"
   done
-  echo "==> Linked all 35 /slash links into workspace: $TARGET_WS/.agents/skills/"
+  echo "==> Linked all 37 /slash links into workspace: $TARGET_WS/.agents/skills/"
 fi
 
-echo "==> Done! Installed 32 unique skills (8 One-Word Commands + 24 Additional Sub-Skills; 35 /slash links) to:"
+echo "==> Done! Installed 34 unique skills (8 One-Word Commands + 26 Additional Sub-Skills; 37 /slash links) to:"
 echo "    Skills Root : $SKILLS_ROOT"
 echo "    Global Rules: $CONFIG_ROOT/GEMINI.md"
 echo "    Global Map  : $CONFIG_ROOT/skills.json"

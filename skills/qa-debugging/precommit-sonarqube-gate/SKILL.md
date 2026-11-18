@@ -11,7 +11,7 @@ description: >-
 
 ## 1. Pre-Commit & Pre-Push Gate Order (Manifest-Driven)
 Detect active tooling from repo configs (`.pre-commit-config.yaml`, `Makefile`, `pyproject.toml`, `package.json`, `go.mod`, `Cargo.toml`); run fast checks on changed files first, then full gates:
-1. **Hygiene & Secrets:** `pre-commit run --all-files` / formatting check + `gitleaks` (respecting `.gitleaks.toml`; never commit `.DS_Store`, oversized binaries, or secrets).
+1. **Hygiene & Secrets:** `pre-commit run --all-files` / formatting check + `gitleaks` (respecting `.gitleaks.toml` and [`pii-secret-scan`](../pii-secret-scan/SKILL.md); never commit `.DS_Store`, oversized binaries, PII, or secrets).
 2. **Lint, Typecheck & Build:**
    - **Python (`uv`/`ruff`):** `uv run ruff check --fix src tests && uv run ruff format --check src tests` (`E,F,I,B,UP,SIM`; `Py3.13`, 100 chars); if deps changed and `requirements.txt` is tracked, diff `uv -q export --format requirements.txt --extra dev --no-hashes --no-header --frozen`.
    - **TS/Next.js (`npm`):** `npm run lint` + `npm run format -- --check` + `npx tsc --noEmit` (restore any build-touched `next-env.d.ts`) + `NEXT_TELEMETRY_DISABLED=1 npm run build`.

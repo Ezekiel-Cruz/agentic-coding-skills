@@ -1,6 +1,6 @@
 # QA, Debugging, Seam TDD, Dependency & Security Audit (`qa-debugging/`)
 
-A 7-part QA, debugging, test-driven development, load/smoke verification, dependency health, security audit, and pre-commit/SonarQube quality gate suite distilled from **`obra/superpowers`**, **`mattpocock/skills`**, **`grafana/skills`**, **`borghei/Claude-Skills`**, **`petrkindlmann/qa-skills`**, **`cloudflare/security-audit-skill`**, **`agamm/claude-code-owasp`**, **`trailofbits/skills`**, and **`SonarSource/sonarqube-cli`**.
+A 8-part QA, debugging, test-driven development, load/smoke verification, dependency health, PII/secret prevention, security audit, and pre-commit/SonarQube quality gate suite distilled from **`obra/superpowers`**, **`mattpocock/skills`**, **`grafana/skills`**, **`borghei/Claude-Skills`**, **`petrkindlmann/qa-skills`**, **`AgentSecOps/SecOpsAgentKit`**, **`thrillmade/agent-skills`**, **`cloudflare/security-audit-skill`**, **`agamm/claude-code-owasp`**, **`trailofbits/skills`**, and **`SonarSource/sonarqube-cli`**.
 
 ---
 
@@ -12,8 +12,9 @@ flowchart LR
     B --> C["3. webapp-qa-testing<br/>(Vitest/Pytest, Property, Axe A11y, Contract & E2E)"]
     C --> D["4. load-smoke-testing<br/>(<60s Smoke Gate, k6 Profiles & SLOs)"]
     D --> E["5. dependency-audit<br/>(CVEs, Deprecation, Lockfiles & Batched Upgrades)"]
-    E --> F["6. security-audit (/security)<br/>(Entry->Sink Triage, OWASP 2025, LLM/CI)"]
-    F --> G["7. precommit-sonarqube-gate<br/>(Pre-Commit/Pre-Push, SonarQube & Unbiased Subagent)"]
+    E --> F["6. pii-secret-scan<br/>(Secrets, PII, Client-Env & Log/DTO Leaks)"]
+    F --> G["7. security-audit (/security)<br/>(Entry->Sink Triage, OWASP 2025, LLM/CI)"]
+    G --> H["8. precommit-sonarqube-gate<br/>(Pre-Commit/Pre-Push, SonarQube & Unbiased Subagent)"]
 ```
 
 | Order | Skill Folder | Upstream Sources & Stars | Purpose & Token Efficiency |
@@ -24,4 +25,5 @@ flowchart LR
 | **4 (WebApp & E2E)** | [`webapp-qa-testing`](./webapp-qa-testing/SKILL.md) | `anthropics/skills` (`webapp-testing`, ~116k+ ⭐), `testdino-hq/playwright-skill`, `petrkindlmann/qa-skills`, `openai/skills` (`gh-fix-ci`, ~15k+ ⭐) | Enforces Playwright reconnaissance-first testing, resilient `getByRole()` locators, `@axe-core/playwright` WCAG A/AA checks, OpenAPI/Pact contract assertions, `Promise.all`/worker race bursts, zero `waitForTimeout()`, property-based edge testing (`hypothesis` / `fast-check`), memory-safe Vitest execution (`--no-experimental-webstorage`, `pool: "forks"`), and 80-line CI log tailing. |
 | **5 (Load & Smoke)** | [`load-smoke-testing`](./load-smoke-testing/SKILL.md) | `grafana/skills` (~311+ ⭐), `borghei/Claude-Skills` (~1.1k+ ⭐) | Enforces `<60s` non-destructive post-deploy/pre-release smoke gates, 6 `k6` profiles (`Smoke \| Average \| Stress \| Spike \| Soak \| Breakpoint`), `ramping-arrival-rate` open-model throughput, per-endpoint tagged SLO thresholds, awaited browser `expect()`/`asyncCheck`, and strict non-prod target guardrails. |
 | **6 (Dependency Health)** | [`dependency-audit`](./dependency-audit/SKILL.md) | In-house (`precommit-sonarqube-gate` + `ponytail`) | Enforces ecosystem CVE + `trivy` scans, pinned lockfile hygiene, deprecation/compatibility checks, unused-dep trimming, and safe batched upgrades with smoke verification. |
-| **7 (Security Audit)** | [`security-audit`](./security-audit/SKILL.md) (`/security`) | `cloudflare/security-audit-skill` (~72.9k+ ⭐), `agamm/claude-code-owasp`, `trailofbits/skills`, `BehiSecc/VibeSec-Skill` | Enforces guidance/diff-mode default, sandboxed repro safety, entry-point + middleware mapping, 4-gate refutation triage, and OWASP 2025 + LLM/MCP/CI security checks. |
+| **7 (PII & Secrets)** | [`pii-secret-scan`](./pii-secret-scan/SKILL.md) | `AgentSecOps/SecOpsAgentKit` (`secrets-gitleaks`), `thrillmade/agent-skills` (`pii-and-compliance`), `addyosmani/agent-skills` | Enforces `gitleaks` + `trivy` secret scans, bans `NEXT_PUBLIC_*`/client-bundle secret leaks, requires synthetic test data & `<REDACTED>` log/DTO allowlists, and enforces immediate key rotation + history scrub on leaks. |
+| **8 (Security Audit)** | [`security-audit`](./security-audit/SKILL.md) (`/security`) | `cloudflare/security-audit-skill` (~72.9k+ ⭐), `agamm/claude-code-owasp`, `trailofbits/skills`, `BehiSecc/VibeSec-Skill` | Enforces guidance/diff-mode default, sandboxed repro safety, entry-point + middleware mapping, 4-gate refutation triage, and OWASP 2025 + LLM/MCP/CI security checks. |
