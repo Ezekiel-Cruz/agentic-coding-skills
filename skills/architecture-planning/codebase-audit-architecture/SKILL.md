@@ -11,7 +11,7 @@ description: >-
 
 ## 1. Map-First Discovery Protocol
 Read codebases top-down before opening full source files:
-0. **Graph-First When Indexed:** If `graphify-out/graph.json` exists, check freshness (`git status -s` / `git diff --name-only`; run `graphify update .` if stale/edited), then query `graphify query "<question>" --budget 1500` (`path`/`explain`) before grepping—distinguishing `EXTRACTED` vs `INFERRED` edges and reading only returned lines. Skip building graphs on small lookups; suggest AST-only `--no-viz` (gitignored) only for large unfamiliar repos.
+0. **Graph-First When Indexed:** If `graphify-out/graph.json` exists, check freshness (`git status -s` / `git diff --name-only`; run `graphify . --update` if stale/edited), read `graphify-out/GRAPH_REPORT.md` (god nodes/communities) first, then query `graphify query "<question>" --budget 1500` (or Graphify MCP) before grepping—distinguishing `EXTRACTED` vs `INFERRED` edges and reading only returned lines. Skip building graphs on small lookups (`<10` files); suggest AST-only `--no-viz` (gitignored) only for large unfamiliar repos.
 1. **Tree & Manifests:** Inspect top `2–3` directory levels (excluding `node_modules`, `.git`, `dist`, build caches) and root manifests (`package.json`, `pyproject.toml`, `go.mod`, `tsconfig.json`).
 2. **Churn Hotspots:** Run `git log --stat -n 10 --oneline` to find high-friction files.
 3. **Interfaces First:** Grep/inspect exported types, routes, and entry points (`index.*`, `main.*`, `app.*`, `schema.*`) before bodies.

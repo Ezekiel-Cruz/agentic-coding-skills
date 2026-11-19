@@ -16,7 +16,7 @@ Apply **Ponytail Tier 1 Skip**: **never** spawn subagents for `<3` files, trivia
 3. **Full Shared-Board Swarms:** Defer to `/teamwork` (`swarm`) rather than reinventing coordinator state.
 
 ## 2. Head-AI Mission Brief (Anti-"Telephone Game" Contract)
-The Head Planner passes **file/symbol pointers**, never raw parent chat history or vague summaries:
+The Head Planner passes **file/symbol pointers** (seeding with `graphify-out/GRAPH_REPORT.md` / `graphify query` hits when indexed), never raw parent chat history or vague summaries:
 - **Scope & Contract:** Exact goal, seam/contract (`file:line`), and out-of-bounds areas (`Do/Don't`).
 - **Write Lock:** Explicit `Read-only` tag OR mutually exclusive file paths / isolated `Workspace` (`share` or `branch`).
 - **Verification & Output Cap:** Exact check command (`pytest -q <file>`, `vitest run <path>`, `tsc --noEmit`) and a **strict `<= 25`-line return packet** (`path:line — change/finding — command result` + `CONFUSION`/`BLOCKED` blockers, zero filler narration).

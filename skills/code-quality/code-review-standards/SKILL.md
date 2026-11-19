@@ -10,7 +10,7 @@ description: >-
 *Audit Spec and Standards separately—calibrate against real load, never report without a concrete failure case.*
 
 ## 1. Two-Axis Diff Review
-Verify non-empty `git diff <base>...HEAD`, trace callers of changed signatures, state expected load (`single-user` vs `concurrent prod`), then evaluate independently:
+Verify non-empty `git diff <base>...HEAD`, trace callers of changed signatures (querying `graphify-out/` first if indexed), state expected load (`single-user` vs `concurrent prod`), then evaluate independently:
 - **Axis A — Spec Compliance:** Missing/partial requirements, unrequested YAGNI scope creep, semantic spec mismatches.
 - **Axis B — Standards, Load & Smells (Strict Priority):**
   1. **Correctness, Contracts & Config Drift:** Broken callers, `empty/zero/last-item/tz` bugs, missing branch tests on risky logic, unversioned breaking API/schema shifts (removed/renamed fields, narrowed enums), and new env vars missing from `.env.example`/runbooks.

@@ -15,7 +15,7 @@ description: >-
 
 ## 2. Ladder Execution & Complete-Scope Discipline
 Follow the global **Ponytail 7-Rung Ladder** & **Hard Safety Boundaries** (`GEMINI.md`, remembering existing house component beats native UI widgets):
-- **Complete Scope:** Grep every affected caller/test/fixture/config/export; fix root causes once in shared code; preserve validation when moving/merging code; break equal-size ties for edge cases (`empty/zero/tz`); leave >=1 focused check for non-trivial logic.
+- **Complete Scope:** Grep every affected caller/test/fixture/config/export (or query `graphify-out/` first if present); fix root causes once in shared code; preserve validation when moving/merging code; break equal-size ties for edge cases (`empty/zero/tz`); leave >=1 focused check for non-trivial logic.
 
 ## 3. Deliberate Shortcut Debt Ledger
 - Inline marker: `shortcut: <ceiling>, <upgrade trigger>` (valid below `<ceiling>`).

@@ -99,7 +99,7 @@ description: >-
 
 ## 1. Map-First Discovery Protocol
 Read codebases top-down before opening full source files:
-0. **Graph-First When Indexed:** If `graphify-out/graph.json` exists, check freshness (`git status -s` / `git diff --name-only`; run `graphify update .` if stale/edited), then query `graphify query "<question>" --budget 1500` (`path`/`explain`) before grepping—distinguishing `EXTRACTED` vs `INFERRED` edges and reading only returned lines. Skip building graphs on small lookups; suggest AST-only `--no-viz` (gitignored) only for large unfamiliar repos.
+0. **Graph-First When Indexed:** If `graphify-out/graph.json` exists, check freshness (`git status -s` / `git diff --name-only`; run `graphify . --update` if stale/edited), read `graphify-out/GRAPH_REPORT.md` (god nodes/communities) first, then query `graphify query "<question>" --budget 1500` (or Graphify MCP) before grepping—distinguishing `EXTRACTED` vs `INFERRED` edges and reading only returned lines. Skip building graphs on small lookups (`<10` files); suggest AST-only `--no-viz` (gitignored) only for large unfamiliar repos.
 1. **Tree & Manifests:** Inspect top `2–3` directory levels (excluding `node_modules`, `.git`, `dist`, build caches) and root manifests (`package.json`, `pyproject.toml`, `go.mod`, `tsconfig.json`).
 2. **Churn Hotspots:** Run `git log --stat -n 10 --oneline` to find high-friction files.
 3. **Interfaces First:** Grep/inspect exported types, routes, and entry points (`index.*`, `main.*`, `app.*`, `schema.*`) before bodies.
@@ -218,7 +218,7 @@ Apply **Ponytail Tier 1 Skip**: **never** spawn subagents for `<3` files, trivia
 3. **Full Shared-Board Swarms:** Defer to `/teamwork` (`swarm`) rather than reinventing coordinator state.
 
 ## 2. Head-AI Mission Brief (Anti-"Telephone Game" Contract)
-The Head Planner passes **file/symbol pointers**, never raw parent chat history or vague summaries:
+The Head Planner passes **file/symbol pointers** (seeding with `graphify-out/GRAPH_REPORT.md` / `graphify query` hits when indexed), never raw parent chat history or vague summaries:
 - **Scope & Contract:** Exact goal, seam/contract (`file:line`), and out-of-bounds areas (`Do/Don't`).
 - **Write Lock:** Explicit `Read-only` tag OR mutually exclusive file paths / isolated `Workspace` (`share` or `branch`).
 - **Verification & Output Cap:** Exact check command (`pytest -q <file>`, `vitest run <path>`, `tsc --noEmit`) and a **strict `<= 25`-line return packet** (`path:line — change/finding — command result` + `CONFUSION`/`BLOCKED` blockers, zero filler narration).
@@ -828,7 +828,7 @@ description: >-
 
 ## 2. Ladder Execution & Complete-Scope Discipline
 Follow the global **Ponytail 7-Rung Ladder** & **Hard Safety Boundaries** (`GEMINI.md`, remembering existing house component beats native UI widgets):
-- **Complete Scope:** Grep every affected caller/test/fixture/config/export; fix root causes once in shared code; preserve validation when moving/merging code; break equal-size ties for edge cases (`empty/zero/tz`); leave >=1 focused check for non-trivial logic.
+- **Complete Scope:** Grep every affected caller/test/fixture/config/export (or query `graphify-out/` first if present); fix root causes once in shared code; preserve validation when moving/merging code; break equal-size ties for edge cases (`empty/zero/tz`); leave >=1 focused check for non-trivial logic.
 
 ## 3. Deliberate Shortcut Debt Ledger
 - Inline marker: `shortcut: <ceiling>, <upgrade trigger>` (valid below `<ceiling>`).
@@ -853,7 +853,7 @@ description: >-
 *Audit Spec and Standards separately—calibrate against real load, never report without a concrete failure case.*
 
 ## 1. Two-Axis Diff Review
-Verify non-empty `git diff <base>...HEAD`, trace callers of changed signatures, state expected load (`single-user` vs `concurrent prod`), then evaluate independently:
+Verify non-empty `git diff <base>...HEAD`, trace callers of changed signatures (querying `graphify-out/` first if indexed), state expected load (`single-user` vs `concurrent prod`), then evaluate independently:
 - **Axis A — Spec Compliance:** Missing/partial requirements, unrequested YAGNI scope creep, semantic spec mismatches.
 - **Axis B — Standards, Load & Smells (Strict Priority):**
   1. **Correctness, Contracts & Config Drift:** Broken callers, `empty/zero/last-item/tz` bugs, missing branch tests on risky logic, unversioned breaking API/schema shifts (removed/renamed fields, narrowed enums), and new env vars missing from `.env.example`/runbooks.
