@@ -23,4 +23,4 @@ Before styling screens or apps, lock one `MASTER` direction (+ optional page ove
 
 ## 3. State Priority & Evidence-First Live QA
 - **State Hierarchy:** `disabled > loading > active > focus > hover > default`; transitions interruptible (`exit` faster than `enter`, zero logic gated on `animationend`).
-- **Live Browser Review:** Drive real interactive flows across `375 / 768 / 1024 / 1440px`, checking Light/Dark contrast (`>= 4.5:1`), `:focus-visible` never masked by sticky bars, `prefers-reduced-motion`, empty/extreme inputs, and zero console/404 errors—block only on reproducible `Blocker`/`High` defects.
+- **Live Browser Review:** Drive real interactive flows across `375 / 768 / 1024 / 1440px` (via [`browser-devtools`](../../qa-debugging/browser-devtools/SKILL.md) / installed Chrome DevTools plugin when connected), checking Light/Dark contrast (`>= 4.5:1`), `:focus-visible` never masked by sticky bars, `prefers-reduced-motion`, empty/extreme inputs, and zero console/404 errors—block only on reproducible `Blocker`/`High` defects.

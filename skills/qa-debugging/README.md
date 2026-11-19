@@ -1,6 +1,6 @@
 # QA, Debugging, Seam TDD, Dependency & Security Audit (`qa-debugging/`)
 
-A 8-part QA, debugging, test-driven development, load/smoke verification, dependency health, PII/secret prevention, security audit, and pre-commit/SonarQube quality gate suite distilled from **`obra/superpowers`**, **`mattpocock/skills`**, **`grafana/skills`**, **`borghei/Claude-Skills`**, **`petrkindlmann/qa-skills`**, **`AgentSecOps/SecOpsAgentKit`**, **`thrillmade/agent-skills`**, **`cloudflare/security-audit-skill`**, **`agamm/claude-code-owasp`**, **`trailofbits/skills`**, and **`SonarSource/sonarqube-cli`**.
+A 9-part QA, debugging, test-driven development, live DevTools inspection, load/smoke verification, dependency health, PII/secret prevention, security audit, and pre-commit/SonarQube quality gate suite distilled from **`obra/superpowers`**, **`mattpocock/skills`**, **`ChromeDevTools/chrome-devtools-mcp`**, **`grafana/skills`**, **`borghei/Claude-Skills`**, **`petrkindlmann/qa-skills`**, **`AgentSecOps/SecOpsAgentKit`**, **`thrillmade/agent-skills`**, **`cloudflare/security-audit-skill`**, **`agamm/claude-code-owasp`**, **`trailofbits/skills`**, and **`SonarSource/sonarqube-cli`**.
 
 ---
 
@@ -9,7 +9,7 @@ A 8-part QA, debugging, test-driven development, load/smoke verification, depend
 ```mermaid
 flowchart LR
     A["1. systematic-debugging<br/>(4-Phase Root Cause, Defense-in-Depth & Rule of 3)"] --> B["2. tdd-testing-anti-patterns<br/>(Seam TDD, Zero Mocking Theater & Condition Waiting)"]
-    B --> C["3. webapp-qa-testing<br/>(Vitest/Pytest, Property, Axe A11y, Contract & E2E)"]
+    B --> C["3. webapp-qa-testing & browser-devtools<br/>(E2E, Axe A11y, Live DevTools & Contracts)"]
     C --> D["4. load-smoke-testing<br/>(<60s Smoke Gate, k6 Profiles & SLOs)"]
     D --> E["5. dependency-audit<br/>(CVEs, Deprecation, Lockfiles & Batched Upgrades)"]
     E --> F["6. pii-secret-scan<br/>(Secrets, PII, Client-Env & Log/DTO Leaks)"]
@@ -23,6 +23,7 @@ flowchart LR
 | **2 (TDD & Anti-Patterns)** | [`tdd-testing-anti-patterns`](./tdd-testing-anti-patterns/SKILL.md) | `obra/superpowers` (`test-driven-development`, `testing-anti-patterns`, `condition-based-waiting`, ~84k+ ⭐), `mattpocock/skills` (`tdd`, ~14.7k+ ⭐) | Enforces pre-agreed seams, vertical 1-test slicing, zero mocking theater/side-channel DB reads/tautological assertions, shared-assumption test-ROI checks, SDK boundary mocks, and condition-based polling. |
 | **3 (Debugging)** | [`systematic-debugging`](./systematic-debugging/SKILL.md) | `obra/superpowers` (`systematic-debugging` & `defense-in-depth`), `mattpocock/skills` (`diagnosing-bugs`) | Enforces a `<5s` red-capable loop + flake amplification + `<REDACTED>` secrets, repro minimization, 3–5 ranked falsifiable hypotheses, Defense-in-Depth, and Rule of 3 hard stop. |
 | **4 (WebApp & E2E)** | [`webapp-qa-testing`](./webapp-qa-testing/SKILL.md) | `anthropics/skills` (`webapp-testing`, ~116k+ ⭐), `testdino-hq/playwright-skill`, `petrkindlmann/qa-skills`, `openai/skills` (`gh-fix-ci`, ~15k+ ⭐) | Enforces Playwright reconnaissance-first testing, resilient `getByRole()` locators, `@axe-core/playwright` WCAG A/AA checks, OpenAPI/Pact contract assertions, `Promise.all`/worker race bursts, zero `waitForTimeout()`, property-based edge testing (`hypothesis` / `fast-check`), memory-safe Vitest execution (`--no-experimental-webstorage`, `pool: "forks"`), and 80-line CI log tailing. |
+| **4B (Live DevTools)** | [`browser-devtools`](./browser-devtools/SKILL.md) | `ChromeDevTools/chrome-devtools-mcp` | Snapshot-first `uid` interaction, `filePath`/paginated captures, `get_css_styles`, console/network/cookie/LCP/heap diagnostics, and routing to installed `chrome-devtools-plugin` skills without name collision. |
 | **5 (Load & Smoke)** | [`load-smoke-testing`](./load-smoke-testing/SKILL.md) | `grafana/skills` (~311+ ⭐), `borghei/Claude-Skills` (~1.1k+ ⭐) | Enforces `<60s` non-destructive post-deploy/pre-release smoke gates, 6 `k6` profiles (`Smoke \| Average \| Stress \| Spike \| Soak \| Breakpoint`), `ramping-arrival-rate` open-model throughput, per-endpoint tagged SLO thresholds, awaited browser `expect()`/`asyncCheck`, and strict non-prod target guardrails. |
 | **6 (Dependency Health)** | [`dependency-audit`](./dependency-audit/SKILL.md) | In-house (`precommit-sonarqube-gate` + `ponytail`) | Enforces ecosystem CVE + `trivy` scans, pinned lockfile hygiene, deprecation/compatibility checks, unused-dep trimming, and safe batched upgrades with smoke verification. |
 | **7 (PII & Secrets)** | [`pii-secret-scan`](./pii-secret-scan/SKILL.md) | `AgentSecOps/SecOpsAgentKit` (`secrets-gitleaks`), `thrillmade/agent-skills` (`pii-and-compliance`), `addyosmani/agent-skills` | Enforces `gitleaks` + `trivy` secret scans, bans `NEXT_PUBLIC_*`/client-bundle secret leaks, requires synthetic test data & `<REDACTED>` log/DTO allowlists, and enforces immediate key rotation + history scrub on leaks. |
