@@ -22,4 +22,4 @@ description: >-
 
 ## 3. Cloud Run, Gemini SDK & AI Reliability
 1. **Unified Gemini SDK & Evals:** Use `google-genai` (Python) or `@google/genai` (JS/TS)—never legacy packages; enforce `responseSchema` for deterministic JSON. Gate prompt/model edits behind golden eval sets + assertion/rubric graders, enforce `timeout` + `max_output_tokens` + fallback routing budgets, and ground RAG citations strictly to retrieved IDs.
-2. **Stateless Compute:** Init DB/SDK pools in `lifespan`, bind `$PORT`, enforce least-privilege IAM, and offload `>10s` tasks to background workers/Cloud Run Jobs.
+2. **Stateless Compute, Config & Drain:** Validate required env/secrets fail-fast at startup (zero silent secret defaults), init/drain DB & SDK pools cleanly in `lifespan` on `SIGTERM`, bind `$PORT`, enforce least-privilege IAM, and offload `>10s` tasks to background workers/Cloud Run Jobs.

@@ -16,7 +16,7 @@ description: >-
 ## 2. Idempotent Workers, Lease Locking & Retries (`stripe/ai` + `affaan-m/ECC`)
 1. **Crash-Safe Lease Acquisition:** Workers must claim batches using `FOR UPDATE SKIP LOCKED` with a bounded lease (`status = 'PROCESSING'`, `locked_until = now() + interval '5 minutes'`) so stalled jobs from crashed workers can be safely reclaimed after lease expiry.
 2. **End-to-End Idempotency:** Deduplicate mutations and jobs using a deterministic `idempotency_key` (`UNIQUE` constraint on `(scope, idempotency_key)`). Re-running a job or retrying a webhook must be a safe no-op if already completed.
-3. **Bounded Retries & Dead-Letter Queue (DLQ):** Retry transient network/`5xx`/`429` errors using exponential backoff + full jitter (`base * 2^attempt + random_jitter`). Cap `max_attempts` (e.g., `3–5`), record `last_error`, and transition exhausted jobs to `FAILED` / `DEAD_LETTER` rather than looping infinitely.
+3. **Bounded Retries, Backpressure & DLQ:** Cap worker concurrency and queue depth, circuit-break failing downstreams fast, and retry transient network/`5xx`/`429` errors using exponential backoff + full jitter (`base * 2^attempt + random_jitter`). Cap `max_attempts` (e.g., `3–5`), record `last_error`, and transition exhausted jobs to `FAILED` / `DEAD_LETTER` rather than looping infinitely.
 
 ## 3. Redis Caching & Rate-Limiting Discipline
 1. **Cache-Aside with Stampede Protection:** Use explicit versioned keys (`tenant:{id}:resource:v1`) and bounded TTLs with random jitter (`±10%`) to prevent synchronized cache stampedes.

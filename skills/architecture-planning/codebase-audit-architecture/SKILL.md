@@ -19,7 +19,7 @@ Read codebases top-down before opening full source files:
 ## 2. Deep vs. Shallow Module Audit
 - **Deletion & Seam Tests:** *"Delete this module—does complexity vanish (pass-through) or scatter to N callers?"* Remember: **1 adapter = hypothetical seam; 2+ adapters (prod + test fake) = real seam.** Keep internal test seams private.
 - **4-Tier Dependency Deepening:** `(1)` In-process (merge & test directly) -> `(2)` Local-substitutable (PGLite/SQLite/tmpfs) -> `(3)` Remote-owned (port + prod/in-memory adapters) -> `(4)` True external (SDK/mock port). Delete obsolete shallow unit tests once deepened seam tests replace them.
-- **Entry-Point Boundaries:** Expose capabilities only via root entry points (ban deep subfolder imports and catch-all barrel re-exports); enforce with `dependency-cruiser`/lint rules.
+- **Entry-Point & Dependency Rule:** Expose capabilities only via root entry points (ban deep subfolder imports and catch-all barrel re-exports); keep core domain free of HTTP/framework/ORM imports (dependencies point inward via ports/adapters) and enforce with `dependency-cruiser`/lint rules.
 - **Design It Twice:** For critical new modules or refactors, compare `2–3` distinct interfaces on *Depth* and *Locality* before coding.
 
 ## 3. Concise Audit Report

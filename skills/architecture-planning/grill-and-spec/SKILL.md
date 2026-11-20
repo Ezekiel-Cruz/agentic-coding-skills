@@ -20,4 +20,4 @@ Before asking the user anything on an existing repo:
 2. Stress-test state sync, edge cases, and YAGNI simplifications until intent confidence reaches `>=95%` (or user says *"proceed to spec"*).
 
 ## 3. Seam-First Spec & Qualified ADR (`< 120` Lines)
-Output compactly: **(1) Problem & Goal** (`2–3` sentences), **(2) Domain & Data Model** (`GLOSSARY.md` aligned), **(3) NFRs & Out-of-Scope YAGNI Cuts**, **(4) Testing Seams** (exact public TDD boundaries), and **(5) `docs/adr/NNNN-slug.md`** *only* when hard to reverse + non-obvious + genuine trade-off (`Context | Decision | Alternatives/Consequences`).
+Output compactly: **(1) Problem & Goal** (`2–3` sentences), **(2) Domain & Data Model** (`GLOSSARY.md` aligned), **(3) NFRs, Tier-3 Capacity Math (QPS/storage/trade-offs) & YAGNI Cuts**, **(4) Testing Seams** (exact public TDD boundaries), and **(5) `docs/adr/NNNN-slug.md`** *only* when hard to reverse + non-obvious + genuine trade-off (`Context | Decision | Alternatives/Consequences`).

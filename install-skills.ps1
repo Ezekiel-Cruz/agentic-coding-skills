@@ -107,7 +107,7 @@ Read codebases top-down before opening full source files:
 ## 2. Deep vs. Shallow Module Audit
 - **Deletion & Seam Tests:** *"Delete this module—does complexity vanish (pass-through) or scatter to N callers?"* Remember: **1 adapter = hypothetical seam; 2+ adapters (prod + test fake) = real seam.** Keep internal test seams private.
 - **4-Tier Dependency Deepening:** `(1)` In-process (merge & test directly) -> `(2)` Local-substitutable (PGLite/SQLite/tmpfs) -> `(3)` Remote-owned (port + prod/in-memory adapters) -> `(4)` True external (SDK/mock port). Delete obsolete shallow unit tests once deepened seam tests replace them.
-- **Entry-Point Boundaries:** Expose capabilities only via root entry points (ban deep subfolder imports and catch-all barrel re-exports); enforce with `dependency-cruiser`/lint rules.
+- **Entry-Point & Dependency Rule:** Expose capabilities only via root entry points (ban deep subfolder imports and catch-all barrel re-exports); keep core domain free of HTTP/framework/ORM imports (dependencies point inward via ports/adapters) and enforce with `dependency-cruiser`/lint rules.
 - **Design It Twice:** For critical new modules or refactors, compare `2–3` distinct interfaces on *Depth* and *Locality* before coding.
 
 ## 3. Concise Audit Report
@@ -138,7 +138,7 @@ Before asking the user anything on an existing repo:
 2. Stress-test state sync, edge cases, and YAGNI simplifications until intent confidence reaches `>=95%` (or user says *"proceed to spec"*).
 
 ## 3. Seam-First Spec & Qualified ADR (`< 120` Lines)
-Output compactly: **(1) Problem & Goal** (`2–3` sentences), **(2) Domain & Data Model** (`GLOSSARY.md` aligned), **(3) NFRs & Out-of-Scope YAGNI Cuts**, **(4) Testing Seams** (exact public TDD boundaries), and **(5) `docs/adr/NNNN-slug.md`** *only* when hard to reverse + non-obvious + genuine trade-off (`Context | Decision | Alternatives/Consequences`).
+Output compactly: **(1) Problem & Goal** (`2–3` sentences), **(2) Domain & Data Model** (`GLOSSARY.md` aligned), **(3) NFRs, Tier-3 Capacity Math (QPS/storage/trade-offs) & YAGNI Cuts**, **(4) Testing Seams** (exact public TDD boundaries), and **(5) `docs/adr/NNNN-slug.md`** *only* when hard to reverse + non-obvious + genuine trade-off (`Context | Decision | Alternatives/Consequences`).
 '@ | Set-Content -Path "$SkillsRoot\architecture-planning\grill-and-spec\SKILL.md" -Encoding UTF8
 
 # 2C. Architecture & Planning: task-breakdown-plan
@@ -401,7 +401,7 @@ description: >-
 
 ## 3. Cloud Run, Gemini SDK & AI Reliability
 1. **Unified Gemini SDK & Evals:** Use `google-genai` (Python) or `@google/genai` (JS/TS)—never legacy packages; enforce `responseSchema` for deterministic JSON. Gate prompt/model edits behind golden eval sets + assertion/rubric graders, enforce `timeout` + `max_output_tokens` + fallback routing budgets, and ground RAG citations strictly to retrieved IDs.
-2. **Stateless Compute:** Init DB/SDK pools in `lifespan`, bind `$PORT`, enforce least-privilege IAM, and offload `>10s` tasks to background workers/Cloud Run Jobs.
+2. **Stateless Compute, Config & Drain:** Validate required env/secrets fail-fast at startup (zero silent secret defaults), init/drain DB & SDK pools cleanly in `lifespan` on `SIGTERM`, bind `$PORT`, enforce least-privilege IAM, and offload `>10s` tasks to background workers/Cloud Run Jobs.
 '@ | Set-Content -Path "$SkillsRoot\backend-cloud\backend-api-cloud\SKILL.md" -Encoding UTF8
 
 # 4B. Backend & Cloud: database-postgres
@@ -452,7 +452,7 @@ description: >-
 ## 2. Idempotent Workers, Lease Locking & Retries (`stripe/ai` + `affaan-m/ECC`)
 1. **Crash-Safe Lease Acquisition:** Workers must claim batches using `FOR UPDATE SKIP LOCKED` with a bounded lease (`status = 'PROCESSING'`, `locked_until = now() + interval '5 minutes'`) so stalled jobs from crashed workers can be safely reclaimed after lease expiry.
 2. **End-to-End Idempotency:** Deduplicate mutations and jobs using a deterministic `idempotency_key` (`UNIQUE` constraint on `(scope, idempotency_key)`). Re-running a job or retrying a webhook must be a safe no-op if already completed.
-3. **Bounded Retries & Dead-Letter Queue (DLQ):** Retry transient network/`5xx`/`429` errors using exponential backoff + full jitter (`base * 2^attempt + random_jitter`). Cap `max_attempts` (e.g., `3–5`), record `last_error`, and transition exhausted jobs to `FAILED` / `DEAD_LETTER` rather than looping infinitely.
+3. **Bounded Retries, Backpressure & DLQ:** Cap worker concurrency and queue depth, circuit-break failing downstreams fast, and retry transient network/`5xx`/`429` errors using exponential backoff + full jitter (`base * 2^attempt + random_jitter`). Cap `max_attempts` (e.g., `3–5`), record `last_error`, and transition exhausted jobs to `FAILED` / `DEAD_LETTER` rather than looping infinitely.
 
 ## 3. Redis Caching & Rate-Limiting Discipline
 1. **Cache-Aside with Stampede Protection:** Use explicit versioned keys (`tenant:{id}:resource:v1`) and bounded TTLs with random jitter (`±10%`) to prevent synchronized cache stampedes.
@@ -828,7 +828,7 @@ description: >-
 
 ## 2. Ladder Execution & Complete-Scope Discipline
 Follow the global **Ponytail 7-Rung Ladder** & **Hard Safety Boundaries** (`GEMINI.md`, remembering existing house component beats native UI widgets):
-- **Complete Scope:** Grep every affected caller/test/fixture/config/export (or query `graphify-out/` first if present); fix root causes once in shared code; preserve validation when moving/merging code; break equal-size ties for edge cases (`empty/zero/tz`); leave >=1 focused check for non-trivial logic.
+- **Complete Scope:** Grep every affected caller/test/fixture/config/export (or query `graphify-out/` first if present); fix shared business rules once (*Knowledge-DRY*, never unifying merely coincidental lookalike code); preserve validation when moving/merging code; break equal-size ties for edge cases (`empty/zero/tz`); leave >=1 focused check for non-trivial logic.
 
 ## 3. Deliberate Shortcut Debt Ledger
 - Inline marker: `shortcut: <ceiling>, <upgrade trigger>` (valid below `<ceiling>`).
@@ -892,7 +892,7 @@ description: >-
    - Split only by distinct jobs (never line count or single-use wrappers; inline pass-throughs).
    - Preserve validation/error handling when moving code; replace `> 4` positional args with a typed options object.
    - Rename vague names (`data`, `res`, `handle`, `temp`) to domain nouns; keep `get*`/`is*` pure; keep comments only for *why*, never *what*.
-3. **Zero Scope Mixing:** Never mix feature edits with refactoring; run targeted tests before and after.
+3. **Zero Scope Mixing & Dependency Inversion:** Never mix feature edits with refactoring; inject clocks, SDKs, and external I/O as explicit params or narrow ports rather than hard-wiring globals; run targeted tests before and after.
 
 ## 3. Guardrails
 - Never leave tangled code *"because it works"*—it hides bugs and wastes future tokens.
