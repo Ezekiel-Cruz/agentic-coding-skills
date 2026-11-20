@@ -883,10 +883,15 @@ description: >-
    - Flatten nested `if/else` with early-return guard clauses.
    - Split only by distinct jobs (never line count or single-use wrappers; inline pass-throughs).
    - Preserve validation/error handling when moving code; replace `> 4` positional args with a typed options object.
-   - Rename vague names (`data`, `res`, `handle`, `temp`) to domain nouns; keep `get*`/`is*` pure; keep comments only for *why*, never *what*.
+   - Rename vague names (`data`, `res`, `handle`, `temp`) to domain nouns; enforce Command–Query Separation (keep `get*`/`is*` pure; throw/return typed errors rather than silent `null`/magic sentinels); keep comments only for *why*, never *what*.
 3. **Zero Scope Mixing & Dependency Inversion:** Never mix feature edits with refactoring; inject clocks, SDKs, and external I/O as explicit params or narrow ports rather than hard-wiring globals; run targeted tests before and after.
 
-## 3. Guardrails
+## 3. Measure-First Performance Optimization (`performance-optimization`)
+- **Profile Before Tuning:** Never sacrifice readability for unmeasured micro-tweaks—capture baseline `p50/p95/p99` latency or CPU/heap flamegraphs first and optimize only proven hot paths.
+- **Hot-Path Levers:** Cut unnecessary allocations, redundant JSON/schema serialization, and unbatched network/DB I/O; bound caches against memory growth.
+- **Before/After Gate:** Re-run the exact benchmark/profiler after each change to prove net gain and preserve correctness.
+
+## 4. Guardrails
 - Never leave tangled code *"because it works"*—it hides bugs and wastes future tokens.
 - Prefer explicit linear steps over dense nested ternaries or clever regexes.
 EOF
