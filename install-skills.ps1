@@ -130,7 +130,7 @@ description: >-
 ## 1. Structure, Versions & Domain Check
 Before asking the user anything on an existing repo:
 1. **Lookup Code & Versions First:** Check tree, manifests/lockfiles, paths, `GLOSSARY.md`/`GLOSSARY-MAP.md`, `SPEC.md`, and `docs/adr/`—never ask what code answers; escalate **decisions** only.
-2. **Source-Driven Docs:** Verify detected framework/library APIs against official docs/changelogs/MDN and cite sources—never rely on stale memory.
+2. **Source-Driven Docs:** Verify detected framework/library APIs against official docs/changelogs/MDN (plus `modern-web-guidance` plugin for frontend web platform features) and cite sources—never rely on stale memory.
 3. **Active Domain Modeling:** Challenge ambiguous terms (*Customer vs. User?*) and maintain `GLOSSARY.md` (`Terms + _Avoid_` synonyms, lazily created). For multi-capability requests, agree an acyclic `Capability Map (Module | Responsibility | Depends on)` first.
 
 ## 2. Design-Tree Grilling (One Round at a Time)
@@ -341,7 +341,7 @@ Define tokens in `:root` and `[data-theme="dark"]` / `prefers-color-scheme: dark
 
 ## 3. WCAG, Dynamic A11y & Mobile Audit
 Report as `File:Line | Issue | Fix`:
-- **Contrast & Dynamic A11y:** `>= 4.5:1` body (`>= 3:1` large/icons) in Light + Dark; `--accent-primary` `:focus-visible`; semantic landmarks (`<main>`, `<nav>`, `<dialog>`); `aria-label` on icon buttons; `aria-live="polite"` on async toasts/status; focus-trap, `Escape` close, and focus-restore on dialogs/drawers.
+- **Contrast & Dynamic A11y:** `>= 4.5:1` body (`>= 3:1` large/icons) in Light + Dark; `--accent-primary` `:focus-visible`; semantic landmarks (`<main>`, `<nav>`, `<dialog>`); query `modern-web-guidance` plugin (when active) for native HTML/CSS Baseline APIs; `aria-label` on icon buttons; `aria-live="polite"` on async toasts/status; focus-trap, `Escape` close, and focus-restore on dialogs/drawers.
 - **Mobile Readiness:** Verify [`apple-mobile-responsive`](../apple-mobile-responsive/SKILL.md) (`100dvh`, safe areas, `>= 16px` inputs, `>= 44x44px` targets, zero `375/393px` overflow).
 '@ | Set-Content -Path "$SkillsRoot\ui-ux-design\ui-ux-audit-tokens\SKILL.md" -Encoding UTF8
 
@@ -365,7 +365,7 @@ Before styling screens or apps, lock one `MASTER` direction (+ optional page ove
 
 ## 2. Pro Craft & Anti-Slop Floor
 - **Icons:** Zero emojis as UI icons; one uniform-stroke SVG icon set (`>= 3:1` contrast), `aria-hidden="true"` next to labels, explicit `aria-label`/state on icon controls.
-- **Anti-Slop Bans & Browser Surfaces:** Ban decorative kickers/eyebrows, filler `01/02/03` numbers, `>1px` colored card side-accents, gradient text, decorative tag-badges (reserve badges for counts/status; render dense data as table/list rows), and nested cards unless earned. Theme `::selection`, `caret-color`, scrollbars, `text-underline-offset`, and `:focus-visible`.
+- **Anti-Slop Bans & Browser Surfaces:** Ban decorative kickers/eyebrows, filler `01/02/03` numbers, `>1px` colored card side-accents, gradient text, decorative tag-badges (reserve badges for counts/status; render dense data as table/list rows), and nested cards unless earned. Theme `::selection`, `caret-color`, scrollbars, `text-underline-offset`, and `:focus-visible`, checking `modern-web-guidance` plugin (when active) before authoring custom HTML/CSS/DOM fallbacks.
 - **Measure, Wrapping, RTL & Locale (`Intl`):** Keep prose `60–75ch` desktop (`35–60ch` mobile); wrap long IDs/URLs via `overflow-wrap: anywhere` inside `min-width: 0` flex/grid items (never `word-break: break-all` on prose); use CSS logical properties (`margin-inline`, `inset-inline`) when RTL applies; format dates, numbers, and currency via `Intl.DateTimeFormat`/`Intl.NumberFormat` with explicit timezone handling (never raw string slices or implicit host TZ).
 - **Forms, IME & OS Shortcuts:** Pair inputs with visible `<label>` and `autocomplete`; validate on blur (`aria-describedby` + concrete fix); focus linked top summary on multi-error submit; call `preventDefault()` before checking `e.isComposing || e.keyCode === 229` on `Enter`; normalize `e.metaKey || e.ctrlKey` (labeling `⌘` on Apple vs `Ctrl` on Windows/Linux); confirm unsaved modal/sheet discard.
 - **Perf, Nav & Charts:** Profile Synthetic (DevTools/Lighthouse) + RUM (`web-vitals`) before tuning; hit `LCP <= 2.5s`, `INP <= 200ms`, `CLS <= 0.1` via explicit aspect boxes, `WebP/AVIF`, virtualized `50+` lists, `1` primary CTA (`<= 5` bottom tabs), non-color chart encodings, keyboard tooltips, and accessible data tables.

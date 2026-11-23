@@ -12,7 +12,7 @@ description: >-
 ## 1. Structure, Versions & Domain Check
 Before asking the user anything on an existing repo:
 1. **Lookup Code & Versions First:** Check tree, manifests/lockfiles, paths, `GLOSSARY.md`/`GLOSSARY-MAP.md`, `SPEC.md`, and `docs/adr/`—never ask what code answers; escalate **decisions** only.
-2. **Source-Driven Docs:** Verify detected framework/library APIs against official docs/changelogs/MDN and cite sources—never rely on stale memory.
+2. **Source-Driven Docs:** Verify detected framework/library APIs against official docs/changelogs/MDN (plus `modern-web-guidance` plugin for frontend web platform features) and cite sources—never rely on stale memory.
 3. **Active Domain Modeling:** Challenge ambiguous terms (*Customer vs. User?*) and maintain `GLOSSARY.md` (`Terms + _Avoid_` synonyms, lazily created). For multi-capability requests, agree an acyclic `Capability Map (Module | Responsibility | Depends on)` first.
 
 ## 2. Design-Tree Grilling (One Round at a Time)

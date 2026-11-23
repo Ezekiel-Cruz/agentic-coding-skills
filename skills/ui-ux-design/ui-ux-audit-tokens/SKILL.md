@@ -22,5 +22,5 @@ Define tokens in `:root` and `[data-theme="dark"]` / `prefers-color-scheme: dark
 
 ## 3. WCAG, Dynamic A11y & Mobile Audit
 Report as `File:Line | Issue | Fix`:
-- **Contrast & Dynamic A11y:** `>= 4.5:1` body (`>= 3:1` large/icons) in Light + Dark; `--accent-primary` `:focus-visible`; semantic landmarks (`<main>`, `<nav>`, `<dialog>`); `aria-label` on icon buttons; `aria-live="polite"` on async toasts/status; focus-trap, `Escape` close, and focus-restore on dialogs/drawers.
+- **Contrast & Dynamic A11y:** `>= 4.5:1` body (`>= 3:1` large/icons) in Light + Dark; `--accent-primary` `:focus-visible`; semantic landmarks (`<main>`, `<nav>`, `<dialog>`); query `modern-web-guidance` plugin (when active) for native HTML/CSS Baseline APIs; `aria-label` on icon buttons; `aria-live="polite"` on async toasts/status; focus-trap, `Escape` close, and focus-restore on dialogs/drawers.
 - **Mobile Readiness:** Verify [`apple-mobile-responsive`](../apple-mobile-responsive/SKILL.md) (`100dvh`, safe areas, `>= 16px` inputs, `>= 44x44px` targets, zero `375/393px` overflow).
