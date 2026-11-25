@@ -1,6 +1,6 @@
 # Agentic Coding Skills & Token-Efficiency Rules
 
-Token-efficient engineering rules and **36 modular skills** (**8 One-Word Commands** + **28 Additional Sub-Skills**, plus `3` symlink aliases = **39 `/slash` links**, ~450–690 tokens typical) distilled from top-starred GitHub repositories.
+Token-efficient engineering rules and **37 modular skills** (**8 One-Word Commands** + **29 Additional Sub-Skills**, plus `3` symlink aliases = **40 `/slash` links**, ~450–690 tokens typical) distilled from top-starred GitHub repositories.
 
 ---
 
@@ -25,7 +25,7 @@ cd agentic-coding-skills
 ```
 
 ### Step 2: Install Globally on Your Machine
-Run once to install `~/skills/`, `~/.gemini/config/GEMINI.md`, `~/.gemini/config/skills.json`, and all 36 skills (`39` `/slash` links) into `~/.gemini/config/skills/`:
+Run once to install `~/skills/`, `~/.gemini/config/GEMINI.md`, `~/.gemini/config/skills.json`, and all 37 skills (`40` `/slash` links) into `~/.gemini/config/skills/`:
 
 - **macOS / Linux:**
   ```sh
@@ -53,7 +53,7 @@ Open any project in your AI IDE/CLI and type `/architect`, `/design`, `/backend`
 
 ---
 
-## 3. Included Skills & Slash Commands (36 Unique Skills; 39 Links)
+## 3. Included Skills & Slash Commands (37 Unique Skills; 40 Links)
 
 ### 8 One-Word Master Workflows
 | Command | Skill Suite | Short Description |
@@ -67,10 +67,11 @@ Open any project in your AI IDE/CLI and type `/architect`, `/design`, `/backend`
 | **`/git`** | [`skills/code-quality/git-sync-conflicts/`](./skills/code-quality/git-sync-conflicts/SKILL.md) | Safely pulls/fetches with dirty-worktree protection, resolves merge/rebase conflicts by reading both histories, formats Evidence/Merge-Danger PR bodies, and verifies pre-push gates. |
 | **`/ship`** | [`skills/backend-cloud/release-deploy/`](./skills/backend-cloud/release-deploy/SKILL.md) | Sets up fast-before-slow CI/CD workflows (OIDC, pinned SHAs), enforces feature flags + Expand $\rightarrow$ Deploy $\rightarrow$ Contract migration ordering, prepares staged rollouts & rollback triggers, and runs post-deploy health/log checks. |
 
-### 28 Specialized Sub-Skills (plus 3 1-word symlink aliases)
+### 29 Specialized Sub-Skills (plus 3 1-word symlink aliases)
 
 - **Architecture & Planning (`/architect`)**
   - `/codebase-audit-architecture` — Map-first discovery (98% token savings), Deletion & Seam Tests (*2+ adapters = real seam*), 4-tier dependency deepening, entry-point boundaries, and *Design It Twice* comparisons.
+  - `/codebase-grounding` — Read-only `How` (runtime flow `file:line`), `Why` (`git log`/ADR intent), `Recall` (interrupted session state recovery), and `<20`-line `Teach` capsules before editing unfamiliar code.
   - `/workflow-architecture-context` — `<60-line` data-flow/boundary anchor, phase-boundary hygiene (`Continue -> /clear -> Subagent pointers -> /compact`), throwaway spike protocol, and 3 zero-bias subagent checkpoints.
   - `/grill-and-spec` — Fact-lookup first, active `GLOSSARY.md`/`GLOSSARY-MAP.md` challenge, 1–3 prerequisite questions per round, and `<120-line` seam-first spec + qualified ADR gate.
   - `/architecture-critic` — Fresh-context adversarial critic for Tier 2/3 specs & ADRs using concrete failure scenarios across SPOFs/cascades, `10x` cliffs, one-way doors, and YAGNI cuts before task slicing.

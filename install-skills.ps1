@@ -20,6 +20,7 @@ $Folders = @(
     "$SkillsRoot\architecture-planning\task-breakdown-plan",
     "$SkillsRoot\architecture-planning\subagent-delegation",
     "$SkillsRoot\architecture-planning\architecture-critic",
+    "$SkillsRoot\architecture-planning\codebase-grounding",
     "$SkillsRoot\ui-ux-design\apple-ui",
     "$SkillsRoot\ui-ux-design\apple-mobile-responsive",
     "$SkillsRoot\ui-ux-design\apple-motion-polish",
@@ -258,6 +259,31 @@ Ban vague *"consider caching/scaling"* notes—every issue must cite a trigger, 
 - **Format:** `- **[CRITICAL | HIGH | TRADEOFF]** Component — Trigger Scenario -> Blast Radius -> Cheapest Reversible Fix`.
 - **Gate:** Resolve `CRITICAL` breaks and `One-Way Door` risks before slicing tasks in [`task-breakdown-plan`](../task-breakdown-plan/SKILL.md).
 '@ | Set-Content -Path "$SkillsRoot\architecture-planning\architecture-critic\SKILL.md" -Encoding UTF8
+
+# 2G. Architecture & Planning: codebase-grounding
+@'
+---
+name: codebase-grounding
+description: >-
+  Trace feature runtime flows (How), git/ADR history (Why), and interrupted
+  session state (Recall) read-only before editing unfamiliar or multi-day code.
+---
+
+# Codebase Grounding: How, Why, Recall & Teach (`/codebase-grounding`)
+
+*Understand runtime flow and historical intent before touching unfamiliar code, and recover paused work cleanly.*
+
+## 1. Pre-Edit Grounding (`How` & `Why` — Read-Only)
+1. **How (Runtime Flow):** Trace entry point -> types/contracts -> state/I/O transitions with exact `file:line` citations (check `graphify-out/` first if indexed; use a `research` subagent only for `10+` unfamiliar files).
+2. **Why (Historical Intent):** Run `git log -n 10 --oneline -- <path>` or `git log -S "<symbol>" -p` and check `docs/adr/` / `GLOSSARY.md` to confirm whether odd constants, retries, or guards protect active invariants before altering them.
+
+## 2. Interrupted Session Recovery (`Recall`)
+When resuming multi-day or interrupted work, reconstruct current truth before acting:
+- Inspect `git status -s`, `git log -n 5 --oneline`, active plan artifacts, and recent transcript summaries rather than guessing from stale memory.
+
+## 3. Output Format (`Teach`)
+Return a strictly `<20`-line grounded capsule: `How (file:line flow) | Why (git/ADR constraints) | Current State & Next Step`—citing only observed paths, symbols, and commits.
+'@ | Set-Content -Path "$SkillsRoot\architecture-planning\codebase-grounding\SKILL.md" -Encoding UTF8
 
 # 3A. UI/UX Design (Main): apple-ui
 @'
@@ -1009,7 +1035,7 @@ description: >-
 ## Workflow Execution Steps
 Load each sub-skill only when its phase applies:
 
-1. **Audit Structure ([`codebase-audit-architecture`](./codebase-audit-architecture/SKILL.md)):** Check `graphify-out/graph.json` or inspect top directory levels, manifests, and recent git churn before reading source (`research` subagent for `10+` unfamiliar files). Evaluate module depth, Deletion/Seam tests (*2+ adapters = real seam*), entry-point boundaries, and *Design It Twice*; output `<20-line` Mermaid C4 diagram + Top 3–5 bottlenecks.
+1. **Audit Structure & Grounding ([`codebase-audit-architecture`](./codebase-audit-architecture/SKILL.md) & [`codebase-grounding`](./codebase-grounding/SKILL.md)):** Check `graphify-out/graph.json` or inspect top directory levels, manifests, and recent git churn before reading source (`research` subagent for `10+` unfamiliar files). For feature-level `How/Why` tracing or resuming interrupted work, run `codebase-grounding` first. Evaluate module depth, Deletion/Seam tests (*2+ adapters = real seam*), entry-point boundaries, and *Design It Twice*; output `<20-line` Mermaid C4 diagram + Top 3–5 bottlenecks.
 2. **Anchor Context & Checkpoints ([`workflow-architecture-context`](./workflow-architecture-context/SKILL.md)):** Keep a `<60-line` 3-block anchor (*Data Flow | Codemap & Boundaries | Slice Ledger*), handle phase transitions top-down (`Continue -> /clear -> Subagent pointers -> /compact`), isolate uncertainty in throwaway spikes, and gate Tier 2/3 verification via fresh-context subagents.
 3. **Grill & Lock Seam Spec ([`grill-and-spec`](./grill-and-spec/SKILL.md)):** Look up repo versions, `GLOSSARY.md`, and `docs/adr/` first; ask `1–3` prerequisite questions per round until confidence `>=95%`; output a `<120-line` seam-first spec (`Goal | Domain | Boundaries/YAGNI | TDD Seams | Qualified ADR`).
 4. **Critique Tier 2/3 Design ([`architecture-critic`](./architecture-critic/SKILL.md)):** Before slicing non-trivial specs/ADRs, spawn a fresh-context `research` critic (*"Attack; do NOT validate"*) across SPOFs/cascades, `10x` cliffs, security/one-way doors, and YAGNI over-engineering (skip Tier 1 `<3` files).
@@ -1107,7 +1133,7 @@ Execute matching steps when authoring, refactoring, reviewing, or pushing code:
 4. **Safe Git, Commits & PRs ([`git` / `/git`](./git-sync-conflicts/SKILL.md) & [`git-commit-message`](./git-commit-message/SKILL.md)):** Inspect `git status` before pulling, synthesize merge conflicts from both histories, split commits atomically with `Why/What/Impact` bodies, verify pre-push gates + commit manifests, never force-push `main`/`dev`, and include `Summary | Evidence | Merge Danger` in PRs.
 '@ | Set-Content -Path "$SkillsRoot\code-quality\SKILL.md" -Encoding UTF8
 
-# 9. Register in global ~/.gemini/config/skills.json & link all 36 unique skills (8 One-Word + 28 Sub-Skills; 39 /slash links)
+# 9. Register in global ~/.gemini/config/skills.json & link all 37 unique skills (8 One-Word + 29 Sub-Skills; 40 /slash links)
 @'
 {
   "entries": [
@@ -1145,6 +1171,7 @@ $SkillList = @(
     "$SkillsRoot\architecture-planning\task-breakdown-plan",
     "$SkillsRoot\architecture-planning\subagent-delegation",
     "$SkillsRoot\architecture-planning\architecture-critic",
+    "$SkillsRoot\architecture-planning\codebase-grounding",
     "$SkillsRoot\ui-ux-design\apple-ui",
     "$SkillsRoot\ui-ux-design\apple-mobile-responsive",
     "$SkillsRoot\ui-ux-design\apple-motion-polish",
@@ -1188,10 +1215,10 @@ if ($ProjectPath -ne "" -and (Test-Path $ProjectPath)) {
     foreach ($SkillPath in $SkillList) {
         Copy-Item -Path $SkillPath -Destination $TargetAgentsSkills -Recurse -Force
     }
-    Write-Host "==> Installed all 39 /slash links into workspace: $TargetAgentsSkills" -ForegroundColor Cyan
+    Write-Host "==> Installed all 40 /slash links into workspace: $TargetAgentsSkills" -ForegroundColor Cyan
 }
 
-Write-Host "==> Done! Installed 36 unique skills (8 One-Word Commands + 28 Additional Sub-Skills; 39 /slash links) to:" -ForegroundColor Green
+Write-Host "==> Done! Installed 37 unique skills (8 One-Word Commands + 29 Additional Sub-Skills; 40 /slash links) to:" -ForegroundColor Green
 Write-Host "    Skills Root : $SkillsRoot"
 Write-Host "    Global Rules: $ConfigRoot\GEMINI.md"
 Write-Host "    Global Map  : $ConfigRoot\skills.json"
