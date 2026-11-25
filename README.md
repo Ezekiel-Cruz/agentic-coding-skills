@@ -1,6 +1,6 @@
 # Agentic Coding Skills & Token-Efficiency Rules
 
-Token-efficient engineering rules and **37 modular skills** (**8 One-Word Commands** + **29 Additional Sub-Skills**, plus `3` symlink aliases = **40 `/slash` links**, ~450–690 tokens typical) distilled from top-starred GitHub repositories.
+Token-efficient engineering rules and **38 modular skills** (**8 One-Word Commands** + **30 Additional Sub-Skills**, plus `3` symlink aliases = **41 `/slash` links**, ~450–690 tokens typical) distilled from top-starred GitHub repositories.
 
 ---
 
@@ -25,7 +25,7 @@ cd agentic-coding-skills
 ```
 
 ### Step 2: Install Globally on Your Machine
-Run once to install `~/skills/`, `~/.gemini/config/GEMINI.md`, `~/.gemini/config/skills.json`, and all 37 skills (`40` `/slash` links) into `~/.gemini/config/skills/`:
+Run once to install `~/skills/`, `~/.gemini/config/GEMINI.md`, `~/.gemini/config/skills.json`, and all 38 skills (`41` `/slash` links) into `~/.gemini/config/skills/`:
 
 - **macOS / Linux:**
   ```sh
@@ -53,7 +53,7 @@ Open any project in your AI IDE/CLI and type `/architect`, `/design`, `/backend`
 
 ---
 
-## 3. Included Skills & Slash Commands (37 Unique Skills; 40 Links)
+## 3. Included Skills & Slash Commands (38 Unique Skills; 41 Links)
 
 ### 8 One-Word Master Workflows
 | Command | Skill Suite | Short Description |
@@ -67,7 +67,7 @@ Open any project in your AI IDE/CLI and type `/architect`, `/design`, `/backend`
 | **`/git`** | [`skills/code-quality/git-sync-conflicts/`](./skills/code-quality/git-sync-conflicts/SKILL.md) | Safely pulls/fetches with dirty-worktree protection, resolves merge/rebase conflicts by reading both histories, formats Evidence/Merge-Danger PR bodies, and verifies pre-push gates. |
 | **`/ship`** | [`skills/backend-cloud/release-deploy/`](./skills/backend-cloud/release-deploy/SKILL.md) | Sets up fast-before-slow CI/CD workflows (OIDC, pinned SHAs), enforces feature flags + Expand $\rightarrow$ Deploy $\rightarrow$ Contract migration ordering, prepares staged rollouts & rollback triggers, and runs post-deploy health/log checks. |
 
-### 29 Specialized Sub-Skills (plus 3 1-word symlink aliases)
+### 30 Specialized Sub-Skills (plus 3 1-word symlink aliases)
 
 - **Architecture & Planning (`/architect`)**
   - `/codebase-audit-architecture` — Map-first discovery (98% token savings), Deletion & Seam Tests (*2+ adapters = real seam*), 4-tier dependency deepening, entry-point boundaries, and *Design It Twice* comparisons.
@@ -103,6 +103,7 @@ Open any project in your AI IDE/CLI and type `/architect`, `/design`, `/backend`
 - **Code Quality & Git (`/quality` & `/git`)**
   - `/ponytail` — Karpathy's 4 Laws, Ponytail v5 (`lite|full|ultra`), house-component-over-native ladder, complete caller/test scope, `shortcut:` debt ledger (`git grep`), and lean bloat audit.
   - `/code-simplify` — Replaces O(n²) loops with `Map`/`Set`, enforces `Readonly<T>`, checks Chesterton's Fence (`git log -S`), splits only by job (never line count), and keeps Cognitive Complexity <= 15.
+  - `/no-comments` — Diff-scoped pruning of AI narrator comments and commented-out dead code while preserving public docstrings, `shortcut:` debt markers, and proven *why* constraint invariants.
   - `/code-review-standards` — Two-axis review (`Spec` vs `Standards`), load-calibrated concrete checks (no vague worries), Fowler code smell baseline, mechanical-check promotion, and zero-sycophancy handling.
   - `/git-sync-conflicts` *(alias for `/git`)* — Same Git sync, history-first conflict resolution, pre-push gate, and Evidence/Merge-Danger PR summary skill.
   - `/git-commit-message` — Atomic dirty-worktree splitting, repo-matched Conventional Commits (`<= 72`-char subject + Why/What/Impact body + trailers), honest verification claims, pre-push commit manifest, and Keep-a-Changelog tracking.

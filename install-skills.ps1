@@ -46,6 +46,7 @@ $Folders = @(
     "$SkillsRoot\code-quality\code-simplify",
     "$SkillsRoot\code-quality\git-sync-conflicts",
     "$SkillsRoot\code-quality\git-commit-message",
+    "$SkillsRoot\code-quality\no-comments",
     "$ConfigSkills"
 )
 
@@ -961,6 +962,29 @@ description: >-
 - Prefer explicit linear steps over dense nested ternaries or clever regexes.
 '@ | Set-Content -Path "$SkillsRoot\code-quality\code-simplify\SKILL.md" -Encoding UTF8
 
+# 6F. Code Quality: no-comments
+@'
+---
+name: no-comments
+description: >-
+  Strip AI narrator comments, commented-out dead code, and redundant chatter in
+  diffs (/no-comments) while preserving docstrings, constraint invariants, and shortcut: ledgers.
+---
+
+# Comment Hygiene & Anti-Slop Pruning (`/no-comments`)
+
+*Delete what code already says cleanly; keep only proven constraint invariants, public docstrings, and `shortcut:` ledgers.*
+
+## 1. Scope & Safety Boundaries
+- **Diff Mode Default:** Audit only changed files (`git diff` / named targets)—**never** delete unrelated existing comments or docstrings outside scope unless explicitly asked.
+- **Tier 1 Inline:** Scan `<10` files directly; spawn a read-only `research` subagent only for `10+`-file repo sweeps.
+
+## 2. Delete vs. Replace vs. Preserve
+1. **Delete Immediately:** Commented-out dead code (`git` owns history), obvious line narration (`// increment count`), section dividers, and changelog chatter (`// fixed bug X`).
+2. **Replace with Code/Types:** When a comment apologizes for confusing logic, clarify via a domain name, early return, type signature, or lint rule instead of keeping prose.
+3. **Preserve Only Proven Invariants:** Keep concise public docstrings, `shortcut: <ceiling>, <trigger>` debt markers (`ponytail`), and non-obvious *why* constraint comments (*"do not reorder: Safari quirk"*, protocol/security invariants). Verify behavior stays green after pruning.
+'@ | Set-Content -Path "$SkillsRoot\code-quality\no-comments\SKILL.md" -Encoding UTF8
+
 # 6D. Code Quality & Git: git-sync-conflicts (Callable via /git)
 @'
 ---
@@ -1128,12 +1152,12 @@ description: >-
 Execute matching steps when authoring, refactoring, reviewing, or pushing code:
 
 1. **Karpathy 4 Laws & Ponytail YAGNI ([`ponytail`](./ponytail/SKILL.md)):** Select level (`lite | full | ultra`), apply the 7-Rung Ladder (house helper beats native widget), finish every affected caller/test/fixture, mark ceilings via `shortcut: <limit>, <trigger>`, or run `ponytail` debt/9-lens repo audits ending with `Skipped | Unchecked | Risk`.
-2. **Simplification & Efficiency ([`code-simplify`](./code-simplify/SKILL.md)):** Eliminate $O(n^2)$ loops via `Map`/`Set`, prefer `Readonly` immutables, inspect `git log -S` (*Chesterton's Fence*) before removing guards, split only by distinct job, preserve moved validation, and keep complexity bounded.
+2. **Simplification, Efficiency & Comment Hygiene ([`code-simplify`](./code-simplify/SKILL.md) & [`no-comments`](./no-comments/SKILL.md)):** Eliminate $O(n^2)$ loops via `Map`/`Set`, prefer `Readonly` immutables, inspect `git log -S` (*Chesterton's Fence*) before removing guards, split only by distinct job, strip AI narrator/dead commented-out code in scope while preserving public docstrings, `shortcut:` ledgers & constraint *why* comments, and keep complexity bounded.
 3. **2-Axis Review & Anti-Sycophancy ([`code-review-standards`](./code-review-standards/SKILL.md)):** Audit `## Spec` independently of `## Standards` (Correctness -> Security -> Scale -> Fowler Smells), require concrete failing cases, catch bar-lowering diff cheats, format as `[CRITICAL | REQUIRED | OPTIONAL]`, and verify comments before agreeing.
 4. **Safe Git, Commits & PRs ([`git` / `/git`](./git-sync-conflicts/SKILL.md) & [`git-commit-message`](./git-commit-message/SKILL.md)):** Inspect `git status` before pulling, synthesize merge conflicts from both histories, split commits atomically with `Why/What/Impact` bodies, verify pre-push gates + commit manifests, never force-push `main`/`dev`, and include `Summary | Evidence | Merge Danger` in PRs.
 '@ | Set-Content -Path "$SkillsRoot\code-quality\SKILL.md" -Encoding UTF8
 
-# 9. Register in global ~/.gemini/config/skills.json & link all 37 unique skills (8 One-Word + 29 Sub-Skills; 40 /slash links)
+# 9. Register in global ~/.gemini/config/skills.json & link all 38 unique skills (8 One-Word + 30 Sub-Skills; 41 /slash links)
 @'
 {
   "entries": [
@@ -1196,7 +1220,8 @@ $SkillList = @(
     "$SkillsRoot\code-quality\code-review-standards",
     "$SkillsRoot\code-quality\code-simplify",
     "$SkillsRoot\code-quality\git-sync-conflicts",
-    "$SkillsRoot\code-quality\git-commit-message"
+    "$SkillsRoot\code-quality\git-commit-message",
+    "$SkillsRoot\code-quality\no-comments"
 )
 
 foreach ($SkillPath in $SkillList) {
@@ -1215,10 +1240,10 @@ if ($ProjectPath -ne "" -and (Test-Path $ProjectPath)) {
     foreach ($SkillPath in $SkillList) {
         Copy-Item -Path $SkillPath -Destination $TargetAgentsSkills -Recurse -Force
     }
-    Write-Host "==> Installed all 40 /slash links into workspace: $TargetAgentsSkills" -ForegroundColor Cyan
+    Write-Host "==> Installed all 41 /slash links into workspace: $TargetAgentsSkills" -ForegroundColor Cyan
 }
 
-Write-Host "==> Done! Installed 37 unique skills (8 One-Word Commands + 29 Additional Sub-Skills; 40 /slash links) to:" -ForegroundColor Green
+Write-Host "==> Done! Installed 38 unique skills (8 One-Word Commands + 30 Additional Sub-Skills; 41 /slash links) to:" -ForegroundColor Green
 Write-Host "    Skills Root : $SkillsRoot"
 Write-Host "    Global Rules: $ConfigRoot\GEMINI.md"
 Write-Host "    Global Map  : $ConfigRoot\skills.json"
