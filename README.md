@@ -1,6 +1,6 @@
 # Agentic Coding Skills & Token-Efficiency Rules
 
-Token-efficient engineering rules and **35 modular skills** (**8 One-Word Commands** + **27 Additional Sub-Skills**, plus `3` symlink aliases = **38 `/slash` links**, ~450–690 tokens typical) distilled from top-starred GitHub repositories.
+Token-efficient engineering rules and **36 modular skills** (**8 One-Word Commands** + **28 Additional Sub-Skills**, plus `3` symlink aliases = **39 `/slash` links**, ~450–690 tokens typical) distilled from top-starred GitHub repositories.
 
 ---
 
@@ -25,7 +25,7 @@ cd agentic-coding-skills
 ```
 
 ### Step 2: Install Globally on Your Machine
-Run once to install `~/skills/`, `~/.gemini/config/GEMINI.md`, `~/.gemini/config/skills.json`, and all 35 skills (`38` `/slash` links) into `~/.gemini/config/skills/`:
+Run once to install `~/skills/`, `~/.gemini/config/GEMINI.md`, `~/.gemini/config/skills.json`, and all 36 skills (`39` `/slash` links) into `~/.gemini/config/skills/`:
 
 - **macOS / Linux:**
   ```sh
@@ -53,12 +53,12 @@ Open any project in your AI IDE/CLI and type `/architect`, `/design`, `/backend`
 
 ---
 
-## 3. Included Skills & Slash Commands (35 Unique Skills; 38 Links)
+## 3. Included Skills & Slash Commands (36 Unique Skills; 39 Links)
 
 ### 8 One-Word Master Workflows
 | Command | Skill Suite | Short Description |
 | :--- | :--- | :--- |
-| **`/architect`** | [`skills/architecture-planning/`](./skills/architecture-planning/SKILL.md) | Audits codebase structure (Deep vs. Shallow, Design It Twice), anchors phase/spike context & subagent checkpoints, runs active domain modeling + seam specs, plans tracer-bullet/expand-contract tasks, and delegates large parallel gather/slice workers to synthesize at the Head AI. |
+| **`/architect`** | [`skills/architecture-planning/`](./skills/architecture-planning/SKILL.md) | Audits codebase structure (Deep vs. Shallow, Design It Twice), anchors phase/spike context & subagent checkpoints, runs active domain modeling + seam specs, red-teams Tier 2/3 specs via adversarial design review, plans tracer-bullet/expand-contract tasks, and delegates large parallel gather/slice workers to synthesize at the Head AI. |
 | **`/design`** | [`skills/ui-ux-design/`](./skills/ui-ux-design/SKILL.md) | Designs and audits Apple-grade UIs combining UI/UX Pro Max craft & live review, 2-layer CSS tokens, Cupertino HIG & Liquid Glass, iOS mobile safe areas/bottom sheets, and spring motion. |
 | **`/backend`** | [`skills/backend-cloud/`](./skills/backend-cloud/SKILL.md) | Builds and audits server features across layered APIs (`Handler -> Service -> Repo`), PostgreSQL/Alembic tuning, outbox workers/caching, BOLA/webhook security, and hardened multi-stage Docker/Compose setups. |
 | **`/qa`** | [`skills/qa-debugging/`](./skills/qa-debugging/SKILL.md) | Enforces `<5s` red-capable repro loops + `<REDACTED>` secrets, vertical seam TDD (zero mocking/tautology), property/contract/a11y/Playwright E2E tests, `<60s` smoke & `k6` load SLOs, dependency & security audits, pre-commit/SonarQube gates, and unbiased QA verification. |
@@ -67,12 +67,13 @@ Open any project in your AI IDE/CLI and type `/architect`, `/design`, `/backend`
 | **`/git`** | [`skills/code-quality/git-sync-conflicts/`](./skills/code-quality/git-sync-conflicts/SKILL.md) | Safely pulls/fetches with dirty-worktree protection, resolves merge/rebase conflicts by reading both histories, formats Evidence/Merge-Danger PR bodies, and verifies pre-push gates. |
 | **`/ship`** | [`skills/backend-cloud/release-deploy/`](./skills/backend-cloud/release-deploy/SKILL.md) | Sets up fast-before-slow CI/CD workflows (OIDC, pinned SHAs), enforces feature flags + Expand $\rightarrow$ Deploy $\rightarrow$ Contract migration ordering, prepares staged rollouts & rollback triggers, and runs post-deploy health/log checks. |
 
-### 27 Specialized Sub-Skills (plus 3 1-word symlink aliases)
+### 28 Specialized Sub-Skills (plus 3 1-word symlink aliases)
 
 - **Architecture & Planning (`/architect`)**
   - `/codebase-audit-architecture` — Map-first discovery (98% token savings), Deletion & Seam Tests (*2+ adapters = real seam*), 4-tier dependency deepening, entry-point boundaries, and *Design It Twice* comparisons.
   - `/workflow-architecture-context` — `<60-line` data-flow/boundary anchor, phase-boundary hygiene (`Continue -> /clear -> Subagent pointers -> /compact`), throwaway spike protocol, and 3 zero-bias subagent checkpoints.
   - `/grill-and-spec` — Fact-lookup first, active `GLOSSARY.md`/`GLOSSARY-MAP.md` challenge, 1–3 prerequisite questions per round, and `<120-line` seam-first spec + qualified ADR gate.
+  - `/architecture-critic` — Fresh-context adversarial critic for Tier 2/3 specs & ADRs using concrete failure scenarios across SPOFs/cascades, `10x` cliffs, one-way doors, and YAGNI cuts before task slicing.
   - `/task-breakdown-plan` — 3-tier task sizing (`<3` files inline, `3–7` vertical tracer-bullet slices or *Expand–Contract* for wide refactors, `8+` dedicated plan) with verification per slice.
   - `/subagent-delegation` — Dispatches parallel read-only `research` gatherers or write-isolated `self` small-task workers on Tier 2/3 tasks (or routes `run_workflow` / `/teamwork`), keeping `<=25`-line synthesis & final checks with the Head AI.
 - **UI/UX Design (`/design`)**

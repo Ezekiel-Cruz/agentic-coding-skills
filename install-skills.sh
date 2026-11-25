@@ -13,6 +13,7 @@ mkdir -p \
   "$SKILLS_ROOT/architecture-planning/grill-and-spec" \
   "$SKILLS_ROOT/architecture-planning/task-breakdown-plan" \
   "$SKILLS_ROOT/architecture-planning/subagent-delegation" \
+  "$SKILLS_ROOT/architecture-planning/architecture-critic" \
   "$SKILLS_ROOT/ui-ux-design/apple-ui" \
   "$SKILLS_ROOT/ui-ux-design/apple-mobile-responsive" \
   "$SKILLS_ROOT/ui-ux-design/apple-motion-polish" \
@@ -218,6 +219,36 @@ The Head Planner passes **file/symbol pointers** (seeding with `graphify-out/GRA
 ## 3. Worker Execution & Head-AI Synthesis
 1. **Worker Bounds:** Complete only the assigned slice/query; if shared contracts or missing requirements block progress, emit `BLOCKED` back to the Head AI instead of modifying unowned files.
 2. **Head-AI Merge & Verify:** Head AI reconciles worker packets/branches, deletes disposable raw dumps from reasoning, runs the integrated verification command, and gates completion via [`workflow-architecture-context`](../workflow-architecture-context/SKILL.md) Checkpoint B / [`/qa`](../../qa-debugging/SKILL.md).
+EOF
+
+# 2F. Architecture & Planning: architecture-critic
+cat << 'EOF' > "$SKILLS_ROOT/architecture-planning/architecture-critic/SKILL.md"
+---
+name: architecture-critic
+description: >-
+  Red-team Tier 2/3 architecture specs, ADRs, and system designs (/architecture-critic)
+  in a fresh subagent context using Pre-Mortem failure scenarios and ATAM trade-offs.
+---
+
+# Adversarial Architecture Critic (`/architecture-critic`)
+
+*Attack designs in a fresh context before coding, require concrete failure scenarios, and guard one-way doors.*
+
+**Tier 1 Skip:** Never run on `<3`-file or trivial changes; trigger only on Tier 2/3 specs, ADRs, or new subsystem designs.
+
+## 1. Fresh-Context Adversarial Setup
+Spawn a fresh `research` subagent passing **only** the Spec, ADR, or C4 diagram + non-functional constraints—stripped of author justifications—with: *"Attack this design; find failure modes, do NOT validate."*
+
+## 2. Four Critique Lenses (Concrete Scenario Required)
+Ban vague *"consider caching/scaling"* notes—every issue must cite a trigger, blast radius, and fix:
+1. **SPOFs & Cascade Failures:** Downstream timeouts/retries, missing backpressure or idempotency, partial DB/outbox failure, and race conditions.
+2. **Scale & Cost Cliffs:** `10x` load spikes, hot partitions, N+1 bottlenecks, unbounded queues/memory, and lock contention.
+3. **Security & One-Way Doors:** Tenant/BOLA isolation, unversioned public contracts, hard-to-reverse schemas, and vendor lock-in without rollback.
+4. **YAGNI Over-Engineering:** Speculative abstractions, premature distributed queues/services, or layers removable before coding.
+
+## 3. Verdict & Output Format
+- **Format:** `- **[CRITICAL | HIGH | TRADEOFF]** Component — Trigger Scenario -> Blast Radius -> Cheapest Reversible Fix`.
+- **Gate:** Resolve `CRITICAL` breaks and `One-Way Door` risks before slicing tasks in [`task-breakdown-plan`](../task-breakdown-plan/SKILL.md).
 EOF
 
 # 3A. UI/UX Design (Main): apple-ui
@@ -973,8 +1004,9 @@ Load each sub-skill only when its phase applies:
 1. **Audit Structure ([`codebase-audit-architecture`](./codebase-audit-architecture/SKILL.md)):** Check `graphify-out/graph.json` or inspect top directory levels, manifests, and recent git churn before reading source (`research` subagent for `10+` unfamiliar files). Evaluate module depth, Deletion/Seam tests (*2+ adapters = real seam*), entry-point boundaries, and *Design It Twice*; output `<20-line` Mermaid C4 diagram + Top 3–5 bottlenecks.
 2. **Anchor Context & Checkpoints ([`workflow-architecture-context`](./workflow-architecture-context/SKILL.md)):** Keep a `<60-line` 3-block anchor (*Data Flow | Codemap & Boundaries | Slice Ledger*), handle phase transitions top-down (`Continue -> /clear -> Subagent pointers -> /compact`), isolate uncertainty in throwaway spikes, and gate Tier 2/3 verification via fresh-context subagents.
 3. **Grill & Lock Seam Spec ([`grill-and-spec`](./grill-and-spec/SKILL.md)):** Look up repo versions, `GLOSSARY.md`, and `docs/adr/` first; ask `1–3` prerequisite questions per round until confidence `>=95%`; output a `<120-line` seam-first spec (`Goal | Domain | Boundaries/YAGNI | TDD Seams | Qualified ADR`).
-4. **Proportional Task Breakdown ([`task-breakdown-plan`](./task-breakdown-plan/SKILL.md)):** Tier 1 (`<3` files): 3 inline bullets & execute; Tier 2 (`3–7` files): inline file map + vertical tracer-bullet slices (or Expand–Contract for wide refactors) + QA subagent; Tier 3 (`8+` files): plan artifact + user sign-off + per-slice verification commands.
-5. **Parallel Gather & Slice Delegation ([`subagent-delegation`](./subagent-delegation/SKILL.md)):** When Tier 2/3 work exceeds one context cleanly (`10+` discovery files or `2+` disjoint slices), dispatch read-only `research` gatherers or write-isolated `self` workers and synthesize `<=25`-line packets back at the Head AI (skip on Tier 1).
+4. **Critique Tier 2/3 Design ([`architecture-critic`](./architecture-critic/SKILL.md)):** Before slicing non-trivial specs/ADRs, spawn a fresh-context `research` critic (*"Attack; do NOT validate"*) across SPOFs/cascades, `10x` cliffs, security/one-way doors, and YAGNI over-engineering (skip Tier 1 `<3` files).
+5. **Proportional Task Breakdown ([`task-breakdown-plan`](./task-breakdown-plan/SKILL.md)):** Tier 1 (`<3` files): 3 inline bullets & execute; Tier 2 (`3–7` files): inline file map + vertical tracer-bullet slices (or Expand–Contract for wide refactors) + QA subagent; Tier 3 (`8+` files): plan artifact + user sign-off + per-slice verification commands.
+6. **Parallel Gather & Slice Delegation ([`subagent-delegation`](./subagent-delegation/SKILL.md)):** When Tier 2/3 work exceeds one context cleanly (`10+` discovery files or `2+` disjoint slices), dispatch read-only `research` gatherers or write-isolated `self` workers and synthesize `<=25`-line packets back at the Head AI (skip on Tier 1).
 EOF
 
 cat << 'EOF' > "$SKILLS_ROOT/ui-ux-design/SKILL.md"
@@ -1075,7 +1107,7 @@ if [ -d "$SCRIPT_DIR/skills" ] && [ "$SCRIPT_DIR/skills" != "$SKILLS_ROOT" ]; th
   done
 fi
 
-# 9. Register in global ~/.gemini/config/skills.json & link all 35 unique skills (8 One-Word + 27 Sub-Skills; 38 /slash links)
+# 9. Register in global ~/.gemini/config/skills.json & link all 36 unique skills (8 One-Word + 28 Sub-Skills; 39 /slash links)
 cat << 'EOF' > "$CONFIG_ROOT/skills.json"
 {
   "entries": [
@@ -1112,6 +1144,7 @@ SUB_SKILL_PATHS="
   architecture-planning/grill-and-spec
   architecture-planning/task-breakdown-plan
   architecture-planning/subagent-delegation
+  architecture-planning/architecture-critic
   ui-ux-design/apple-ui
   ui-ux-design/apple-mobile-responsive
   ui-ux-design/apple-motion-polish
@@ -1144,7 +1177,7 @@ for rel_path in $SUB_SKILL_PATHS; do
   ln -sfn "$SKILLS_ROOT/$rel_path" "$CONFIG_ROOT/skills/$skill_name"
 done
 
-# Optional: If a target project workspace path is passed ($1), also link all 38 /slash links into <project>/.agents/skills/
+# Optional: If a target project workspace path is passed ($1), also link all 39 /slash links into <project>/.agents/skills/
 if [ -n "${1:-}" ] && [ -d "$1" ]; then
   TARGET_WS="$(cd "$1" && pwd)"
   mkdir -p "$TARGET_WS/.agents/skills"
@@ -1166,10 +1199,10 @@ if [ -n "${1:-}" ] && [ -d "$1" ]; then
     skill_name="$(basename "$rel_path")"
     ln -sfn "$SKILLS_ROOT/$rel_path" "$TARGET_WS/.agents/skills/$skill_name"
   done
-  echo "==> Linked all 38 /slash links into workspace: $TARGET_WS/.agents/skills/"
+  echo "==> Linked all 39 /slash links into workspace: $TARGET_WS/.agents/skills/"
 fi
 
-echo "==> Done! Installed 35 unique skills (8 One-Word Commands + 27 Additional Sub-Skills; 38 /slash links) to:"
+echo "==> Done! Installed 36 unique skills (8 One-Word Commands + 28 Additional Sub-Skills; 39 /slash links) to:"
 echo "    Skills Root : $SKILLS_ROOT"
 echo "    Global Rules: $CONFIG_ROOT/GEMINI.md"
 echo "    Global Map  : $CONFIG_ROOT/skills.json"
