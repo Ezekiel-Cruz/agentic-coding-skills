@@ -1,6 +1,6 @@
 # Agentic Coding Skills & Token-Efficiency Rules
 
-Token-efficient engineering rules and **40 modular skills** (**9 One-Word Commands** + **31 Additional Sub-Skills**, plus `3` symlink aliases = **43 `/slash` links**, ~450–690 tokens typical) distilled from top-starred GitHub repositories.
+Token-efficient engineering rules and **40 modular skills** (**10 One-Word Commands** + **30 Additional Sub-Skills**, plus `4` symlink aliases = **44 `/slash` links**, ~450–690 tokens typical) distilled from top-starred GitHub repositories.
 
 ---
 
@@ -25,7 +25,7 @@ cd agentic-coding-skills
 ```
 
 ### Step 2: Install Globally on Your Machine
-Run once to install `~/skills/`, `~/.gemini/config/GEMINI.md`, `~/.gemini/config/skills.json`, and all 40 skills (`43` `/slash` links) into `~/.gemini/config/skills/`:
+Run once to install `~/skills/`, `~/.gemini/config/GEMINI.md`, `~/.gemini/config/skills.json`, and all 40 skills (`44` `/slash` links) into `~/.gemini/config/skills/`:
 
 - **macOS / Linux:**
   ```sh
@@ -49,13 +49,13 @@ Pass any project path to also populate `<repo>/.agents/skills/` for project-scop
   ```
 
 ### Step 4: Verify Installation
-Open any project in your AI IDE/CLI and type `/architect`, `/design`, `/backend`, `/qa`, `/security`, `/quality`, `/git`, `/ship`, or `/audit` (or check `ls ~/.gemini/config/skills`).
+Open any project in your AI IDE/CLI and type `/architect`, `/design`, `/backend`, `/qa`, `/security`, `/quality`, `/git`, `/ship`, `/audit`, or `/debug` (or check `ls ~/.gemini/config/skills`).
 
 ---
 
-## 3. Included Skills & Slash Commands (40 Unique Skills; 43 Links)
+## 3. Included Skills & Slash Commands (40 Unique Skills; 44 Links)
 
-### 9 One-Word Master Workflows
+### 10 One-Word Master Workflows
 | Command | Skill Suite | Short Description |
 | :--- | :--- | :--- |
 | **`/architect`** | [`skills/architecture-planning/`](./skills/architecture-planning/SKILL.md) | Audits codebase structure (Deep vs. Shallow, Design It Twice), anchors phase/spike context & subagent checkpoints, runs active domain modeling + seam specs, red-teams Tier 2/3 specs via adversarial design review, plans tracer-bullet/expand-contract tasks, and delegates large parallel gather/slice workers to synthesize at the Head AI. |
@@ -67,8 +67,9 @@ Open any project in your AI IDE/CLI and type `/architect`, `/design`, `/backend`
 | **`/git`** | [`skills/code-quality/git-sync-conflicts/`](./skills/code-quality/git-sync-conflicts/SKILL.md) | Safely pulls/fetches with dirty-worktree protection, resolves merge/rebase conflicts by reading both histories, formats Evidence/Merge-Danger PR bodies, and verifies pre-push gates. |
 | **`/ship`** | [`skills/backend-cloud/release-deploy/`](./skills/backend-cloud/release-deploy/SKILL.md) | Sets up fast-before-slow CI/CD workflows (OIDC, pinned SHAs), enforces feature flags + Expand $\rightarrow$ Deploy $\rightarrow$ Contract migration ordering, prepares staged rollouts & rollback triggers, and runs post-deploy health/log checks. |
 | **`/audit`** | [`skills/qa-debugging/audit/`](./skills/qa-debugging/audit/SKILL.md) | Runs evidence-backed full-repo & production-readiness audits routing across existing specialists + checking observability, durability/recovery, DX, `file:line` integrity, and `Go \| Conditional Go \| No-Go` scorecards. |
+| **`/debug`** | [`skills/qa-debugging/systematic-debugging/`](./skills/qa-debugging/systematic-debugging/SKILL.md) | Enforces pre-restart evidence capture, backward root-cause tracing, `<5s` repro loops, `3–5` ranked hypotheses, Defense-in-Depth, and Rule of 3 + retry-loop stops. |
 
-### 31 Specialized Sub-Skills (plus 3 1-word symlink aliases)
+### 30 Specialized Sub-Skills (plus 4 1-word symlink aliases)
 
 - **Architecture & Planning (`/architect`)**
   - `/codebase-audit-architecture` — Map-first discovery (98% token savings), Deletion & Seam Tests (*2+ adapters = real seam*), 4-tier dependency deepening, entry-point boundaries, and *Design It Twice* comparisons.
@@ -95,7 +96,7 @@ Open any project in your AI IDE/CLI and type `/architect`, `/design`, `/backend`
 - **QA & Debugging (`/qa`)**
   - `/precommit-sonarqube-gate` — Python (`ruff`, `uv`, `pytest >=80%`) and Next.js/TS (`eslint`, `prettier`, `tsc`, `vitest`, `build`) pre-commit/pre-push checks (`gitleaks`, `trivy`) + SonarQube Clean-As-You-Code & reachability verification.
   - `/tdd-testing-anti-patterns` — Vertical-slice TDD at pre-agreed seams, bans mocking theater, side-channel DB reads, tautological assertions & test-only prod hooks; enforces SDK boundary mocks & condition-based waiting.
-  - `/systematic-debugging` — `<5s` red-capable repro loop + flake amplification + `<REDACTED>` secrets, repro minimization, 3–5 ranked falsifiable hypotheses, Defense-in-Depth, and Rule of 3 hard stop.
+  - `/systematic-debugging` *(alias for `/debug`)* — Pre-restart evidence capture, `<5s` red repro loop + flake amplification, backward root-cause tracing, `3–5` ranked hypotheses, Defense-in-Depth, and Rule of 3 + retry-loop hard stop.
   - `/webapp-qa-testing` — Playwright reconnaissance-first E2E (`getByRole`, `@axe-core/playwright` WCAG A/AA, zero `waitForTimeout()`), OpenAPI/Pact contract & `Promise.all` race tests, property-based testing (`hypothesis`/`fast-check`), memory-safe Vitest execution, and 80-line CI failure tailing.
   - `/browser-devtools` — Live Chrome DevTools diagnostics (`ChromeDevTools/chrome-devtools-mcp` + installed `chrome-devtools-plugin` routing): snapshot-first `uid` flow, `filePath`/paginated captures, `get_css_styles`, console/network/cookie/LCP/memory triage.
   - `/load-smoke-testing` — `<60s` non-destructive smoke gates, 6 `k6` profiles (`Smoke | Average | Stress | Spike | Soak | Breakpoint`), `ramping-arrival-rate` open-model throughput, per-tag SLO thresholds, and non-prod target safety.

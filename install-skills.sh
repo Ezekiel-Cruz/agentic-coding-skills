@@ -703,10 +703,10 @@ description: >-
 
 ## 1. Tight Red-Capable Feedback Loop & Minimization
 Never guess or patch before reproducing the exact failure:
-1. **Build `<5s` Deterministic Loop:** Seam test -> `curl` -> CLI fixture diff -> headless browser -> trace replay -> `git bisect run`; amplify flakes (`100x` loop, fixed RNG seed, timing stress). If un-reproducible, request logs/env rather than guessing. **Mask secrets/tokens as `<REDACTED>`.**
-2. **Bottom-Up Trace & Minimise:** Read stack traces from innermost frame across `UI -> Router/Schema -> Service -> Repo/Migration`; strip non-essential inputs; capture perf profiler baselines before fixing slowdowns.
+1. **Build `<5s` Deterministic Loop:** Capture volatile logs/state *before* restarting or resetting; use Seam test -> `curl` -> CLI fixture diff -> headless browser -> trace replay -> `git bisect run`, and amplify flakes (`100x` loop, fixed RNG seed, timing stress). If un-reproducible, request logs/env rather than guessing. **Mask secrets/tokens as `<REDACTED>`.**
+2. **Backward Root-Cause Trace & Minimise:** Trace backward up the call chain from innermost failure to the **original invalid-data emitter** (`UI -> Router/Schema -> Service -> Repo/Migration`)—never paper over with downstream band-aid checks; strip non-essential inputs and capture profiler baselines before fixing slowdowns.
 3. **3–5 Ranked Falsifiable Hypotheses:** State *"If X, changing Y removes symptom"*, probe one variable cleanly via debugger or `[DEBUG-<id>]` logs, and write a failing seam regression test first.
-4. **Rule of 3 & Cleanup Gate:** Revert failed attempts before trying the next hypothesis; **at 3 failed fixes, STOP coding** and realign with the user. Before closing: delete `[DEBUG-...]` logs/temp harnesses, verify the regression test + **un-minimised** Phase 1 repro pass.
+4. **Rule of 3, Loop Guard & Cleanup:** Revert failed attempts before trying the next hypothesis; **at 3 failed fixes—or `2–3` identical failing tool/command retry loops—STOP**, inspect state, and pivot or realign with the user. Before closing: delete `[DEBUG-...]` logs/temp harnesses, verify the regression test + **un-minimised** Phase 1 repro pass.
 
 ## 2. Defense-in-Depth Boundary Hardening
 When bad state or unauthorized data crosses layers, fix all 3 boundaries: **(1) Entry** (UI + API Pydantic/Zod validation), **(2) Domain Service** (ownership/business invariants), and **(3) Storage** (`NOT NULL`, `UNIQUE`, `CHECK`, FK).
@@ -1213,7 +1213,7 @@ if [ -d "$SCRIPT_DIR/skills" ] && [ "$SCRIPT_DIR/skills" != "$SKILLS_ROOT" ]; th
   done
 fi
 
-# 9. Register in global ~/.gemini/config/skills.json & link all 40 unique skills (9 One-Word + 31 Sub-Skills; 43 /slash links)
+# 9. Register in global ~/.gemini/config/skills.json & link all 40 unique skills (10 One-Word + 30 Sub-Skills; 44 /slash links)
 cat << 'EOF' > "$CONFIG_ROOT/skills.json"
 {
   "entries": [
@@ -1240,6 +1240,7 @@ ln -sfn "$SKILLS_ROOT/ui-ux-design" "$CONFIG_ROOT/skills/design"
 ln -sfn "$SKILLS_ROOT/backend-cloud" "$CONFIG_ROOT/skills/backend"
 ln -sfn "$SKILLS_ROOT/qa-debugging" "$CONFIG_ROOT/skills/qa"
 ln -sfn "$SKILLS_ROOT/qa-debugging/security-audit" "$CONFIG_ROOT/skills/security"
+ln -sfn "$SKILLS_ROOT/qa-debugging/systematic-debugging" "$CONFIG_ROOT/skills/debug"
 ln -sfn "$SKILLS_ROOT/code-quality" "$CONFIG_ROOT/skills/quality"
 ln -sfn "$SKILLS_ROOT/code-quality/git-sync-conflicts" "$CONFIG_ROOT/skills/git"
 ln -sfn "$SKILLS_ROOT/backend-cloud/release-deploy" "$CONFIG_ROOT/skills/ship"
@@ -1287,7 +1288,7 @@ for rel_path in $SUB_SKILL_PATHS; do
   ln -sfn "$SKILLS_ROOT/$rel_path" "$CONFIG_ROOT/skills/$skill_name"
 done
 
-# Optional: If a target project workspace path is passed ($1), also link all 43 /slash links into <project>/.agents/skills/
+# Optional: If a target project workspace path is passed ($1), also link all 44 /slash links into <project>/.agents/skills/
 if [ -n "${1:-}" ] && [ -d "$1" ]; then
   TARGET_WS="$(cd "$1" && pwd)"
   mkdir -p "$TARGET_WS/.agents/skills"
@@ -1302,6 +1303,7 @@ if [ -n "${1:-}" ] && [ -d "$1" ]; then
   ln -sfn "$SKILLS_ROOT/backend-cloud" "$TARGET_WS/.agents/skills/backend"
   ln -sfn "$SKILLS_ROOT/qa-debugging" "$TARGET_WS/.agents/skills/qa"
   ln -sfn "$SKILLS_ROOT/qa-debugging/security-audit" "$TARGET_WS/.agents/skills/security"
+  ln -sfn "$SKILLS_ROOT/qa-debugging/systematic-debugging" "$TARGET_WS/.agents/skills/debug"
   ln -sfn "$SKILLS_ROOT/code-quality" "$TARGET_WS/.agents/skills/quality"
   ln -sfn "$SKILLS_ROOT/code-quality/git-sync-conflicts" "$TARGET_WS/.agents/skills/git"
   ln -sfn "$SKILLS_ROOT/backend-cloud/release-deploy" "$TARGET_WS/.agents/skills/ship"
@@ -1309,11 +1311,11 @@ if [ -n "${1:-}" ] && [ -d "$1" ]; then
     skill_name="$(basename "$rel_path")"
     ln -sfn "$SKILLS_ROOT/$rel_path" "$TARGET_WS/.agents/skills/$skill_name"
   done
-  echo "==> Linked all 43 /slash links into workspace: $TARGET_WS/.agents/skills/"
+  echo "==> Linked all 44 /slash links into workspace: $TARGET_WS/.agents/skills/"
 fi
 
-echo "==> Done! Installed 40 unique skills (9 One-Word Commands + 31 Additional Sub-Skills; 43 /slash links) to:"
+echo "==> Done! Installed 40 unique skills (10 One-Word Commands + 30 Additional Sub-Skills; 44 /slash links) to:"
 echo "    Skills Root : $SKILLS_ROOT"
 echo "    Global Rules: $CONFIG_ROOT/GEMINI.md"
 echo "    Global Map  : $CONFIG_ROOT/skills.json"
-echo "    1-Word Master Slash Workflows: /architect, /design, /backend, /qa, /security, /quality, /git, /ship, /audit"
+echo "    1-Word Master Slash Workflows: /architect, /design, /backend, /qa, /security, /quality, /git, /ship, /audit, /debug"
