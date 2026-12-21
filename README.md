@@ -1,6 +1,6 @@
 # Agentic Coding Skills & Token-Efficiency Rules
 
-Token-efficient engineering rules and **39 modular skills** (**8 One-Word Commands** + **31 Additional Sub-Skills**, plus `3` symlink aliases = **42 `/slash` links**, ~450–690 tokens typical) distilled from top-starred GitHub repositories.
+Token-efficient engineering rules and **40 modular skills** (**9 One-Word Commands** + **31 Additional Sub-Skills**, plus `3` symlink aliases = **43 `/slash` links**, ~450–690 tokens typical) distilled from top-starred GitHub repositories.
 
 ---
 
@@ -25,7 +25,7 @@ cd agentic-coding-skills
 ```
 
 ### Step 2: Install Globally on Your Machine
-Run once to install `~/skills/`, `~/.gemini/config/GEMINI.md`, `~/.gemini/config/skills.json`, and all 39 skills (`42` `/slash` links) into `~/.gemini/config/skills/`:
+Run once to install `~/skills/`, `~/.gemini/config/GEMINI.md`, `~/.gemini/config/skills.json`, and all 40 skills (`43` `/slash` links) into `~/.gemini/config/skills/`:
 
 - **macOS / Linux:**
   ```sh
@@ -49,13 +49,13 @@ Pass any project path to also populate `<repo>/.agents/skills/` for project-scop
   ```
 
 ### Step 4: Verify Installation
-Open any project in your AI IDE/CLI and type `/architect`, `/design`, `/backend`, `/qa`, `/security`, `/quality`, `/git`, or `/ship` (or check `ls ~/.gemini/config/skills`).
+Open any project in your AI IDE/CLI and type `/architect`, `/design`, `/backend`, `/qa`, `/security`, `/quality`, `/git`, `/ship`, or `/audit` (or check `ls ~/.gemini/config/skills`).
 
 ---
 
-## 3. Included Skills & Slash Commands (39 Unique Skills; 42 Links)
+## 3. Included Skills & Slash Commands (40 Unique Skills; 43 Links)
 
-### 8 One-Word Master Workflows
+### 9 One-Word Master Workflows
 | Command | Skill Suite | Short Description |
 | :--- | :--- | :--- |
 | **`/architect`** | [`skills/architecture-planning/`](./skills/architecture-planning/SKILL.md) | Audits codebase structure (Deep vs. Shallow, Design It Twice), anchors phase/spike context & subagent checkpoints, runs active domain modeling + seam specs, red-teams Tier 2/3 specs via adversarial design review, plans tracer-bullet/expand-contract tasks, and delegates large parallel gather/slice workers to synthesize at the Head AI. |
@@ -66,6 +66,7 @@ Open any project in your AI IDE/CLI and type `/architect`, `/design`, `/backend`
 | **`/quality`** | [`skills/code-quality/`](./skills/code-quality/SKILL.md) | Enforces Karpathy's 4 Laws & Ponytail 7-Rung YAGNI, O(n) simplification, Two-Axis `Spec` vs `Standards` review + Fowler smells, and safe Git sync/PR summaries. |
 | **`/git`** | [`skills/code-quality/git-sync-conflicts/`](./skills/code-quality/git-sync-conflicts/SKILL.md) | Safely pulls/fetches with dirty-worktree protection, resolves merge/rebase conflicts by reading both histories, formats Evidence/Merge-Danger PR bodies, and verifies pre-push gates. |
 | **`/ship`** | [`skills/backend-cloud/release-deploy/`](./skills/backend-cloud/release-deploy/SKILL.md) | Sets up fast-before-slow CI/CD workflows (OIDC, pinned SHAs), enforces feature flags + Expand $\rightarrow$ Deploy $\rightarrow$ Contract migration ordering, prepares staged rollouts & rollback triggers, and runs post-deploy health/log checks. |
+| **`/audit`** | [`skills/qa-debugging/audit/`](./skills/qa-debugging/audit/SKILL.md) | Runs evidence-backed full-repo & production-readiness audits routing across existing specialists + checking observability, durability/recovery, DX, `file:line` integrity, and `Go \| Conditional Go \| No-Go` scorecards. |
 
 ### 31 Specialized Sub-Skills (plus 3 1-word symlink aliases)
 

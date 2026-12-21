@@ -36,6 +36,7 @@ mkdir -p \
   "$SKILLS_ROOT/qa-debugging/dependency-audit" \
   "$SKILLS_ROOT/qa-debugging/pii-secret-scan" \
   "$SKILLS_ROOT/qa-debugging/security-audit" \
+  "$SKILLS_ROOT/qa-debugging/audit" \
   "$SKILLS_ROOT/code-quality/ponytail" \
   "$SKILLS_ROOT/code-quality/code-review-standards" \
   "$SKILLS_ROOT/code-quality/code-simplify" \
@@ -802,6 +803,34 @@ List untrusted inputs (HTTP, cookies, uploads, webhooks, queues, CLI, external A
 - **Format:** `- **[CRITICAL|HIGH|MEDIUM] Confirmed | Needs-Validation** path:line — Entry -> Sink (impact) -> Minimal fix`.
 EOF
 
+# 5J. QA & Debugging: audit (Callable via /audit)
+cat << 'EOF' > "$SKILLS_ROOT/qa-debugging/audit/SKILL.md"
+---
+name: audit
+description: >-
+  Run an evidence-backed codebase and production-readiness audit (/audit),
+  routing across architecture, security, PII, deps, quality, observability, recovery, and DX.
+---
+
+# Full-Repo & Production-Readiness Audit (`/audit`)
+
+*Route deep checks to existing specialists, verify ops/durability/DX readiness, and ban unverified claims.*
+
+## 1. Specialist Routing (Zero Rule Duplication)
+Default to named/changed surfaces; for full-repo or pre-launch audits, fan out read-only `research` subagents ([`subagent-delegation`](../../architecture-planning/subagent-delegation/SKILL.md)) across relevant specialists:
+1. **Structure & Bloat:** [`codebase-audit-architecture`](../../architecture-planning/codebase-audit-architecture/SKILL.md) (C4 + module depth) + [`ponytail`](../../code-quality/ponytail/SKILL.md) (`9` lenses & `shortcut:` debt).
+2. **Security, PII & Deps:** [`/security`](../security-audit/SKILL.md), [`pii-secret-scan`](../pii-secret-scan/SKILL.md), and [`dependency-audit`](../dependency-audit/SKILL.md).
+3. **Quality, Gates & UI:** [`code-review-standards`](../../code-quality/code-review-standards/SKILL.md), [`precommit-sonarqube-gate`](../precommit-sonarqube-gate/SKILL.md), and [`ui-ux-audit-tokens`](../../ui-ux-design/ui-ux-audit-tokens/SKILL.md) (if UI exists).
+
+## 2. Ops, Durability & DX Readiness Pillars
+- **Observability & Probes:** Verify structured logs (`requestId`, redacted PII), `/health` + `/ready` probes, error alerting/SLO thresholds, and explicit outbound timeouts.
+- **Durability, Recovery & DX:** Verify reversible DB migrations/backups, graceful `SIGTERM` pool drain, rate limits/idempotency, and runnable README + `.env.example` + CI parity.
+
+## 3. Audit Integrity & Scorecard
+- **Evidence Rule:** Reject vague *"generally..."* claims—every finding needs `path:line` + concrete command/taint proof (`Confirmed` vs. `Needs-Validation`).
+- **Output Format:** `- **[P0 Blocker | P1 High | P2 Medium] Confirmed | Needs-Validation** path:line — Issue -> Impact -> Fix` + final **`Go | Conditional Go | No-Go`** verdict.
+EOF
+
 # 5H. QA & Debugging: pii-secret-scan
 cat << 'EOF' > "$SKILLS_ROOT/qa-debugging/pii-secret-scan/SKILL.md"
 ---
@@ -1152,7 +1181,7 @@ Execute matching phases when debugging, writing tests, or preparing to ship:
 4. **Load & Smoke Verification ([`load-smoke-testing`](./load-smoke-testing/SKILL.md)):** Pass a `<60s` non-destructive smoke gate first; run targeted `k6` profiles (average, stress, spike, soak, open-model `ramping-arrival-rate` breakpoint) with per-endpoint SLO thresholds on non-prod environments.
 5. **Dependencies, PII/Secrets & Security ([`dependency-audit`](./dependency-audit/SKILL.md), [`pii-secret-scan`](./pii-secret-scan/SKILL.md) & [`security` / `/security`](./security-audit/SKILL.md)):** Scan CVEs, pinned lockfiles, staleness, and `<50`-line dep bloat; block hardcoded keys, `NEXT_PUBLIC_*` secret leaks, and log/DTO PII exposure; map untrusted entries & centralized auth middleware and apply 4-gate refutation before reporting security issues.
 6. **Pre-Commit & SonarQube Gate ([`precommit-sonarqube-gate`](./precommit-sonarqube-gate/SKILL.md)):** Run stack lint, typecheck, build, coverage (`>=80%`), secret/vuln scans, Sonar Clean-As-You-Code idioms, and diff floor checks with fresh-run verification evidence.
-7. **Unbiased Fresh-Context QA:** On Tier 2/3 changes, spawn a fresh `research`, `self`, or `browser` subagent with **only** spec + `git diff` to verify Stage 1 (Spec/Contracts) and Stage 2 (QA/Security/Gates).
+7. **Unbiased Fresh-Context QA & Full Audit ([`/audit`](./audit/SKILL.md)):** On Tier 2/3 changes, spawn a fresh `research`, `self`, or `browser` subagent with **only** spec + `git diff` to verify Stage 1 (Spec/Contracts) and Stage 2 (QA/Security/Gates); for full-repo or launch-readiness sweeps, run `/audit`.
 EOF
 
 cat << 'EOF' > "$SKILLS_ROOT/code-quality/SKILL.md"
@@ -1184,7 +1213,7 @@ if [ -d "$SCRIPT_DIR/skills" ] && [ "$SCRIPT_DIR/skills" != "$SKILLS_ROOT" ]; th
   done
 fi
 
-# 9. Register in global ~/.gemini/config/skills.json & link all 39 unique skills (8 One-Word + 31 Sub-Skills; 42 /slash links)
+# 9. Register in global ~/.gemini/config/skills.json & link all 40 unique skills (9 One-Word + 31 Sub-Skills; 43 /slash links)
 cat << 'EOF' > "$CONFIG_ROOT/skills.json"
 {
   "entries": [
@@ -1244,6 +1273,7 @@ SUB_SKILL_PATHS="
   qa-debugging/dependency-audit
   qa-debugging/pii-secret-scan
   qa-debugging/security-audit
+  qa-debugging/audit
   code-quality/ponytail
   code-quality/code-review-standards
   code-quality/code-simplify
@@ -1257,7 +1287,7 @@ for rel_path in $SUB_SKILL_PATHS; do
   ln -sfn "$SKILLS_ROOT/$rel_path" "$CONFIG_ROOT/skills/$skill_name"
 done
 
-# Optional: If a target project workspace path is passed ($1), also link all 42 /slash links into <project>/.agents/skills/
+# Optional: If a target project workspace path is passed ($1), also link all 43 /slash links into <project>/.agents/skills/
 if [ -n "${1:-}" ] && [ -d "$1" ]; then
   TARGET_WS="$(cd "$1" && pwd)"
   mkdir -p "$TARGET_WS/.agents/skills"
@@ -1279,11 +1309,11 @@ if [ -n "${1:-}" ] && [ -d "$1" ]; then
     skill_name="$(basename "$rel_path")"
     ln -sfn "$SKILLS_ROOT/$rel_path" "$TARGET_WS/.agents/skills/$skill_name"
   done
-  echo "==> Linked all 42 /slash links into workspace: $TARGET_WS/.agents/skills/"
+  echo "==> Linked all 43 /slash links into workspace: $TARGET_WS/.agents/skills/"
 fi
 
-echo "==> Done! Installed 39 unique skills (8 One-Word Commands + 31 Additional Sub-Skills; 42 /slash links) to:"
+echo "==> Done! Installed 40 unique skills (9 One-Word Commands + 31 Additional Sub-Skills; 43 /slash links) to:"
 echo "    Skills Root : $SKILLS_ROOT"
 echo "    Global Rules: $CONFIG_ROOT/GEMINI.md"
 echo "    Global Map  : $CONFIG_ROOT/skills.json"
-echo "    1-Word Master Slash Workflows: /architect, /design, /backend, /qa, /security, /quality, /git, /ship"
+echo "    1-Word Master Slash Workflows: /architect, /design, /backend, /qa, /security, /quality, /git, /ship, /audit"
