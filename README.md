@@ -1,6 +1,6 @@
 # Agentic Coding Skills & Token-Efficiency Rules
 
-Token-efficient engineering rules and **38 modular skills** (**8 One-Word Commands** + **30 Additional Sub-Skills**, plus `3` symlink aliases = **41 `/slash` links**, ~450–690 tokens typical) distilled from top-starred GitHub repositories.
+Token-efficient engineering rules and **39 modular skills** (**8 One-Word Commands** + **31 Additional Sub-Skills**, plus `3` symlink aliases = **42 `/slash` links**, ~450–690 tokens typical) distilled from top-starred GitHub repositories.
 
 ---
 
@@ -25,7 +25,7 @@ cd agentic-coding-skills
 ```
 
 ### Step 2: Install Globally on Your Machine
-Run once to install `~/skills/`, `~/.gemini/config/GEMINI.md`, `~/.gemini/config/skills.json`, and all 38 skills (`41` `/slash` links) into `~/.gemini/config/skills/`:
+Run once to install `~/skills/`, `~/.gemini/config/GEMINI.md`, `~/.gemini/config/skills.json`, and all 39 skills (`42` `/slash` links) into `~/.gemini/config/skills/`:
 
 - **macOS / Linux:**
   ```sh
@@ -53,7 +53,7 @@ Open any project in your AI IDE/CLI and type `/architect`, `/design`, `/backend`
 
 ---
 
-## 3. Included Skills & Slash Commands (38 Unique Skills; 41 Links)
+## 3. Included Skills & Slash Commands (39 Unique Skills; 42 Links)
 
 ### 8 One-Word Master Workflows
 | Command | Skill Suite | Short Description |
@@ -67,7 +67,7 @@ Open any project in your AI IDE/CLI and type `/architect`, `/design`, `/backend`
 | **`/git`** | [`skills/code-quality/git-sync-conflicts/`](./skills/code-quality/git-sync-conflicts/SKILL.md) | Safely pulls/fetches with dirty-worktree protection, resolves merge/rebase conflicts by reading both histories, formats Evidence/Merge-Danger PR bodies, and verifies pre-push gates. |
 | **`/ship`** | [`skills/backend-cloud/release-deploy/`](./skills/backend-cloud/release-deploy/SKILL.md) | Sets up fast-before-slow CI/CD workflows (OIDC, pinned SHAs), enforces feature flags + Expand $\rightarrow$ Deploy $\rightarrow$ Contract migration ordering, prepares staged rollouts & rollback triggers, and runs post-deploy health/log checks. |
 
-### 30 Specialized Sub-Skills (plus 3 1-word symlink aliases)
+### 31 Specialized Sub-Skills (plus 3 1-word symlink aliases)
 
 - **Architecture & Planning (`/architect`)**
   - `/codebase-audit-architecture` — Map-first discovery (98% token savings), Deletion & Seam Tests (*2+ adapters = real seam*), 4-tier dependency deepening, entry-point boundaries, and *Design It Twice* comparisons.
@@ -77,6 +77,7 @@ Open any project in your AI IDE/CLI and type `/architect`, `/design`, `/backend`
   - `/architecture-critic` — Fresh-context adversarial critic for Tier 2/3 specs & ADRs using concrete failure scenarios across SPOFs/cascades, `10x` cliffs, one-way doors, and YAGNI cuts before task slicing.
   - `/task-breakdown-plan` — 3-tier task sizing (`<3` files inline, `3–7` vertical tracer-bullet slices or *Expand–Contract* for wide refactors, `8+` dedicated plan) with verification per slice.
   - `/subagent-delegation` — Dispatches parallel read-only `research` gatherers or write-isolated `self` small-task workers on Tier 2/3 tasks (or routes `run_workflow` / `/teamwork`), keeping `<=25`-line synthesis & final checks with the Head AI.
+  - `/icm-workspace` — Folder-driven agent workspaces (`RinDig/icm-architect` ICM: numbered stages, `CONTEXT.md`, stateless Walk Test) for pipelines, knowledge hubs, or docs vaults (never app `src/` trees).
 - **UI/UX Design (`/design`)**
   - `/ui-ux-pro-max` *(Pro Craft)* — Design-plan dials (`variance`/`density`), zero-emoji SVG icon rules, `60–75ch`/wrap/RTL rules, form blur/summary/IME `isComposing` safety, `CLS < 0.1`, accessible charts, state priority, and live browser audit across `375 / 768 / 1024 / 1440px`.
   - `/apple-ui` *(Main)* — Cupertino 4-level Light/Dark surfaces, iOS inset grouped lists, restrained Liquid Glass on floating chrome only, concentric radii, and fluid `clamp()` typography.

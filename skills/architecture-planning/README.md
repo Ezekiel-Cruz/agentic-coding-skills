@@ -19,7 +19,7 @@ flowchart LR
 
 | Skill Folder | Command / Name | Upstream Sources | Role | When It Activates |
 | :--- | :--- | :--- | :--- | :--- |
-| **[`SKILL.md`](./SKILL.md)** *(Master Router)* | **`/architect`** | Orchestrates all 7 architecture & planning skills | **Router** | Starting any architecture review, feature design, workflow design, or implementation plan |
+| **[`SKILL.md`](./SKILL.md)** *(Master Router)* | **`/architect`** | Orchestrates all 8 architecture & planning skills | **Router** | Starting any architecture review, feature design, workflow design, or implementation plan |
 | **[`codebase-audit-architecture/`](./codebase-audit-architecture/SKILL.md)** | `/codebase-audit-architecture` | `mattpocock/skills` (`improve-codebase-architecture`, `codebase-design`, `setup-ts-deep-modules`), `Graphify-Labs/graphify`, `ailandingpage/codebase-cartographer` | **Discovery & Modules** | Graph-first discovery (`graphify-out/` when present), reading, mapping, deepening modules, comparing interfaces (*Design It Twice*), or auditing repo structure |
 | **[`codebase-grounding/`](./codebase-grounding/SKILL.md)** | `/codebase-grounding` | `poteto/pstack` (`how`, `why`, `recall`, `teach`) | **How / Why / Recall** | Read-only pre-edit flow tracing (`file:line`), `git log`/ADR intent lookup, and recovering interrupted multi-day task state |
 | **[`workflow-architecture-context/`](./workflow-architecture-context/SKILL.md)** | `/workflow-architecture-context` | `matklad` (`ARCHITECTURE.md`), `muratcankoylan`, `obra/superpowers`, `mattpocock/skills` (`ask-matt`, `prototype`) | **Context & Checkpoints** | Anchoring how the AI understands the architecture & plan, phase-boundary hygiene, throwaway spikes, and unbiased subagents |
@@ -27,6 +27,7 @@ flowchart LR
 | **[`architecture-critic/`](./architecture-critic/SKILL.md)** | `/architecture-critic` | `NickFlach/adversarial-design-review`, `psenger/ai-agent-skills` (ATAM/Pre-Mortem), `j-wang/adversarial-review-skill` | **Design Critic** | Red-teaming Tier 2/3 specs, ADRs, or system diagrams in a fresh subagent context for SPOFs, `10x` cliffs, one-way doors, and YAGNI before slicing tasks |
 | **[`task-breakdown-plan/`](./task-breakdown-plan/SKILL.md)** | `/task-breakdown-plan` | `obra/superpowers` (`brainstorming`, `writing-plans`), `mattpocock/skills` (`to-tickets`), `addyosmani/agent-skills` | **Execution Plan** | Breaking specs into proportional plans, vertical tracer-bullet slices, characterization tests, or *Expand–Contract* refactors |
 | **[`subagent-delegation/`](./subagent-delegation/SKILL.md)** | `/subagent-delegation` | `obra/superpowers` (`dispatching-parallel-agents`), `muratcankoylan` (`multi-agent-patterns`) | **Head-AI Delegation** | Tier 2/3 tasks spanning `10+` discovery files, `2+` disjoint small-task slices, or `3+` independent failures needing parallel subagent workers & Head-AI merge |
+| **[`icm-workspace/`](./icm-workspace/SKILL.md)** | `/icm-workspace` | `RinDig/icm-architect` (ICM methodology) | **ICM Workspaces** | Scaffolding or restructuring agent pipelines, knowledge bundles, record libraries, or messy docs/ops folders with numbered stages, `CONTEXT.md`, and stateless Walk Test *(never app `src/` trees)* |
 
 ---
 

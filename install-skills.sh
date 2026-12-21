@@ -15,6 +15,7 @@ mkdir -p \
   "$SKILLS_ROOT/architecture-planning/subagent-delegation" \
   "$SKILLS_ROOT/architecture-planning/architecture-critic" \
   "$SKILLS_ROOT/architecture-planning/codebase-grounding" \
+  "$SKILLS_ROOT/architecture-planning/icm-workspace" \
   "$SKILLS_ROOT/ui-ux-design/apple-ui" \
   "$SKILLS_ROOT/ui-ux-design/apple-mobile-responsive" \
   "$SKILLS_ROOT/ui-ux-design/apple-motion-polish" \
@@ -276,6 +277,31 @@ When resuming multi-day or interrupted work, reconstruct current truth before ac
 
 ## 3. Output Format (`Teach`)
 Return a strictly `<20`-line grounded capsule: `How (file:line flow) | Why (git/ADR constraints) | Current State & Next Step`—citing only observed paths, symbols, and commits.
+EOF
+
+# 2H. Architecture & Planning: icm-workspace
+cat << 'EOF' > "$SKILLS_ROOT/architecture-planning/icm-workspace/SKILL.md"
+---
+name: icm-workspace
+description: >-
+  Scaffold or restructure folder-driven agent workspaces using Interpretable
+  Context Methodology (ICM: numbered stages, CONTEXT.md, Walk Test) without touching app source trees.
+---
+
+# ICM Workspace Architect (`/icm-workspace`)
+
+*Use filesystem layout as agent orchestration for pipelines, knowledge bundles, and record libraries—never renumber app source trees.*
+
+**Scope Guard:** Never apply numbered ICM folders to existing app codebases (`src/`, `app/`, `tests/`, `migrations/`). Use strictly for agent pipelines, knowledge hubs, record libraries, or messy docs/ops workspaces.
+
+## 1. Primitives & Modes (`RinDig/icm-architect`)
+Compose with **Sequence** (numbered stages `01_.../`), **Shelf** (stable `_shared/` + `CONTEXT.md` vs. per-run artifacts), and **Catalog** (root index/status) across **Pipeline | Record Library | Knowledge Bundle | Context Map**:
+1. **Build Mode:** Extract stages, verification checks, and stable vs. per-run artifacts from the goal; scaffold root `AGENTS.md`/`CONTEXT.md` plus minimal per-stage `CONTEXT.md` (`Inputs | Steps | Outputs | Check`) sized to a `2K–8K`-token working window.
+2. **Restructure Mode:** Audit existing files first (`Catalog | Contract | Factory | Product | Dead`), confirm the migration map before moving/renaming, and archive dead files instead of silent deletion.
+
+## 2. Mandatory Walk Test & Hygiene
+- **Walk Test:** Spawn a stateless `research` subagent at the workspace root with zero prior history; verify it can orient from `CONTEXT.md`, trace one stage end-to-end, and leave clean state strictly from local files.
+- **Link & Quote Check:** Verify every `CONTEXT.md` path/link resolves and cited outputs match source artifacts.
 EOF
 
 # 3A. UI/UX Design (Main): apple-ui
@@ -1057,6 +1083,7 @@ Load each sub-skill only when its phase applies:
 4. **Critique Tier 2/3 Design ([`architecture-critic`](./architecture-critic/SKILL.md)):** Before slicing non-trivial specs/ADRs, spawn a fresh-context `research` critic (*"Attack; do NOT validate"*) across SPOFs/cascades, `10x` cliffs, security/one-way doors, and YAGNI over-engineering (skip Tier 1 `<3` files).
 5. **Proportional Task Breakdown ([`task-breakdown-plan`](./task-breakdown-plan/SKILL.md)):** Tier 1 (`<3` files): 3 inline bullets & execute; Tier 2 (`3–7` files): inline file map + vertical tracer-bullet slices (or Expand–Contract for wide refactors) + QA subagent; Tier 3 (`8+` files): plan artifact + user sign-off + per-slice verification commands.
 6. **Parallel Gather & Slice Delegation ([`subagent-delegation`](./subagent-delegation/SKILL.md)):** When Tier 2/3 work exceeds one context cleanly (`10+` discovery files or `2+` disjoint slices), dispatch read-only `research` gatherers or write-isolated `self` workers and synthesize `<=25`-line packets back at the Head AI (skip on Tier 1).
+7. **ICM Agent Workspaces ([`icm-workspace`](./icm-workspace/SKILL.md)):** Strictly for multi-stage agent pipelines, knowledge hubs, or messy docs/ops vaults (never app `src/` trees), scaffold/restructure numbered folders + `CONTEXT.md` and pass the stateless **Walk Test**.
 EOF
 
 cat << 'EOF' > "$SKILLS_ROOT/ui-ux-design/SKILL.md"
@@ -1157,7 +1184,7 @@ if [ -d "$SCRIPT_DIR/skills" ] && [ "$SCRIPT_DIR/skills" != "$SKILLS_ROOT" ]; th
   done
 fi
 
-# 9. Register in global ~/.gemini/config/skills.json & link all 38 unique skills (8 One-Word + 30 Sub-Skills; 41 /slash links)
+# 9. Register in global ~/.gemini/config/skills.json & link all 39 unique skills (8 One-Word + 31 Sub-Skills; 42 /slash links)
 cat << 'EOF' > "$CONFIG_ROOT/skills.json"
 {
   "entries": [
@@ -1196,6 +1223,7 @@ SUB_SKILL_PATHS="
   architecture-planning/subagent-delegation
   architecture-planning/architecture-critic
   architecture-planning/codebase-grounding
+  architecture-planning/icm-workspace
   ui-ux-design/apple-ui
   ui-ux-design/apple-mobile-responsive
   ui-ux-design/apple-motion-polish
@@ -1229,7 +1257,7 @@ for rel_path in $SUB_SKILL_PATHS; do
   ln -sfn "$SKILLS_ROOT/$rel_path" "$CONFIG_ROOT/skills/$skill_name"
 done
 
-# Optional: If a target project workspace path is passed ($1), also link all 41 /slash links into <project>/.agents/skills/
+# Optional: If a target project workspace path is passed ($1), also link all 42 /slash links into <project>/.agents/skills/
 if [ -n "${1:-}" ] && [ -d "$1" ]; then
   TARGET_WS="$(cd "$1" && pwd)"
   mkdir -p "$TARGET_WS/.agents/skills"
@@ -1251,10 +1279,10 @@ if [ -n "${1:-}" ] && [ -d "$1" ]; then
     skill_name="$(basename "$rel_path")"
     ln -sfn "$SKILLS_ROOT/$rel_path" "$TARGET_WS/.agents/skills/$skill_name"
   done
-  echo "==> Linked all 41 /slash links into workspace: $TARGET_WS/.agents/skills/"
+  echo "==> Linked all 42 /slash links into workspace: $TARGET_WS/.agents/skills/"
 fi
 
-echo "==> Done! Installed 38 unique skills (8 One-Word Commands + 30 Additional Sub-Skills; 41 /slash links) to:"
+echo "==> Done! Installed 39 unique skills (8 One-Word Commands + 31 Additional Sub-Skills; 42 /slash links) to:"
 echo "    Skills Root : $SKILLS_ROOT"
 echo "    Global Rules: $CONFIG_ROOT/GEMINI.md"
 echo "    Global Map  : $CONFIG_ROOT/skills.json"

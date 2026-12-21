@@ -21,6 +21,7 @@ $Folders = @(
     "$SkillsRoot\architecture-planning\subagent-delegation",
     "$SkillsRoot\architecture-planning\architecture-critic",
     "$SkillsRoot\architecture-planning\codebase-grounding",
+    "$SkillsRoot\architecture-planning\icm-workspace",
     "$SkillsRoot\ui-ux-design\apple-ui",
     "$SkillsRoot\ui-ux-design\apple-mobile-responsive",
     "$SkillsRoot\ui-ux-design\apple-motion-polish",
@@ -285,6 +286,31 @@ When resuming multi-day or interrupted work, reconstruct current truth before ac
 ## 3. Output Format (`Teach`)
 Return a strictly `<20`-line grounded capsule: `How (file:line flow) | Why (git/ADR constraints) | Current State & Next Step`—citing only observed paths, symbols, and commits.
 '@ | Set-Content -Path "$SkillsRoot\architecture-planning\codebase-grounding\SKILL.md" -Encoding UTF8
+
+# 2H. Architecture & Planning: icm-workspace
+@'
+---
+name: icm-workspace
+description: >-
+  Scaffold or restructure folder-driven agent workspaces using Interpretable
+  Context Methodology (ICM: numbered stages, CONTEXT.md, Walk Test) without touching app source trees.
+---
+
+# ICM Workspace Architect (`/icm-workspace`)
+
+*Use filesystem layout as agent orchestration for pipelines, knowledge bundles, and record libraries—never renumber app source trees.*
+
+**Scope Guard:** Never apply numbered ICM folders to existing app codebases (`src/`, `app/`, `tests/`, `migrations/`). Use strictly for agent pipelines, knowledge hubs, record libraries, or messy docs/ops workspaces.
+
+## 1. Primitives & Modes (`RinDig/icm-architect`)
+Compose with **Sequence** (numbered stages `01_.../`), **Shelf** (stable `_shared/` + `CONTEXT.md` vs. per-run artifacts), and **Catalog** (root index/status) across **Pipeline | Record Library | Knowledge Bundle | Context Map**:
+1. **Build Mode:** Extract stages, verification checks, and stable vs. per-run artifacts from the goal; scaffold root `AGENTS.md`/`CONTEXT.md` plus minimal per-stage `CONTEXT.md` (`Inputs | Steps | Outputs | Check`) sized to a `2K–8K`-token working window.
+2. **Restructure Mode:** Audit existing files first (`Catalog | Contract | Factory | Product | Dead`), confirm the migration map before moving/renaming, and archive dead files instead of silent deletion.
+
+## 2. Mandatory Walk Test & Hygiene
+- **Walk Test:** Spawn a stateless `research` subagent at the workspace root with zero prior history; verify it can orient from `CONTEXT.md`, trace one stage end-to-end, and leave clean state strictly from local files.
+- **Link & Quote Check:** Verify every `CONTEXT.md` path/link resolves and cited outputs match source artifacts.
+'@ | Set-Content -Path "$SkillsRoot\architecture-planning\icm-workspace\SKILL.md" -Encoding UTF8
 
 # 3A. UI/UX Design (Main): apple-ui
 @'
@@ -1065,6 +1091,7 @@ Load each sub-skill only when its phase applies:
 4. **Critique Tier 2/3 Design ([`architecture-critic`](./architecture-critic/SKILL.md)):** Before slicing non-trivial specs/ADRs, spawn a fresh-context `research` critic (*"Attack; do NOT validate"*) across SPOFs/cascades, `10x` cliffs, security/one-way doors, and YAGNI over-engineering (skip Tier 1 `<3` files).
 5. **Proportional Task Breakdown ([`task-breakdown-plan`](./task-breakdown-plan/SKILL.md)):** Tier 1 (`<3` files): 3 inline bullets & execute; Tier 2 (`3–7` files): inline file map + vertical tracer-bullet slices (or Expand–Contract for wide refactors) + QA subagent; Tier 3 (`8+` files): plan artifact + user sign-off + per-slice verification commands.
 6. **Parallel Gather & Slice Delegation ([`subagent-delegation`](./subagent-delegation/SKILL.md)):** When Tier 2/3 work exceeds one context cleanly (`10+` discovery files or `2+` disjoint slices), dispatch read-only `research` gatherers or write-isolated `self` workers and synthesize `<=25`-line packets back at the Head AI (skip on Tier 1).
+7. **ICM Agent Workspaces ([`icm-workspace`](./icm-workspace/SKILL.md)):** Strictly for multi-stage agent pipelines, knowledge hubs, or messy docs/ops vaults (never app `src/` trees), scaffold/restructure numbered folders + `CONTEXT.md` and pass the stateless **Walk Test**.
 '@ | Set-Content -Path "$SkillsRoot\architecture-planning\SKILL.md" -Encoding UTF8
 
 @'
@@ -1157,7 +1184,7 @@ Execute matching steps when authoring, refactoring, reviewing, or pushing code:
 4. **Safe Git, Commits & PRs ([`git` / `/git`](./git-sync-conflicts/SKILL.md) & [`git-commit-message`](./git-commit-message/SKILL.md)):** Inspect `git status` before pulling, synthesize merge conflicts from both histories, split commits atomically with `Why/What/Impact` bodies, verify pre-push gates + commit manifests, never force-push `main`/`dev`, and include `Summary | Evidence | Merge Danger` in PRs.
 '@ | Set-Content -Path "$SkillsRoot\code-quality\SKILL.md" -Encoding UTF8
 
-# 9. Register in global ~/.gemini/config/skills.json & link all 38 unique skills (8 One-Word + 30 Sub-Skills; 41 /slash links)
+# 9. Register in global ~/.gemini/config/skills.json & link all 39 unique skills (8 One-Word + 31 Sub-Skills; 42 /slash links)
 @'
 {
   "entries": [
@@ -1196,6 +1223,7 @@ $SkillList = @(
     "$SkillsRoot\architecture-planning\subagent-delegation",
     "$SkillsRoot\architecture-planning\architecture-critic",
     "$SkillsRoot\architecture-planning\codebase-grounding",
+    "$SkillsRoot\architecture-planning\icm-workspace",
     "$SkillsRoot\ui-ux-design\apple-ui",
     "$SkillsRoot\ui-ux-design\apple-mobile-responsive",
     "$SkillsRoot\ui-ux-design\apple-motion-polish",
@@ -1240,10 +1268,10 @@ if ($ProjectPath -ne "" -and (Test-Path $ProjectPath)) {
     foreach ($SkillPath in $SkillList) {
         Copy-Item -Path $SkillPath -Destination $TargetAgentsSkills -Recurse -Force
     }
-    Write-Host "==> Installed all 41 /slash links into workspace: $TargetAgentsSkills" -ForegroundColor Cyan
+    Write-Host "==> Installed all 42 /slash links into workspace: $TargetAgentsSkills" -ForegroundColor Cyan
 }
 
-Write-Host "==> Done! Installed 38 unique skills (8 One-Word Commands + 30 Additional Sub-Skills; 41 /slash links) to:" -ForegroundColor Green
+Write-Host "==> Done! Installed 39 unique skills (8 One-Word Commands + 31 Additional Sub-Skills; 42 /slash links) to:" -ForegroundColor Green
 Write-Host "    Skills Root : $SkillsRoot"
 Write-Host "    Global Rules: $ConfigRoot\GEMINI.md"
 Write-Host "    Global Map  : $ConfigRoot\skills.json"
